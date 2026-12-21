@@ -189,7 +189,7 @@
     "back": "Voltar"
   },
   "newGame": {
-    "startDate": "Data Inicial",
+    "startDate": "Data de Início",
     "creator": "Criador",
     "lastUpdated": "Última atualização",
     "official": "Oficial",
@@ -249,27 +249,47 @@
       "former-player": {
         "name": "Ex-jogador",
         "description": "Uma carreira premiada nos gramados te deu visão tática e respeito dos jogadores. Você conhece o jogo por dentro.",
-        "bonuses": ["Reputação inicial alta", "Melhor relação com jogadores", "Conhecimento tático"]
+        "bonuses": [
+          "Reputação inicial alta",
+          "Melhor relação com jogadores",
+          "Conhecimento tático"
+        ]
       },
       "young-prodigy": {
         "name": "Jovem Promessa",
         "description": "Recém-saído da escola de treinadores, cheio de ideias modernas e táticas inovadoras. Você tem tudo a provar.",
-        "bonuses": ["Métodos modernos de treino", "Bônus de desenvolvimento de jovens", "Aprendizado mais rápido"]
+        "bonuses": [
+          "Métodos modernos de treino",
+          "Bônus de desenvolvimento de jovens",
+          "Aprendizado mais rápido"
+        ]
       },
       "journeyman": {
         "name": "Treinador Veterano",
         "description": "Anos de experiência em vários clubes e divisões. Você já viu de tudo e se adaptou a cada situação.",
-        "bonuses": ["Táticas versáteis", "Experiência em adversidade", "Gestão financeira"]
+        "bonuses": [
+          "Táticas versáteis",
+          "Experiência em adversidade",
+          "Gestão financeira"
+        ]
       },
       "club-legend": {
         "name": "Lenda do Clube",
         "description": "Você subiu degrau por degrau no clube do coração, do time de base ao profissional. Esse é o seu destino.",
-        "bonuses": ["Confiança máxima da diretoria", "Apoio da torcida", "Conhecimento do clube"]
+        "bonuses": [
+          "Confiança máxima da diretoria",
+          "Apoio da torcida",
+          "Conhecimento do clube"
+        ]
       },
       "analyst": {
         "name": "Analista de Dados",
         "description": "Os números não mentem. Sua abordagem analítica revolucionou como você monta e gerencia equipes.",
-        "bonuses": ["Olheiros avançados", "Insights estatísticos", "Vantagem no mercado de transferências"]
+        "bonuses": [
+          "Olheiros avançados",
+          "Insights estatísticos",
+          "Vantagem no mercado de transferências"
+        ]
       }
     },
     "nationalities": {
@@ -326,7 +346,6 @@
     "chooseTerritory": "Escolha Seu Território",
     "territoryDescription": "Defina a base de sua dinastia. Selecione uma nação para desbloquear divisões profissionais locais e comece sua ascensão tática.",
     "searchTerritory": "Buscar território...",
-    "territoryProfile": "Perfil do Território",
     "teams": "Clubes",
     "divisions": "Divisões",
     "theSpirit": "O Espírito",
@@ -356,7 +375,6 @@
     "reviewSelection": "Revise suas seleções antes de iniciar sua jornada como técnico.",
     "database": "Banco de Dados",
     "manager": "Técnico",
-    "startDate": "Data de Início",
     "leagueSeason": "Temporada da Liga",
     "currently": "Selecionando Atualmente",
     "readyToBegin": "Pronto para",
@@ -458,7 +476,8 @@
     "english": "English",
     "portugueseBrazil": "Português (Brasil)",
     "mainMenu": "Menu Principal",
-    "mainMenuDescription": "Volte ao menu para carregar outro jogo salvo."
+    "mainMenuDescription": "Volte ao menu para carregar outro jogo salvo.",
+    "offlineMode": "Modo offline ativo"
   },
   "status": {
     "budget": "Orçamento",
