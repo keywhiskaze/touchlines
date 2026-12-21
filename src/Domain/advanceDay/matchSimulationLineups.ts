@@ -55,9 +55,9 @@ export function computeMatchSimulationLineups(
     squadId: string,
     isSaveOwnerClub: boolean,
   ): { formation: Formation; lineup: string[] } => {
-    const selected = isSaveOwnerClub
-      ? tactics ?? defaultTactics
-      : managerTacticsByClub[squadId] ?? defaultTactics;
+    const selected = managerTacticsByClub[squadId] ??
+      (isSaveOwnerClub ? tactics : null) ??
+      defaultTactics;
     const formation = formationForSimId(selected.formation);
     return {
       formation,
