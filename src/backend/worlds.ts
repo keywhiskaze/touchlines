@@ -14,6 +14,8 @@ import {
   getLatestWorldSnapshot,
   getWorldMemberTactics,
   saveWorldMemberTactics,
+  getWorldMemberClub,
+  getWorldSaveIdForMember,
 } from "@/backend/WorldService";
 import type { TacticsSave } from "@/types/tacticsTypes";
 
@@ -172,6 +174,74 @@ export const worldRoutes = {
     if (auth instanceof Response) return auth;
     try {
       return Response.json(getLatestWorldSnapshot(req.params.worldId!, auth.userId));
+    } catch (error) {
+      return worldError(error);
+    }
+  },
+
+  "/api/worlds/:worldId/my-club": async (req: ParamsRequest) => {
+    if (req.method !== "GET") return Response.json({ error: "method not allowed" }, { status: 405 });
+    const auth = onlineAuth(req);
+    if (auth instanceof Response) return auth;
+    try {
+      const member = getWorldMemberClub(req.params.worldId!, auth.userId);
+      if (!member) return Response.json({ error: "world not found" }, { status: 404 });
+      if (member.role === "observer") {
+        return Response.json({ error: "observers do not have a managed club", code: "FORBIDDEN" }, { status: 403 });
+      }
+      if (!member.clubId) {
+        return Response.json({ error: "select a club first", code: "CLUB_REQUIRED" }, { status: 409 });
+      }
+      const resolved = await saveService.resolveSquadId(member.saveId, member.clubId);
+      if (!resolved) return Response.json({ error: "club not found in this world" }, { status: 404 });
+      const squad = await saveService.getSquad(member.saveId, resolved.leagueSlug, resolved.clubSlug);
+      if (!squad) return Response.json({ error: "club data not found" }, { status: 404 });
+      return Response.json({ club: squad, leagueSlug: resolved.leagueSlug, clubSlug: resolved.clubSlug });
+    } catch (error) {
+      return worldError(error);
+    }
+  },
+
+  "/api/worlds/:worldId/leagues/:leagueSlug": async (req: ParamsRequest) => {
+    if (req.method !== "GET") return Response.json({ error: "method not allowed" }, { status: 405 });
+    const auth = onlineAuth(req);
+    if (auth instanceof Response) return auth;
+    const saveId = getWorldSaveIdForMember(req.params.worldId!, auth.userId);
+    if (!saveId) return Response.json({ error: "world not found" }, { status: 404 });
+    try {
+      const meta = await saveService.getMeta(saveId);
+      const leagueSlug = req.params.leagueSlug!;
+      const activeSlugs = meta?.activeLeagues?.map((league) => league.leagueSlug) ??
+        (meta?.leagueSlug ? [meta.leagueSlug] : []);
+      if (!activeSlugs.includes(leagueSlug)) {
+        return Response.json({ error: "league is not part of this world" }, { status: 404 });
+      }
+      const [leagueMeta, standings, fixtures] = await Promise.all([
+        saveService.getLeagueMeta(saveId, leagueSlug),
+        saveService.getLeagueStandings(saveId, leagueSlug),
+        saveService.getAllFixturesForLeague(saveId, leagueSlug),
+      ]);
+      return Response.json({ leagueSlug, leagueMeta, standings: standings ?? [], fixtures });
+    } catch (error) {
+      return worldError(error);
+    }
+  },
+
+  "/api/worlds/:worldId/days/:date": async (req: ParamsRequest) => {
+    if (req.method !== "GET") return Response.json({ error: "method not allowed" }, { status: 405 });
+    const auth = onlineAuth(req);
+    if (auth instanceof Response) return auth;
+    const world = getWorldForMember(req.params.worldId!, auth.userId);
+    if (!world) return Response.json({ error: "world not found" }, { status: 404 });
+    const date = req.params.date!;
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || date > world.currentDate) {
+      return Response.json({ error: "invalid or future world date" }, { status: 400 });
+    }
+    const saveId = getWorldSaveIdForMember(req.params.worldId!, auth.userId);
+    if (!saveId) return Response.json({ error: "world not found" }, { status: 404 });
+    try {
+      const day = await saveService.resolveDayLog(saveId, date);
+      return day ? Response.json(day) : Response.json({ error: "day log not found" }, { status: 404 });
     } catch (error) {
       return worldError(error);
     }
