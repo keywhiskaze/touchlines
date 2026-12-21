@@ -25,5 +25,7 @@ jobs:
         run: bun scripts/find-untranslated.ts --missing
       - name: Validate bundled football data
         run: bun run data:validate
+      - name: Report bundled data coverage
+        run: bun run data:coverage
       - name: Build production app
         run: bun run build
