@@ -1525,6 +1525,10 @@
     "age": "Idade",
     "standings": "Classificação",
     "club": "Clube",
-    "fixtures": "Jogos"
+    "fixtures": "Jogos",
+    "formation": "Formação",
+    "tacticalStyle": "Estilo tático",
+    "saveTactics": "Salvar táticas",
+    "tacticsSaved": "Táticas salvas."
   }
 }
