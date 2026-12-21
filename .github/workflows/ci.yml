@@ -21,5 +21,7 @@ jobs:
         run: bun test
       - name: Check translation keys
         run: bun scripts/find-untranslated.ts --missing
+      - name: Validate bundled football data
+        run: bun run data:validate
       - name: Build production app
         run: bun run build
