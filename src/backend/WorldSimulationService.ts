@@ -5,7 +5,7 @@ import { FileSystemDAL } from "@/backend/dal/FileSystemDAL";
 import { BufferingSaveDAL } from "@/backend/dal/BufferingSaveDAL";
 import { advanceOneDay } from "@/backend/advanceDay";
 import { addOneDay } from "@/Domain/advanceDay/date";
-import { WorldError } from "@/backend/WorldService";
+import { WorldError, getWorldTacticsByClub } from "@/backend/WorldService";
 
 interface WorldAdvanceRow {
   saveId: string | null;
@@ -209,6 +209,7 @@ export async function advanceSharedWorldDay(input: {
     const bufferedService = new SaveService(buffer);
     const outcome = await advanceOneDay(bufferedService, current.saveId!, null, {
       preserveCalendarDate: true,
+      managerTacticsByClub: getWorldTacticsByClub(input.worldId),
     });
     if (!outcome.ok) {
       throw new WorldError(outcome.error, "CONFLICT");
