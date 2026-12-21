@@ -7,7 +7,7 @@ import type { StoredDayLog } from "@/types/dayLogTypes";
 import type { TacticsSave } from "@/types/tacticsTypes";
 import type { MarketState } from "@/types/transferMarketTypes";
 import type { InboxMessage } from "@/types/inboxTypes";
-import { mkdir, readdir, rm, unlink } from "fs/promises";
+import { cp, mkdir, readdir, rm, unlink } from "fs/promises";
 import { RUNTIME_DATA_DIR } from "@/backend/runtimeDir";
 
 const SAVES_DIR = `${RUNTIME_DATA_DIR}/saves`;
@@ -87,6 +87,35 @@ export class FileSystemDAL implements ISaveDAL {
     if (await f.exists()) await unlink(p);
     const dir = `${SAVES_DIR}/${saveId}`;
     try { await rm(dir, { recursive: true, force: true }); } catch { /* ok */ }
+  }
+  async cloneSave(sourceSaveId: string, targetSaveId: string, name?: string): Promise<SaveMeta> {
+    const sourceMeta = await this.readMeta(sourceSaveId);
+    if (!sourceMeta) throw new Error("Source career save not found");
+    if (sourceSaveId === targetSaveId) throw new Error("A save cannot be cloned onto itself");
+    if (await Bun.file(metaPath(targetSaveId)).exists()) {
+      throw new Error("Target career save already exists");
+    }
+
+    const sourceDir = `${SAVES_DIR}/${sourceSaveId}`;
+    const targetDir = `${SAVES_DIR}/${targetSaveId}`;
+    await mkdir(SAVES_DIR, { recursive: true });
+    try {
+      await cp(sourceDir, targetDir, { recursive: true, errorOnExist: true, force: false });
+      const now = new Date().toISOString();
+      const clonedMeta: SaveMeta = {
+        ...sourceMeta,
+        id: targetSaveId,
+        name: name?.trim() || `${sourceMeta.name} (Shared World)`,
+        createdAt: now,
+        updatedAt: now,
+      };
+      await this.writeMeta(clonedMeta);
+      return clonedMeta;
+    } catch (error) {
+      await rm(targetDir, { recursive: true, force: true }).catch(() => undefined);
+      await unlink(metaPath(targetSaveId)).catch(() => undefined);
+      throw error;
+    }
   }
 
   // ── Season ────────────────────────────────────────────────────────────────
