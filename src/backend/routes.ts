@@ -16,6 +16,7 @@ import { clubSlugFromSquadId, squadIdToClubSlugMap } from "@/backend/squadIdReso
 import { authRoutes } from "@/backend/auth/routes";
 import { requireAuth, requireSaveOwner } from "@/backend/auth/middleware";
 import { listUserSaveIds } from "@/backend/auth/saveOwnership";
+import { worldRoutes } from "@/backend/worlds";
 
 const DATA_DIR       = new URL("../Data",            import.meta.url).pathname;
 const FORMATIONS_DIR = new URL("../Data/formations", import.meta.url).pathname;
@@ -26,6 +27,7 @@ export const apiRoutes = {
   ...advanceDayRoutes,
   ...transferRoutes,
   ...inboxRoutes,
+  ...worldRoutes,
 
   // Public runtime config for the frontend. PostHog is only enabled when
   // POSTHOG_KEY is set — the project key is a public client token.
