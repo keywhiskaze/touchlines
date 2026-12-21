@@ -690,7 +690,7 @@ export function WorldsScreen() {
                           </section>
                         </div>
                       )}
-                      {world.role === "owner" && world.status === "lobby" && (
+                      {world.role === "owner" && world.status !== "archived" && (
                         <button type="button" onClick={() => void makeInvite(world)} disabled={busy}
                           className="inline-flex items-center gap-2 rounded-lg border border-primary px-4 py-2 text-sm font-bold text-primary disabled:opacity-50">
                           <Link2 className="w-4 h-4" /> {t("worlds.inviteManager")}
