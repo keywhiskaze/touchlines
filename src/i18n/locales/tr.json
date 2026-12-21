@@ -1528,6 +1528,10 @@
     "age": "Yaş",
     "standings": "Lig puan durumu",
     "club": "Kulüp",
-    "fixtures": "Fikstür"
+    "fixtures": "Fikstür",
+    "formation": "Diziliş",
+    "tacticalStyle": "Oyun anlayışı",
+    "saveTactics": "Taktikleri kaydet",
+    "tacticsSaved": "Taktikler kaydedildi."
   }
 }
