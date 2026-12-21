@@ -7,7 +7,7 @@ The online world is a shared server-owned simulation. A player's browser is a cl
 ## Current foundation
 
 The first backend foundation now includes:
-- Persistent world records linked to exactly one career save owned by the world creator, with status, date, and revision.
+- Persistent world records linked to an independent clone of the creator's career save. The original single-player save remains untouched; the cloned world save is not exposed through the personal saves list.
 - World membership with owner, manager, and observer roles.
 - Single-use or limited-use invitation tokens. Only token hashes are stored.
 - One managed club per manager slot in a world.
@@ -63,7 +63,7 @@ Stores a serialized checkpoint at a specific event sequence. A future event repl
 All endpoints require a signed-in online account. The local anonymous offline identity receives HTTP 403.
 
 - GET /api/worlds — list worlds the current user belongs to.
-- POST /api/worlds — create a lobby from one of the current user's existing career saves. The world date is taken from that save. A save cannot be linked to more than one world.
+- POST /api/worlds — create a lobby by cloning one of the current user's existing career saves. The source save's current date is copied; the original save remains separate and unchanged.
 - GET /api/worlds/:worldId — read membership-scoped world summary.
 - POST /api/worlds/:worldId/invites — owner creates a manager/observer invite.
 - POST /api/worlds/join — join using an invite token.
@@ -90,15 +90,14 @@ Snapshot creation is internal to trusted server jobs; clients cannot submit arbi
 
 ## Next engineering steps
 
-1. Clone the selected career into an independent world save so shared simulation cannot mutate the creator's original single-player career.
-2. Expand simulation beyond the leagues in one career save to a validated world database with background simulation levels of detail.
-3. Move long-running world advances into durable background jobs and add worker leases/heartbeats.
-4. Add per-world club read/write APIs for squad, finances, contracts, inbox, and training, enforcing each manager's club permissions.
-5. Store inbox messages, transfer requests, and other manager decisions per world member and club.
-6. Add WebSocket notifications for new event sequences; reconnect uses the event cursor.
-7. Add transfer, contract, and player-registration transaction permissions for multiple managers.
-8. Add world owner removal, invite revocation, moderation, and audit tools.
-9. Load-test concurrent managers, reconnects, event replay, and large worlds.
+1. Expand simulation beyond the leagues in one career save to a validated world database with background simulation levels of detail.
+2. Move long-running world advances into durable background jobs and add worker leases/heartbeats.
+3. Add per-world club read/write APIs for finances, contracts, inbox, and training, enforcing each manager's club permissions.
+4. Store inbox messages, transfer requests, and other manager decisions per world member and club.
+5. Add WebSocket notifications for new event sequences; reconnect uses the event cursor.
+6. Add transfer, contract, and player-registration transaction permissions for multiple managers.
+7. Add world owner removal, invite revocation, moderation, and audit tools.
+8. Load-test concurrent managers, reconnects, event replay, and large worlds.
 
 ## Security and abuse prevention
 
@@ -116,6 +115,7 @@ Snapshot creation is internal to trusted server jobs; clients cannot submit arbi
 - A local offline career can still be created and saved without an account.
 - Offline identity cannot create or join shared worlds.
 - An authenticated user can create a lobby from their own career save and is recorded as owner.
+- Creating a shared world clones the career data and does not mutate the original offline save.
 - A user cannot create a shared world from another user's save.
 - A single career save cannot be attached to multiple shared worlds.
 - An invite can add a manager or observer with the correct role.
