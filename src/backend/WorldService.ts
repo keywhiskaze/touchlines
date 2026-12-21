@@ -98,12 +98,12 @@ const MEMBER_SELECT = `
   JOIN world_members m ON m.world_id = w.world_id
 `;
 
-export function createWorld(input: {
+export async function createWorld(input: {
   name: string;
   ownerUserId: string;
   startDate: string;
   saveId: string;
-}): WorldSummary {
+}): Promise<WorldSummary> {
   const name = input.name.trim();
   if (name.length < 3 || name.length > 48) {
     throw new WorldError("World name must be 3–48 characters", "INVALID_INPUT");
@@ -117,22 +117,39 @@ export function createWorld(input: {
   ).get(input.saveId, input.ownerUserId);
   if (!ownedSave) throw new WorldError("Career save not found", "NOT_FOUND");
 
+  const sourceMeta = await saveService.getMeta(input.saveId);
+  if (!sourceMeta?.currentDate || sourceMeta.currentDate !== startDate) {
+    throw new WorldError("Career save changed; refresh and try again", "CONFLICT");
+  }
+
+  // Shared simulation must never mutate the user's original offline career.
+  // The cloned save is intentionally not added to the user's personal saves list;
+  // world members access it only through membership-scoped world routes.
+  const worldSave = await saveService.cloneSave(input.saveId, `${name} (Shared World)`);
   const id = randomUUID();
   const now = Date.now();
-  const create = db.transaction(() => {
-    db.prepare(
-      `INSERT INTO worlds (world_id, name, owner_user_id, save_id, status, current_date, revision, created_at, updated_at)
-       VALUES (?, ?, ?, ?, 'lobby', ?, 0, ?, ?)`,
-    ).run(id, name, input.ownerUserId, input.saveId, startDate, now, now);
-    db.prepare(
-      `INSERT INTO world_members (world_id, user_id, role, joined_at)
-       VALUES (?, ?, 'owner', ?)`,
-    ).run(id, input.ownerUserId, now);
-  });
-  create();
+  try {
+    const create = db.transaction(() => {
+      db.prepare(
+        `INSERT INTO worlds (world_id, name, owner_user_id, save_id, status, current_date, revision, created_at, updated_at)
+         VALUES (?, ?, ?, ?, 'lobby', ?, 0, ?, ?)`,
+      ).run(id, name, input.ownerUserId, worldSave.id, startDate, now, now);
+      db.prepare(
+        `INSERT INTO world_members (world_id, user_id, role, joined_at)
+         VALUES (?, ?, 'owner', ?)`,
+      ).run(id, input.ownerUserId, now);
+    });
+    create();
+  } catch (error) {
+    await saveService.deleteSave(worldSave.id);
+    throw error;
+  }
 
   const world = getWorldForMember(id, input.ownerUserId);
-  if (!world) throw new Error("Created world could not be read");
+  if (!world) {
+    await saveService.deleteSave(worldSave.id);
+    throw new Error("Created world could not be read");
+  }
   return world;
 }
 
