@@ -1465,7 +1465,7 @@
     "title": "Shared Online Worlds",
     "subtitle": "Create a shared career, invite other managers, and choose your club.",
     "refresh": "Refresh",
-    "phaseNotice": "Online lobby foundation: world membership and invitations are available. Full shared match, transfer, and daily world simulation are still under development.",
+    "phaseNotice": "Daily shared simulation is connected for the leagues in the selected career save. Global league coverage, live updates, and the full multiplayer management interface are still being developed.",
     "accountRequired": "An online account is required",
     "accountRequiredDescription": "Local offline careers stay available. Sign in with an online account to create or join a shared world.",
     "createTitle": "Create a world",
