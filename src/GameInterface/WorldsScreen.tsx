@@ -395,11 +395,15 @@ export function WorldsScreen() {
 
   async function markWorldInboxRead(worldId: string, messageId: string) {
     try {
-      await request<{ updated: boolean }>(
+      const result = await request<{ updated: boolean }>(
         `/api/worlds/${worldId}/inbox/${encodeURIComponent(messageId)}/read`,
         "POST",
         {},
       );
+      if (!result.updated) {
+        await refreshWorldInbox(worldId);
+        return;
+      }
       setWorldDetails((previous) => {
         const details = previous[worldId];
         if (!details) return previous;
