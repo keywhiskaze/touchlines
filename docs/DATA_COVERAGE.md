@@ -1,6 +1,6 @@
 # Bundled football data coverage
 
-This is an inventory of the data currently present in the repository, not a claim of worldwide coverage.
+This is an inventory of the data currently present in the repository, not a claim of worldwide coverage. The inventory is checked by `bun run data:validate` in CI.
 
 ## Verified repository inventory
 
