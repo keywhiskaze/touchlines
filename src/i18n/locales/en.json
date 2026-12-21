@@ -1542,6 +1542,8 @@
     "broadcasting": "Broadcasting",
     "commercial": "Commercial",
     "followers": "Followers",
-    "totalRevenue": "Total revenue"
+    "totalRevenue": "Total revenue",
+    "startingXI": "Starting XI",
+    "startingXIHelp": "Choose up to 11 starters. Empty slots are filled automatically by the match engine."
   }
 }
