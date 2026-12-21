@@ -4,6 +4,18 @@
   "status": "candidate_sources_reviewed_not_imported",
   "sources": [
     {
+      "id": "tff-super-lig-2026-27-club-list",
+      "repository": "https://www.tff.org/?pageID=198",
+      "license": "TFF_website_terms_review_required",
+      "scope": [
+        "2026/27 Turkish Super Lig club list",
+        "official competition membership"
+      ],
+      "playerRosterData": false,
+      "productionStatus": "reference_only",
+      "notes": "Official TFF reference for the 18 clubs in the 2026/27 season. Used only to verify the club list; not a license for logos, photos, player likenesses, or bulk database redistribution."
+    },
+    {
       "id": "legacy-touchlines-bundled-sample",
       "repository": null,
       "license": "unknown",
