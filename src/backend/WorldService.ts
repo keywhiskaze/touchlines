@@ -4,6 +4,11 @@ import { saveService } from "@/backend/SaveService";
 import { publishWorldEvent } from "@/backend/WorldEventHub";
 import type { TacticsSave } from "@/types/tacticsTypes";
 import { TACTICAL_STYLE_OPTIONS } from "@/types/tacticsTypes";
+import {
+  DEFAULT_MIN_ENERGY_TO_TRAIN,
+  DEFAULT_TRAINING_INTENSITY,
+  type TrainingIntensity,
+} from "@/types/developmentTypes";
 
 export type WorldRole = "owner" | "manager" | "observer";
 export type WorldStatus = "lobby" | "active" | "paused" | "archived";
@@ -613,4 +618,95 @@ export function getWorldMemberClub(worldId: string, userId: string): {
   ).get(worldId, userId) as { saveId: string | null; clubId: string | null; role: WorldRole } | null;
   if (!row?.saveId) return null;
   return { saveId: row.saveId, clubId: row.clubId, role: row.role };
+}
+
+export interface WorldTrainingSettings {
+  intensity: TrainingIntensity;
+  minEnergyToTrain: number;
+}
+
+const DEFAULT_WORLD_TRAINING: WorldTrainingSettings = {
+  intensity: DEFAULT_TRAINING_INTENSITY,
+  minEnergyToTrain: DEFAULT_MIN_ENERGY_TO_TRAIN,
+};
+
+export function getWorldMemberTraining(worldId: string, userId: string): WorldTrainingSettings {
+  const member = db.prepare(
+    "SELECT role FROM world_members WHERE world_id = ? AND user_id = ?",
+  ).get(worldId, userId) as { role: WorldRole } | null;
+  if (!member) throw new WorldError("World not found", "NOT_FOUND");
+  if (member.role === "observer") throw new WorldError("Observers cannot manage training", "FORBIDDEN");
+  const row = db.prepare(
+    `SELECT training_json AS trainingJson
+     FROM world_member_training WHERE world_id = ? AND user_id = ?`,
+  ).get(worldId, userId) as { trainingJson: string } | null;
+  if (!row) return { ...DEFAULT_WORLD_TRAINING };
+  try {
+    const parsed = JSON.parse(row.trainingJson) as Partial<WorldTrainingSettings>;
+    return {
+      intensity: parsed.intensity === "light" || parsed.intensity === "normal" || parsed.intensity === "heavy"
+        ? parsed.intensity
+        : DEFAULT_WORLD_TRAINING.intensity,
+      minEnergyToTrain: Number.isInteger(parsed.minEnergyToTrain)
+        ? Math.max(0, Math.min(100, parsed.minEnergyToTrain!))
+        : DEFAULT_WORLD_TRAINING.minEnergyToTrain,
+    };
+  } catch {
+    return { ...DEFAULT_WORLD_TRAINING };
+  }
+}
+
+export function saveWorldMemberTraining(input: {
+  worldId: string;
+  userId: string;
+  settings: WorldTrainingSettings;
+}): WorldTrainingSettings {
+  if (!["light", "normal", "heavy"].includes(input.settings.intensity)) {
+    throw new WorldError("Invalid training intensity", "INVALID_INPUT");
+  }
+  if (!Number.isInteger(input.settings.minEnergyToTrain) ||
+      input.settings.minEnergyToTrain < 0 || input.settings.minEnergyToTrain > 100) {
+    throw new WorldError("Minimum training energy must be between 0 and 100", "INVALID_INPUT");
+  }
+  const member = db.prepare(
+    "SELECT role, club_id AS clubId FROM world_members WHERE world_id = ? AND user_id = ?",
+  ).get(input.worldId, input.userId) as { role: WorldRole; clubId: string | null } | null;
+  if (!member) throw new WorldError("World not found", "NOT_FOUND");
+  if (member.role === "observer") throw new WorldError("Observers cannot manage training", "FORBIDDEN");
+  if (!member.clubId) throw new WorldError("Select a club before setting training", "CONFLICT");
+
+  db.prepare(
+    `INSERT INTO world_member_training (world_id, user_id, training_json, updated_at)
+     VALUES (?, ?, ?, ?)
+     ON CONFLICT(world_id, user_id) DO UPDATE SET
+       training_json = excluded.training_json,
+       updated_at = excluded.updated_at`,
+  ).run(input.worldId, input.userId, JSON.stringify(input.settings), Date.now());
+  return { ...input.settings };
+}
+
+/** Return custom training policies keyed by the manager's currently assigned club. */
+export function getWorldTrainingByClub(worldId: string): Record<string, WorldTrainingSettings> {
+  const rows = db.prepare(
+    `SELECT m.club_id AS clubId, t.training_json AS trainingJson
+     FROM world_members m
+     JOIN world_member_training t
+       ON t.world_id = m.world_id AND t.user_id = m.user_id
+     WHERE m.world_id = ? AND m.role IN ('owner', 'manager')
+       AND m.club_id IS NOT NULL`,
+  ).all(worldId) as Array<{ clubId: string; trainingJson: string }>;
+  const result: Record<string, WorldTrainingSettings> = {};
+  for (const row of rows) {
+    try {
+      const parsed = JSON.parse(row.trainingJson) as WorldTrainingSettings;
+      if ((parsed.intensity === "light" || parsed.intensity === "normal" || parsed.intensity === "heavy") &&
+          Number.isInteger(parsed.minEnergyToTrain) &&
+          parsed.minEnergyToTrain >= 0 && parsed.minEnergyToTrain <= 100) {
+        result[row.clubId] = parsed;
+      }
+    } catch {
+      // Ignore malformed per-member preferences and let the daily engine use defaults.
+    }
+  }
+  return result;
 }
