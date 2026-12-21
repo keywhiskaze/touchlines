@@ -25,6 +25,11 @@ import {
 } from "@/backend/WorldService";
 import type { TacticsSave } from "@/types/tacticsTypes";
 import type { PlayedMatchRecording } from "@/Domain/advanceDay/matches";
+import { formationForSimId } from "@/Domain/matchFormations";
+import { autoFillLineup } from "@/Domain/lineupHelpers";
+import { getFormationSlots } from "@/types/formationSlots";
+import type { FormationShape } from "@/types/formationSlots";
+import { getWorldTacticsByClub } from "@/backend/WorldService";
 
 type ParamsRequest = Request & { params: Record<string, string> };
 
@@ -139,6 +144,86 @@ export const worldRoutes = {
     return world
       ? Response.json(world)
       : Response.json({ error: "world not found" }, { status: 404 });
+  },
+
+  "/api/worlds/:worldId/match-setup": async (req: ParamsRequest) => {
+    if (req.method !== "GET") return Response.json({ error: "method not allowed" }, { status: 405 });
+    const auth = onlineAuth(req);
+    if (auth instanceof Response) return auth;
+
+    try {
+      const world = getWorldForMember(req.params.worldId!, auth.userId);
+      if (!world) throw new WorldError("World not found", "NOT_FOUND");
+      if (world.status !== "active") throw new WorldError("World must be active before playing a match", "CONFLICT");
+      const member = getWorldMemberClub(req.params.worldId!, auth.userId);
+      if (!member?.clubId) throw new WorldError("Select a club before playing a match", "CONFLICT");
+
+      const saveMeta = await saveService.getMeta(member.saveId);
+      if (!saveMeta?.currentDate || saveMeta.currentDate !== world.currentDate) {
+        throw new WorldError("The shared world and career calendar are out of sync", "CONFLICT");
+      }
+      const resolvedClub = await saveService.resolveSquadId(member.saveId, member.clubId);
+      if (!resolvedClub) throw new WorldError("Your club is missing from this world", "NOT_FOUND");
+      const mySquad = await saveService.getSquad(member.saveId, resolvedClub.leagueSlug, resolvedClub.clubSlug);
+      if (!mySquad) throw new WorldError("Your club squad could not be loaded", "NOT_FOUND");
+
+      const todayFixtures = await saveService.getFixturesForDate(member.saveId, world.currentDate);
+      const fixture = todayFixtures.find(
+        (item) =>
+          item.competition === resolvedClub.leagueSlug &&
+          !item.played &&
+          (item.home === mySquad.id || item.away === mySquad.id),
+      );
+      if (!fixture) throw new WorldError("Your club has no unplayed fixture today", "CONFLICT");
+
+      const opponentId = fixture.home === mySquad.id ? fixture.away : fixture.home;
+      const resolvedOpponent = await saveService.resolveSquadId(member.saveId, opponentId);
+      if (!resolvedOpponent) throw new WorldError("Opponent club could not be resolved", "NOT_FOUND");
+      const opponentSquad = await saveService.getSquad(
+        member.saveId,
+        resolvedOpponent.leagueSlug,
+        resolvedOpponent.clubSlug,
+      );
+      if (!opponentSquad) throw new WorldError("Opponent squad could not be loaded", "NOT_FOUND");
+
+      const storedTactics = getWorldMemberTactics(req.params.worldId!, auth.userId);
+      const myFormation = formationForSimId(storedTactics.formation);
+      const slots = getFormationSlots(myFormation as unknown as FormationShape, "attacking");
+      const validPlayerIds = new Set(mySquad.players.map((player) => player.id));
+      const selectedIds = [...new Set(storedTactics.lineup.filter((id) => validPlayerIds.has(id)))];
+      const autoIds = autoFillLineup(slots, mySquad.players);
+      const selectedSet = new Set(selectedIds);
+      const myLineup = [...selectedIds, ...autoIds.filter((id) => !selectedSet.has(id))].slice(0, 11);
+      if (myLineup.length !== 11) {
+        throw new WorldError("Your club does not have 11 available players for this match", "CONFLICT");
+      }
+      const myTactics: TacticsSave = { ...storedTactics, lineup: myLineup };
+      const opponentTactics = getWorldTacticsByClub(req.params.worldId!)[opponentId] ?? null;
+      const oppFormation = formationForSimId(opponentTactics?.formation ?? "4-3-3");
+
+      return Response.json({
+        save: {
+          ...saveMeta,
+          leagueSlug: resolvedClub.leagueSlug,
+          clubId: member.clubId,
+          clubName: mySquad.name,
+          clubColors: mySquad.colors,
+          currentDate: world.currentDate,
+        },
+        mySquad,
+        mySquadId: mySquad.id,
+        fixture,
+        opponentSquad,
+        myFormation,
+        oppFormation,
+        myLineup,
+        myTactics,
+        opponentTactics,
+        world: { id: world.id, revision: world.revision },
+      });
+    } catch (error) {
+      return worldError(error);
+    }
   },
 
   "/api/worlds/:worldId/tactics": async (req: ParamsRequest) => {
