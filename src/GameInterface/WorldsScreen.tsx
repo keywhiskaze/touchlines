@@ -30,6 +30,44 @@ interface LeagueOption {
   standings?: Array<{ squadId: string; slug: string; name: string }>;
 }
 
+interface WorldPlayer {
+  id: string;
+  name: string;
+  age: number;
+  positions: string[];
+}
+
+interface WorldStanding {
+  squadId: string;
+  name: string;
+  mp: number;
+  w: number;
+  d: number;
+  l: number;
+  gf: number;
+  ga: number;
+  gd: number;
+  pts: number;
+  form: string[];
+}
+
+interface WorldFixture {
+  id: string;
+  date: string;
+  home: string;
+  away: string;
+  round: number;
+  played: boolean;
+  result: { home: number; away: number } | null;
+}
+
+interface WorldDetails {
+  club: { id: string; name: string; players: WorldPlayer[] };
+  leagueSlug: string;
+  standings: WorldStanding[];
+  fixtures: WorldFixture[];
+}
+
 interface InviteResult {
   token: string;
   expiresAt: number;
@@ -46,6 +84,8 @@ export function WorldsScreen() {
   const [selectedSaveId, setSelectedSaveId] = useState("");
   const [joinToken, setJoinToken] = useState("");
   const [invites, setInvites] = useState<Record<string, InviteResult>>({});
+  const [worldDetails, setWorldDetails] = useState<Record<string, WorldDetails>>({});
+  const [expandedWorldId, setExpandedWorldId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -194,6 +234,40 @@ export function WorldsScreen() {
     } finally { setBusy(false); }
   }
 
+  async function openWorldDetails(world: WorldSummary) {
+    if (expandedWorldId === world.id) {
+      setExpandedWorldId(null);
+      return;
+    }
+    if (worldDetails[world.id]) {
+      setExpandedWorldId(world.id);
+      return;
+    }
+    setBusy(true); setError("");
+    try {
+      const clubData = await request<{
+        club: WorldDetails["club"];
+        leagueSlug: string;
+      }>(`/api/worlds/${world.id}/my-club`, "GET");
+      const leagueData = await request<{
+        standings: WorldStanding[];
+        fixtures: WorldFixture[];
+      }>(`/api/worlds/${world.id}/leagues/${clubData.leagueSlug}`, "GET");
+      setWorldDetails((previous) => ({
+        ...previous,
+        [world.id]: {
+          club: clubData.club,
+          leagueSlug: clubData.leagueSlug,
+          standings: leagueData.standings,
+          fixtures: leagueData.fixtures,
+        },
+      }));
+      setExpandedWorldId(world.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("worlds.requestFailed"));
+    } finally { setBusy(false); }
+  }
+
   async function copyInvite(token: string) {
     try {
       await navigator.clipboard.writeText(token);
@@ -321,6 +395,12 @@ export function WorldsScreen() {
                           </select>
                         </div>
                       )}
+                      {world.role !== "observer" && world.clubId && (
+                        <button type="button" onClick={() => void openWorldDetails(world)} disabled={busy}
+                          className="mb-3 rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:border-primary disabled:opacity-50">
+                          {expandedWorldId === world.id ? t("worlds.closeDashboard") : t("worlds.openDashboard")}
+                        </button>
+                      )}
                       <div className="flex flex-wrap gap-2 mb-3">
                         {world.role === "owner" && world.status === "lobby" && world.clubId && (
                           <button type="button" onClick={() => void changeWorldStatus(world, "active")} disabled={busy}
@@ -347,6 +427,63 @@ export function WorldsScreen() {
                           </button>
                         )}
                       </div>
+                      {expandedWorldId === world.id && worldDetails[world.id] && (
+                        <div className="mt-4 grid gap-4 border-t border-border pt-4 lg:grid-cols-2">
+                          <section className="min-w-0">
+                            <h4 className="font-bold mb-2">{worldDetails[world.id]!.club.name} · {t("worlds.squad")}</h4>
+                            <div className="max-h-72 overflow-auto rounded-lg border border-border">
+                              <table className="w-full text-sm">
+                                <thead className="sticky top-0 bg-card text-muted-foreground">
+                                  <tr><th className="p-2 text-left">{t("worlds.player")}</th><th className="p-2 text-left">{t("worlds.position")}</th><th className="p-2 text-right">{t("worlds.age")}</th></tr>
+                                </thead>
+                                <tbody>
+                                  {worldDetails[world.id]!.club.players.map((player) => (
+                                    <tr key={player.id} className="border-t border-border">
+                                      <td className="p-2">{player.name}</td>
+                                      <td className="p-2 text-muted-foreground">{player.positions.join(", ")}</td>
+                                      <td className="p-2 text-right tabular-nums">{player.age}</td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          </section>
+                          <section className="min-w-0">
+                            <h4 className="font-bold mb-2">{t("worlds.standings")}</h4>
+                            <div className="max-h-72 overflow-auto rounded-lg border border-border">
+                              <table className="w-full text-xs">
+                                <thead className="sticky top-0 bg-card text-muted-foreground">
+                                  <tr><th className="p-2 text-left">#</th><th className="p-2 text-left">{t("worlds.club")}</th><th className="p-2 text-right">O</th><th className="p-2 text-right">AV</th><th className="p-2 text-right">P</th></tr>
+                                </thead>
+                                <tbody>
+                                  {worldDetails[world.id]!.standings.map((row, index) => (
+                                    <tr key={row.squadId} className={`border-t border-border ${row.squadId === world.clubId ? "bg-primary/10 font-bold" : ""}`}>
+                                      <td className="p-2 tabular-nums">{index + 1}</td>
+                                      <td className="p-2">{row.name}</td>
+                                      <td className="p-2 text-right tabular-nums">{row.mp}</td>
+                                      <td className="p-2 text-right tabular-nums">{row.gd}</td>
+                                      <td className="p-2 text-right tabular-nums">{row.pts}</td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                            <h4 className="font-bold mt-4 mb-2">{t("worlds.fixtures")}</h4>
+                            <div className="max-h-48 overflow-auto rounded-lg border border-border divide-y divide-border">
+                              {[...worldDetails[world.id]!.fixtures].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 12).map((fixture) => (
+                                <div key={fixture.id} className="flex items-center justify-between gap-3 p-2 text-xs">
+                                  <span className="text-muted-foreground shrink-0">{fixture.date}</span>
+                                  <span className="min-w-0 flex-1 text-right truncate">{fixture.home}</span>
+                                  <strong className="shrink-0 tabular-nums">
+                                    {fixture.played && fixture.result ? `${fixture.result.home} - ${fixture.result.away}` : "vs"}
+                                  </strong>
+                                  <span className="min-w-0 flex-1 truncate">{fixture.away}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </section>
+                        </div>
+                      )}
                       {world.role === "owner" && world.status === "lobby" && (
                         <button type="button" onClick={() => void makeInvite(world)} disabled={busy}
                           className="inline-flex items-center gap-2 rounded-lg border border-primary px-4 py-2 text-sm font-bold text-primary disabled:opacity-50">
