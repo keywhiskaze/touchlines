@@ -247,7 +247,17 @@
     "selectLeague": "Lig seç",
     "searchLeaguesPlaceholder": "Lig ara…",
     "loadingLeagues": "Ligler yükleniyor...",
-    "substitutions": "Oyuncu değişiklikleri"
+    "substitutions": "Oyuncu değişiklikleri",
+    "playerTable": {
+      "player": "Oyuncu",
+      "rating": "Puan",
+      "goals": "G",
+      "assists": "A",
+      "shots": "Şut",
+      "passAccuracy": "Pas %",
+      "tackles": "Müd.",
+      "interceptions": "Araya girme"
+    }
   },
   "squad": {
     "title": "Kadro",
@@ -284,7 +294,35 @@
     "totalSpent": "Toplam harcama",
     "totalEarned": "Toplam gelir",
     "netBalance": "Net bakiye",
-    "worldTransfersCard": "Yapay zekâ ve diğer kulüpler"
+    "worldTransfersCard": "Yapay zekâ ve diğer kulüpler",
+    "rejectReasons": {
+      "squadDepth": "Kadronun derinliği yetersiz.",
+      "playerImportant": "Oyuncu takım için çok önemli.",
+      "offerTooLow": "Teklif edilen bonservis bedeli düşük.",
+      "clubRejected": "Kulüp teklifi reddetti."
+    },
+    "acceptReasons": {
+      "strongOffer": "Teklif oldukça cazip.",
+      "willingToSell": "Kulüp oyuncuyu satmaya istekli.",
+      "financial": "Kulüp mali durumu nedeniyle teklifi kabul etti."
+    },
+    "acceptedSummary": "{{name}}, {{fee}} bedelle kadrona katıldı.",
+    "mySellList": {
+      "title": "Satış listem",
+      "listForSale": "Satış listesine ekle",
+      "listedForSale": "Satış listesinde",
+      "sellingPriority": "Satış önceliği",
+      "loadingError": "Satış listesi yüklenirken sorun oluştu.",
+      "updateError": "Liste güncellenemedi. Tekrar dene.",
+      "noSaveLoaded": "Yüklü kariyer yok.",
+      "loading": "Satış listen yükleniyor…",
+      "retry": "Tekrar dene",
+      "instructions": {
+        "part1": "Satış listesinde oyuncu yok. Ana ekrana git, kadrodan bir oyuncu seç ve",
+        "listForSale": "Satış listesine ekle",
+        "part2": "seçeneğini kullanarak buraya ekle."
+      }
+    }
   },
   "unsupportedScreen": {
     "title": "Desteklenmeyen ekran",
@@ -1253,5 +1291,175 @@
     "noSelection": "Devam etmeden önce seçim yap.",
     "leagues": "Ligler",
     "players": "Oyuncular"
+  },
+  "broadcast": {
+    "teamLabel": "Takım {{team}}",
+    "kickoff": {
+      "firstHalf": [
+        "Maç başladı, ilk yarıda santra {{team}} takımında.",
+        "Hakemin düdüğüyle oyun başladı. Santra {{team}} takımında.",
+        "Karşılaşma başladı, ilk top {{team}} takımında.",
+        "İlk düdük geldi, maça {{team}} başladı."
+      ],
+      "secondHalf": [
+        "İkinci yarı başladı, santra {{team}} takımında.",
+        "Takımlar sahada, oyun yeniden başladı. Top {{team}} takımında.",
+        "İkinci devre başlıyor, santra {{team}} takımında.",
+        "İkinci yarının ilk düdüğü geldi, top {{team}} takımında."
+      ],
+      "afterGoal": [
+        "Santra için top {{team}} takımında.",
+        "{{team}} orta noktadan oyunu başlatacak.",
+        "Oyun yeniden başladı, top {{team}} takımında.",
+        "Golün ardından santra {{team}} takımında."
+      ]
+    },
+    "passAttempted": {
+      "long": [
+        "{{passer}} uzun oynadı, hedef {{receiver}}.",
+        "{{passer}}, {{receiver}} için uzun top gönderdi.",
+        "{{passer}} havadan gönderdi, hedefte {{receiver}} var.",
+        "{{passer}} oyunun yönünü {{receiver}} tarafına çevirdi."
+      ],
+      "short": [
+        "{{passer}}'den {{receiver}}'e güzel pas.",
+        "{{passer}} topu {{receiver}}'e aktardı.",
+        "{{passer}}, {{receiver}}'i isabetli pasla buldu.",
+        "{{passer}}'den {{receiver}}'e temiz pas.",
+        "{{passer}} ve {{receiver}} arasında iyi paslaşma."
+      ]
+    },
+    "passCompleted": [
+      "Top {{name}}'de.",
+      "{{name}} topu kontrol etti.",
+      "{{name}} topu aldı.",
+      "Top şimdi {{name}}'in ayağında.",
+      "{{name}} oyunda."
+    ],
+    "passFailed": [
+      "{{name}}'in pası araya girilerek kesildi.",
+      "Pas kesildi, top {{name}}'den çıktı.",
+      "{{name}}'in pası rakipte kaldı.",
+      "{{name}}'in ara pası hedefine ulaşmadı."
+    ],
+    "possessionStale": [
+      "Top hâlâ {{name}}'de.",
+      "{{name}} topu kontrolünde tutuyor.",
+      "{{name}} oyunu sakinleştiriyor, top hâlâ onda.",
+      "Top {{name}}'de, sabırlı oynuyor."
+    ],
+    "shot": {
+      "closeIn": {
+        "dangerous": [
+          "{{name}} yakından vurdu, kaleci zor anlar yaşıyor!",
+          "{{name}} ceza alanında şutunu çıkardı!",
+          "{{name}} çok yakın mesafeden kaleyi yokladı."
+        ],
+        "speculative": [
+          "{{name}} yakın mesafeden vurdu.",
+          "{{name}} hızlıca şutunu çıkardı.",
+          "{{name}} dar açıdan kaleyi denedi."
+        ]
+      },
+      "edge": {
+        "golden": [
+          "{{name}} ceza sahası dışından çok tehlikeli vurdu.",
+          "{{name}}'in şutu, önemli bir fırsat!",
+          "{{name}} ceza alanı çizgisinden kaleyi yokladı."
+        ],
+        "speculative": [
+          "{{name}} ceza sahası dışından vurdu.",
+          "{{name}} şansını uzaktan denedi.",
+          "{{name}} ceza alanı dışından kaleyi yokladı."
+        ],
+        "default": [
+          "{{name}} ceza sahası dışından vurdu.",
+          "{{name}}'in şutu kaleciyi dikkatli olmaya zorluyor.",
+          "{{name}} ceza alanı dışından kaleyi denedi."
+        ]
+      },
+      "distance": {
+        "dangerous": [
+          "{{name}} uzaktan vurdu, tehlike büyüyor.",
+          "{{name}}'in şutu kaleci için sorun yaratabilir.",
+          "{{name}} uzak mesafeden kaleyi yokladı."
+        ],
+        "golden": [
+          "{{name}} uzaktan çok etkili vurdu.",
+          "{{name}}'in şutu kaleciyi zorladı.",
+          "{{name}} uzak mesafeden sert vurdu."
+        ],
+        "speculative": [
+          "{{name}} uzak mesafeden şansını denedi.",
+          "{{name}}'in şutu kaleci için kolay oldu.",
+          "{{name}} uzaktan kaleyi yokladı."
+        ]
+      }
+    },
+    "shotWide": [
+      "{{name}} topu auta gönderdi.",
+      "{{name}} direğin yanından dışarı vurdu.",
+      "{{name}} şutu kaleyi bulmadı.",
+      "Bu şut kaleciyi zorlamadı, {{name}} hedefi tutturamadı."
+    ],
+    "shotSaved": [
+      "Harika kurtarış! Kaleci {{name}}'e geçit vermedi.",
+      "Kaleci gole izin vermedi, {{name}} sonuç alamadı.",
+      "Mükemmel kurtarış, {{name}}'in şutu çıkarıldı.",
+      "Kaleci kazandı, {{name}} golü bulamadı."
+    ],
+    "goal": [
+      "GOL! {{team}} adına {{name}}. Skor {{scoreA}}–{{scoreB}}.",
+      "{{name}} ağları buldu! {{team}} {{scoreA}}–{{scoreB}} önde.",
+      "Gol geldi! {{name}} skoru {{scoreA}}–{{scoreB}} yaptı.",
+      "GOOOL! {{name}} farkı değiştirdi: {{scoreA}}–{{scoreB}}."
+    ],
+    "tackle": {
+      "won": [
+        "{{tackler}}, {{target}}'den topu aldı.",
+        "{{tackler}} ikili mücadeleyi kazandı, top onda.",
+        "Güçlü müdahale! {{tackler}}, {{target}}'i durdurdu.",
+        "{{tackler}} rakibinden topu söktü aldı."
+      ],
+      "lost": [
+        "{{tackler}} müdahale etti ancak {{target}} topu korudu.",
+        "{{target}}, {{tackler}}'in müdahalesini atlattı.",
+        "{{tackler}} topa yetişemedi, {{target}} devam ediyor.",
+        "{{target}}, {{tackler}}'e karşı topu iyi sakladı."
+      ]
+    },
+    "interception": {
+      "won": [
+        "{{name}} pası önceden sezdi ve araya girdi.",
+        "{{name}} topu kaptı.",
+        "Pas kesildi, {{name}} doğru yerdeydi.",
+        "{{name}} rakibin pas yolunu kapattı."
+      ],
+      "lost": [
+        "{{name}} pasa yetişemedi.",
+        "Top {{name}}'in biraz uzağından geçti.",
+        "{{name}} araya girmeyi denedi ancak topu alamadı."
+      ]
+    },
+    "dribble": {
+      "won": [
+        "{{attacker}}, {{defender}}'i geçti.",
+        "{{attacker}} rakibini çalımla ekarte etti.",
+        "Harika ayaklar! {{attacker}}, {{defender}}'i geçti.",
+        "{{attacker}} bire bir mücadeleyi kazandı."
+      ],
+      "lost": [
+        "{{defender}} rakibine geçit vermedi.",
+        "{{defender}}, {{attacker}} karşısında mücadeleyi kazandı.",
+        "{{attacker}} rakibini geçemedi.",
+        "{{defender}} {{attacker}}'i durdurdu."
+      ]
+    },
+    "offside": [
+      "Ofsayt bayrağı kalktı! {{team}} oyuncusu {{name}} ileride yakalandı.",
+      "{{name}} erken hareketlendi, ofsayt.",
+      "Yardımcı hakemin bayrağı havada, {{name}} ofsaytta.",
+      "{{team}} hücumunda {{name}} ofsayta düştü."
+    ]
   }
 }
