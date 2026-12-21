@@ -8,7 +8,7 @@ This document tracks the first implementation phases for the Keywhiskaze fork of
 - A stable local player identity is created in SQLite so the existing save-ownership model can continue to work.
 - Turkish is the default detected language and is selectable in Settings; English and Brazilian Portuguese remain available.
 - Turkish locale now covers every key in the English locale, with tests for key parity, array/object shape, and interpolation placeholders.
-- Shared-world backend foundation: SQLite world/member/invite/event/snapshot tables, role checks, hashed invitations, unique club assignment, revision-checked world clock, idempotent advances, event catch-up, and snapshot reads.
+- Shared-world backend foundation: SQLite world/member/invite/event/snapshot tables, role checks, hashed invitations, unique club assignment, independent career-save cloning, revision-checked world clock, idempotent advances, event catch-up, and snapshot reads.
 - A responsive shared-world lobby page supports world creation, invite joining, manager invitations, and club selection.
 - Shared-world day advance now runs the existing server-side daily career pipeline against a buffered save: fixtures, match results, standings, training/rest, transfer-market tick, day logs, and season rollover for leagues in that save.
 - Shared-world day advances use a per-world lease lock, revision checks, idempotency keys, and a recoverable save-date checkpoint.
