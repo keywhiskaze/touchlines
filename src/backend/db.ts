@@ -38,4 +38,67 @@ db.exec(`
   -- Satisfies the saves.user_id foreign key without email login.
   INSERT OR IGNORE INTO users (id, email, created_at)
   VALUES ('touchlines-local-player', 'offline@local.touchlines', strftime('%s','now') * 1000);
+
+  -- Shared online worlds are separate from local single-player saves.
+  CREATE TABLE IF NOT EXISTS worlds (
+    world_id       TEXT PRIMARY KEY,
+    name           TEXT NOT NULL,
+    owner_user_id  TEXT NOT NULL REFERENCES users(id),
+    status         TEXT NOT NULL DEFAULT 'lobby'
+                   CHECK (status IN ('lobby', 'active', 'paused', 'archived')),
+    current_date   TEXT NOT NULL,
+    revision       INTEGER NOT NULL DEFAULT 0,
+    created_at     INTEGER NOT NULL,
+    updated_at     INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_worlds_owner ON worlds(owner_user_id);
+
+  CREATE TABLE IF NOT EXISTS world_members (
+    world_id   TEXT NOT NULL REFERENCES worlds(world_id) ON DELETE CASCADE,
+    user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    role       TEXT NOT NULL CHECK (role IN ('owner', 'manager', 'observer')),
+    club_id    TEXT,
+    joined_at  INTEGER NOT NULL,
+    PRIMARY KEY (world_id, user_id)
+  );
+  CREATE INDEX IF NOT EXISTS idx_world_members_user ON world_members(user_id);
+  CREATE UNIQUE INDEX IF NOT EXISTS idx_world_unique_manager_club
+    ON world_members(world_id, club_id)
+    WHERE club_id IS NOT NULL AND role = 'manager';
+
+  CREATE TABLE IF NOT EXISTS world_invites (
+    invite_id     TEXT PRIMARY KEY,
+    world_id      TEXT NOT NULL REFERENCES worlds(world_id) ON DELETE CASCADE,
+    token_hash    TEXT NOT NULL UNIQUE,
+    invited_by    TEXT NOT NULL REFERENCES users(id),
+    role          TEXT NOT NULL DEFAULT 'manager'
+                  CHECK (role IN ('manager', 'observer')),
+    expires_at    INTEGER NOT NULL,
+    max_uses      INTEGER NOT NULL DEFAULT 1 CHECK (max_uses > 0),
+    uses          INTEGER NOT NULL DEFAULT 0 CHECK (uses >= 0),
+    created_at    INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_world_invites_world ON world_invites(world_id);
+
+  CREATE TABLE IF NOT EXISTS world_events (
+    world_id       TEXT NOT NULL REFERENCES worlds(world_id) ON DELETE CASCADE,
+    sequence       INTEGER NOT NULL,
+    actor_user_id  TEXT REFERENCES users(id),
+    event_type     TEXT NOT NULL,
+    payload_json   TEXT NOT NULL DEFAULT '{}',
+    idempotency_key TEXT NOT NULL,
+    created_at     INTEGER NOT NULL,
+    PRIMARY KEY (world_id, sequence),
+    UNIQUE (world_id, idempotency_key)
+  );
+
+  CREATE TABLE IF NOT EXISTS world_snapshots (
+    snapshot_id    TEXT PRIMARY KEY,
+    world_id       TEXT NOT NULL REFERENCES worlds(world_id) ON DELETE CASCADE,
+    sequence       INTEGER NOT NULL,
+    snapshot_json  TEXT NOT NULL,
+    created_at     INTEGER NOT NULL,
+    UNIQUE (world_id, sequence)
+  );
+  CREATE INDEX IF NOT EXISTS idx_world_snapshots_world ON world_snapshots(world_id, sequence DESC);
 `);
