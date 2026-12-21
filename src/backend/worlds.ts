@@ -12,7 +12,10 @@ import {
   advanceWorldDate,
   listWorldEvents,
   getLatestWorldSnapshot,
+  getWorldMemberTactics,
+  saveWorldMemberTactics,
 } from "@/backend/WorldService";
+import type { TacticsSave } from "@/types/tacticsTypes";
 
 type ParamsRequest = Request & { params: Record<string, string> };
 
@@ -105,6 +108,39 @@ export const worldRoutes = {
     return world
       ? Response.json(world)
       : Response.json({ error: "world not found" }, { status: 404 });
+  },
+
+  "/api/worlds/:worldId/tactics": async (req: ParamsRequest) => {
+    const auth = onlineAuth(req);
+    if (auth instanceof Response) return auth;
+    if (req.method === "GET") {
+      try {
+        return Response.json(getWorldMemberTactics(req.params.worldId!, auth.userId) ?? {
+          formation: "4-3-3",
+          tactical_style: "balanced",
+          lineup: [],
+        });
+      } catch (error) {
+        return worldError(error);
+      }
+    }
+    if (req.method === "PUT") {
+      const body = await parseBody<Partial<TacticsSave>>(req);
+      if (!body || typeof body.formation !== "string" ||
+          typeof body.tactical_style !== "string" || !Array.isArray(body.lineup)) {
+        return Response.json({ error: "formation, tactical_style, and lineup are required" }, { status: 400 });
+      }
+      try {
+        return Response.json(saveWorldMemberTactics({
+          worldId: req.params.worldId!,
+          userId: auth.userId,
+          tactics: body as TacticsSave,
+        }));
+      } catch (error) {
+        return worldError(error);
+      }
+    }
+    return Response.json({ error: "method not allowed" }, { status: 405 });
   },
 
   "/api/worlds/:worldId/events": async (req: ParamsRequest) => {
