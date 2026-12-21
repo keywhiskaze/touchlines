@@ -1539,9 +1539,9 @@
     "trainingSaved": "Training settings saved.",
     "cash": "Cash balance",
     "budget": "Transfer budget",
-    "annualRevenue": "Annual revenue",
     "broadcasting": "Broadcasting",
     "commercial": "Commercial",
-    "followers": "Followers"
+    "followers": "Followers",
+    "totalRevenue": "Total revenue"
   }
 }
