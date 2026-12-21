@@ -586,8 +586,10 @@ export function saveWorldMemberTactics(input: {
   if (!TACTICAL_STYLE_OPTIONS.some((option) => option.value === tactical_style)) {
     throw new WorldError("Invalid tactical style", "INVALID_INPUT");
   }
-  if (!Array.isArray(lineup) || lineup.length > 30 || lineup.some((id) => typeof id !== "string" || id.length > 128)) {
-    throw new WorldError("Invalid lineup", "INVALID_INPUT");
+  if (!Array.isArray(lineup) || lineup.length > 11 ||
+      lineup.some((id) => typeof id !== "string" || id.length > 128) ||
+      new Set(lineup).size !== lineup.length) {
+    throw new WorldError("Starting XI must contain up to 11 unique player IDs", "INVALID_INPUT");
   }
 
   const tactics: TacticsSave = { formation, tactical_style, lineup };
