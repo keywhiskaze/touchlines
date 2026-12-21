@@ -1544,6 +1544,10 @@
     "followers": "Followers",
     "totalRevenue": "Total revenue",
     "startingXI": "Starting XI",
-    "startingXIHelp": "Choose up to 11 starters. Empty slots are filled automatically by the match engine."
+    "startingXIHelp": "Choose up to 11 starters. Empty slots are filled automatically by the match engine.",
+    "inboxTitle": "Inbox",
+    "inboxEmpty": "No notifications yet.",
+    "unreadCount": "Unread: {{count}}",
+    "markRead": "Mark read"
   }
 }
