@@ -799,3 +799,15 @@ export function markWorldInboxMessageRead(input: {
   ).run(Date.now(), input.worldId, input.userId, input.messageId);
   return result.changes === 1;
 }
+
+
+export function countUnreadWorldInbox(worldId: string, userId: string): number {
+  const member = db.prepare(
+    "SELECT 1 AS hit FROM world_members WHERE world_id = ? AND user_id = ?",
+  ).get(worldId, userId);
+  if (!member) throw new WorldError("World not found", "NOT_FOUND");
+  const row = db.prepare(
+    "SELECT COUNT(*) AS count FROM world_member_inbox WHERE world_id = ? AND user_id = ? AND read_at IS NULL",
+  ).get(worldId, userId) as { count: number };
+  return row.count;
+}
