@@ -67,8 +67,8 @@ describe("shared world service", () => {
       role: "observer",
     });
     joinWorldWithInvite(invite.token, userIds[1]!);
-    expect(getWorldSaveIdForMember(world.id, userIds[0]!)).toBeString();
-    expect(getWorldSaveIdForMember(world.id, userIds[1]!)).toBeString();
+    expect(typeof getWorldSaveIdForMember(world.id, userIds[0]!)).toBe("string");
+    expect(typeof getWorldSaveIdForMember(world.id, userIds[1]!)).toBe("string");
     expect(getWorldSaveIdForMember(world.id, userIds[2]!)).toBeNull();
   });
 
