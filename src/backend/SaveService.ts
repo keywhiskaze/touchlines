@@ -17,6 +17,7 @@ import { DEFAULT_MIN_ENERGY_TO_TRAIN, DEFAULT_TRAINING_INTENSITY } from "@/types
 import type { StoredDayEvent, StoredDayLog, DayLog, TransferEvent } from "@/types/dayLogTypes";
 import type { InboxMessage } from "@/types/inboxTypes";
 import { squadFileStemFromClubParam } from "@/backend/squadIdResolve";
+import { resolveDatabaseDataDir } from "@/backend/DatabaseRegistry";
 
 const DATA_DIR = new URL("../Data", import.meta.url).pathname;
 
@@ -441,13 +442,14 @@ export class SaveService {
   }): Promise<SaveMeta> {
     const id  = randomUUID();
     const now = new Date().toISOString();
+    const dataDir = await resolveDatabaseDataDir(body.database?.id);
 
     // Generate calendars for ALL configured leagues
     const activeLeagues: LeagueSeasonState[] = [];
     let playerLeagueStart: string | undefined;
 
     try {
-      const leagueFile = Bun.file(`${DATA_DIR}/leagueData.json`);
+      const leagueFile = Bun.file(`${dataDir}/leagueData.json`);
       const allLeagueData = (await leagueFile.json()) as Array<{
         slug: string;
         name: string;
@@ -537,7 +539,7 @@ export class SaveService {
     await this.dal.writeMeta(meta);
 
     // Copy all squads from global Data/squads/ into the save-local directory
-    const squadsRootSrc = `${DATA_DIR}/squads`;
+    const squadsRootSrc = `${dataDir}/squads`;
     const leagues = (await readdir(squadsRootSrc, { withFileTypes: true }))
       .filter((d) => d.isDirectory())
       .map((d) => d.name);
