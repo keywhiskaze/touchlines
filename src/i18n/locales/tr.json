@@ -1542,9 +1542,9 @@
     "trainingSaved": "Antrenman ayarları kaydedildi.",
     "cash": "Kasa",
     "budget": "Transfer bütçesi",
-    "annualRevenue": "Yıllık gelir",
     "broadcasting": "Yayın geliri",
     "commercial": "Ticari gelir",
-    "followers": "Takipçi"
+    "followers": "Takipçi",
+    "totalRevenue": "Toplam gelir"
   }
 }
