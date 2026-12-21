@@ -6,7 +6,7 @@ TouchLines must not copy Football Manager databases or treat a modified player n
 
 ## Current bundled data status
 
-The existing bundled dataset is a legacy sample. It currently lists eight playable league datasets across six countries in the bundled league index. Those figures describe the files present in the repository only; they do not prove that the world database is complete, current, officially licensed, or accurate.
+The existing bundled dataset is a legacy sample containing **6 countries, 8 leagues, 156 clubs, and 5,176 player records**. Its European league seasons are 2024/25 and its Brazilian league seasons are 2025. Those figures describe the files present in the repository only; they do not prove that the world database is complete, current, officially licensed, or accurate. All 5,176 player records currently have unique IDs and every listed club has a squad file, but the underlying names, attributes, and redistribution rights still require an audit.
 
 The source and redistribution rights for every legacy player, club, competition, logo, and attribute record still need an audit. Until a record has verified provenance, its rights status must remain **unverified**. Do not market the bundled sample as an official or complete worldwide database.
 
