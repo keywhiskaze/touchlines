@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { db } from "@/backend/db";
 import { saveService } from "@/backend/SaveService";
+import { publishWorldEvent } from "@/backend/WorldEventHub";
 import type { TacticsSave } from "@/types/tacticsTypes";
 import { TACTICAL_STYLE_OPTIONS } from "@/types/tacticsTypes";
 
@@ -288,6 +289,14 @@ export function setWorldStatus(input: {
   expectedRevision: number;
 }): WorldSummary {
   requireOwner(input.worldId, input.actorUserId);
+  let publishedEvent: {
+    sequence: number;
+    actorUserId: string;
+    eventType: string;
+    payload: unknown;
+    idempotencyKey: string;
+    createdAt: number;
+  } | null = null;
   const changeStatus = db.transaction(() => {
     const current = db.prepare(
       "SELECT status, revision FROM worlds WHERE world_id = ?",
@@ -312,20 +321,31 @@ export function setWorldStatus(input: {
        WHERE world_id = ? AND revision = ? AND status != 'archived'`,
     ).run(input.status, nextRevision, now, input.worldId, input.expectedRevision);
     if (update.changes !== 1) throw new WorldError("World changed; refresh and try again", "CONFLICT");
+    const event = {
+      sequence: nextRevision,
+      actorUserId: input.actorUserId,
+      eventType: "world.status_changed",
+      payload: { from: current.status, to: input.status },
+      idempotencyKey: randomUUID(),
+      createdAt: now,
+    };
     db.prepare(
       `INSERT INTO world_events
         (world_id, sequence, actor_user_id, event_type, payload_json, idempotency_key, created_at)
-       VALUES (?, ?, ?, 'world.status_changed', ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
     ).run(
       input.worldId,
-      nextRevision,
-      input.actorUserId,
-      JSON.stringify({ from: current.status, to: input.status }),
-      randomUUID(),
-      now,
+      event.sequence,
+      event.actorUserId,
+      event.eventType,
+      JSON.stringify(event.payload),
+      event.idempotencyKey,
+      event.createdAt,
     );
+    publishedEvent = event;
   });
   changeStatus();
+  if (publishedEvent) publishWorldEvent(input.worldId, publishedEvent);
   const world = getWorldForMember(input.worldId, input.actorUserId);
   if (!world) throw new WorldError("World not found", "NOT_FOUND");
   return world;
