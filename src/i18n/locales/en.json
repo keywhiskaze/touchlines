@@ -749,7 +749,8 @@
     "subs": "Subs",
     "debug": "Debug",
     "loadError": "Failed to load match result.",
-    "noMatchOnDate": "No match scheduled on this date."
+    "noMatchOnDate": "No match scheduled on this date.",
+    "speed": "Speed"
   },
   "broadcast": {
     "teamLabel": "Team {{team}}",
