@@ -1,4 +1,5 @@
 import { resolve } from "node:path";
+import { readdir } from "node:fs/promises";
 
 export const DATA_DIR = new URL("../Data", import.meta.url).pathname;
 export const DEFAULT_DATABASE_ID = "touchlines-legacy-sample";
@@ -36,11 +37,16 @@ export async function resolveDatabaseDataDir(databaseId?: string): Promise<strin
   const root = id === DEFAULT_DATABASE_ID
     ? DATA_DIR
     : resolve(DATA_DIR, "databases", id);
-  const required = ["leagueData.json", "countries.json", "squads"];
-  for (const name of required) {
+  for (const name of ["leagueData.json", "countries.json"]) {
     if (!(await Bun.file(resolve(root, name)).exists())) {
       throw new Error(`Database pack is incomplete: missing ${name}`);
     }
+  }
+  try {
+    const squadFolders = await readdir(resolve(root, "squads"));
+    if (squadFolders.length === 0) throw new Error("empty squads directory");
+  } catch {
+    throw new Error("Database pack is incomplete: missing squads");
   }
   return root;
 }
