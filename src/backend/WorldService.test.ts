@@ -23,6 +23,8 @@ import {
   getWorldMemberTraining,
   saveWorldMemberTraining,
   getWorldTrainingByClub,
+  listWorldInbox,
+  markWorldInboxMessageRead,
 } from "@/backend/WorldService";
 
 const userIds = [randomUUID(), randomUUID(), randomUUID()];
@@ -316,6 +318,39 @@ describe("shared world service", () => {
       "world.status_changed",
       "world.date_advanced",
     ]);
+  });
+
+  test("keeps inbox messages private to each world member and supports read state", async () => {
+    const world = await createTestWorld("Inbox Privacy", userIds[0]!);
+    worldIds.push(world.id);
+    const invite = createWorldInvite({
+      worldId: world.id,
+      actorUserId: userIds[0]!,
+      role: "manager",
+    });
+    joinWorldWithInvite(invite.token, userIds[1]!);
+    await assignWorldClub({ worldId: world.id, userId: userIds[1]!, clubId: "club-beta" });
+
+    db.prepare(
+      `INSERT INTO world_member_inbox
+        (message_id, world_id, user_id, date, category, subject, preview, payload_json, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run(
+      "private-inbox-entry", world.id, userIds[0]!, "2026-07-01",
+      "world_update", "Daily digest", "One match simulated", JSON.stringify({ matchCount: 1 }), Date.now(),
+    );
+
+    expect(listWorldInbox({ worldId: world.id, userId: userIds[0]! })).toHaveLength(1);
+    expect(listWorldInbox({ worldId: world.id, userId: userIds[1]! })).toHaveLength(0);
+    expect(() => listWorldInbox({ worldId: world.id, userId: userIds[2]! })).toThrow(WorldError);
+    expect(markWorldInboxMessageRead({
+      worldId: world.id, userId: userIds[1]!, messageId: "private-inbox-entry",
+    })).toBe(false);
+    expect(markWorldInboxMessageRead({
+      worldId: world.id, userId: userIds[0]!, messageId: "private-inbox-entry",
+    })).toBe(true);
+    expect(listWorldInbox({ worldId: world.id, userId: userIds[0]! })[0]?.read).toBe(true);
+    expect(listWorldInbox({ worldId: world.id, userId: userIds[0]!, unreadOnly: true })).toHaveLength(0);
   });
 
   test("non-owners cannot change shared world status", async () => {
