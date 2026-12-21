@@ -24,6 +24,7 @@ import {
   markWorldInboxMessageRead,
 } from "@/backend/WorldService";
 import type { TacticsSave } from "@/types/tacticsTypes";
+import type { PlayedMatchRecording } from "@/Domain/advanceDay/matches";
 
 type ParamsRequest = Request & { params: Record<string, string> };
 
@@ -45,6 +46,28 @@ function worldError(error: unknown): Response {
   }
   console.error("[worlds] request failed", error);
   return Response.json({ error: "World request failed" }, { status: 500 });
+}
+
+function isPlayedMatchRecording(value: unknown): value is PlayedMatchRecording {
+  if (!value || typeof value !== "object") return false;
+  const match = value as Partial<PlayedMatchRecording>;
+  const energy = match.playerEnergy;
+  const stats = match.playerStats;
+  const ratings = match.playerRatings;
+  const score = match.score;
+  return Boolean(
+    typeof match.fixtureId === "string" && match.fixtureId.length > 0 &&
+    score && Number.isInteger(score.home) && score.home >= 0 &&
+    Number.isInteger(score.away) && score.away >= 0 &&
+    match.teamStats?.home && match.teamStats?.away &&
+    stats && typeof stats === "object" &&
+    ratings && typeof ratings === "object" &&
+    energy && typeof energy === "object" &&
+    Object.keys(stats).every((id) => typeof energy[id] === "number" && Number.isFinite(energy[id])) &&
+    Object.values(ratings).every((rating) => typeof rating === "number" && Number.isFinite(rating)) &&
+    Array.isArray(match.substitutions) &&
+    typeof match.durationMs === "number" && Number.isFinite(match.durationMs) && match.durationMs >= 0
+  );
 }
 
 function onlineAuth(req: Request) {
@@ -483,9 +506,16 @@ export const worldRoutes = {
     if (req.method !== "POST") return Response.json({ error: "method not allowed" }, { status: 405 });
     const auth = onlineAuth(req);
     if (auth instanceof Response) return auth;
-    const body = await parseBody<{ expectedRevision?: unknown; idempotencyKey?: unknown }>(req);
+    const body = await parseBody<{
+      expectedRevision?: unknown;
+      idempotencyKey?: unknown;
+      playedMatch?: unknown;
+    }>(req);
     if (!body || typeof body.idempotencyKey !== "string" || !Number.isInteger(body.expectedRevision)) {
       return Response.json({ error: "expectedRevision and idempotencyKey are required" }, { status: 400 });
+    }
+    if (body.playedMatch !== undefined && !isPlayedMatchRecording(body.playedMatch)) {
+      return Response.json({ error: "playedMatch payload failed validation" }, { status: 400 });
     }
     try {
       const result = await advanceSharedWorldDay({
@@ -493,6 +523,7 @@ export const worldRoutes = {
         userId: auth.userId,
         expectedRevision: body.expectedRevision as number,
         idempotencyKey: body.idempotencyKey,
+        playedMatch: body.playedMatch as PlayedMatchRecording | undefined,
       });
       return Response.json(result);
     } catch (error) {
