@@ -4,7 +4,22 @@ import { isSaveOwner } from "@/backend/auth/saveOwnership";
 
 export interface AuthContext { userId: string; email: string }
 
+const LOCAL_USER: AuthContext = {
+  userId: "touchlines-local-player",
+  email: "Yerel kariyer",
+};
+
+/**
+ * Offline-first by default for this desktop/local-game fork.
+ * Set TOUCHLINES_OFFLINE_MODE=false only when deliberately deploying an
+ * authenticated online instance with email delivery configured.
+ */
+function isOfflineMode(): boolean {
+  return process.env.TOUCHLINES_OFFLINE_MODE !== "false";
+}
+
 export function getAuth(req: Request): AuthContext | null {
+  if (isOfflineMode()) return LOCAL_USER;
   const token = readSessionCookie(req);
   if (!token) return null;
   const result = getSessionByToken(token);
