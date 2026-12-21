@@ -147,6 +147,10 @@ export async function advanceOneDay(
   options: {
     preserveCalendarDate?: boolean;
     managerTacticsByClub?: Record<string, import("@/types/tacticsTypes").TacticsSave>;
+    managerTrainingByClub?: Record<string, {
+      intensity: import("@/types/developmentTypes").TrainingIntensity;
+      minEnergyToTrain: number;
+    }>;
   } = {},
 ): Promise<AdvanceDayOutcome> {
     // ── Load core state ──────────────────────────────────────────────────────
@@ -332,7 +336,10 @@ export async function advanceOneDay(
           dayEvents.push(event);
           squadWrites.push({ league: leagueState.leagueSlug, club, squad: updatedSquad });
         } else {
-          const policy = resolveTrainingPolicy(meta, club, row.squadId);
+          const managerPolicy = options.managerTrainingByClub?.[row.squadId];
+          const policy = managerPolicy
+            ? { minEnergyToTrain: managerPolicy.minEnergyToTrain, intensity: managerPolicy.intensity }
+            : resolveTrainingPolicy(meta, club, row.squadId);
           const { event, updatedSquad } = buildTrainingEvent(row.squadId, squad, policy);
           dayEvents.push(event);
           squadWrites.push({ league: leagueState.leagueSlug, club, squad: updatedSquad });
@@ -357,7 +364,10 @@ export async function advanceOneDay(
             dayEvents.push(event);
             squadWrites.push({ league: meta.leagueSlug, club, squad: updatedSquad });
           } else {
-            const policy = resolveTrainingPolicy(meta, club, row.squadId);
+            const managerPolicy = options.managerTrainingByClub?.[row.squadId];
+            const policy = managerPolicy
+              ? { minEnergyToTrain: managerPolicy.minEnergyToTrain, intensity: managerPolicy.intensity }
+              : resolveTrainingPolicy(meta, club, row.squadId);
             const { event, updatedSquad } = buildTrainingEvent(row.squadId, squad, policy);
             dayEvents.push(event);
             squadWrites.push({ league: meta.leagueSlug, club, squad: updatedSquad });
