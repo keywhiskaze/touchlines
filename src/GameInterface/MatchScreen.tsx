@@ -466,9 +466,9 @@ export function MatchScreen() {
             <button
               type="button"
               onClick={() => setGameSpeed((speed) => {
-                const speeds = [0.5, 1, 2, 4, 8];
+                const speeds: number[] = [0.5, 1, 2, 4, 8];
                 const current = speeds.indexOf(speed);
-                return speeds[(current + 1) % speeds.length];
+                return speeds[(current + 1) % speeds.length] ?? 1;
               })}
               aria-label={`Match speed ${gameSpeed} times`}
               title="Change match speed"
