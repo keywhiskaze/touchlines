@@ -1,0 +1,95 @@
+import { resolve } from "node:path";
+
+type StandingClub = { squadId: string; slug: string; name: string; country?: string; logo?: string };
+type League = { slug: string; name: string; country: string; season: string; standings: StandingClub[] };
+type SquadPlayer = { id: string; name: string; age: number; squadId: string; positions: string[]; stats: Record<string, number> };
+type Squad = { id: string; slug: string; name: string; country: string; logo: string; players: SquadPlayer[] };
+
+const root = resolve(import.meta.dir, "../src/example_data");
+const leagues = await Bun.file(resolve(root, "leagueData.json")).json() as League[];
+const countries = await Bun.file(resolve(root, "countries.json")).json() as Record<string, unknown>;
+const errors: string[] = [];
+const seenPlayers = new Map<string, string>();
+let clubCount = 0;
+let playerCount = 0;
+
+for (const league of leagues) {
+  if (!league.slug || !league.name || !league.country || !league.season) {
+    errors.push(`League record has missing identity fields: ${JSON.stringify(league)}`);
+    continue;
+  }
+  if (!Array.isArray(league.standings) || league.standings.length === 0) {
+    errors.push(`${league.slug}: no club standings`);
+    continue;
+  }
+
+  for (const club of league.standings) {
+    clubCount++;
+    const squadPath = resolve(root, "squads", league.slug, `${club.squadId}.json`);
+    const logoPath = club.logo ? resolve(root, club.logo) : null;
+
+    if (!(await Bun.file(squadPath).exists())) {
+      errors.push(`${league.slug}/${club.squadId}: missing squad file`);
+      continue;
+    }
+    if (logoPath && !(await Bun.file(logoPath).exists())) {
+      errors.push(`${league.slug}/${club.squadId}: missing logo ${club.logo}`);
+    }
+
+    let squad: Squad;
+    try {
+      squad = await Bun.file(squadPath).json() as Squad;
+    } catch {
+      errors.push(`${league.slug}/${club.squadId}: invalid JSON`);
+      continue;
+    }
+
+    if (String(squad.id) !== String(club.squadId)) {
+      errors.push(`${league.slug}/${club.squadId}: squad id does not match standings`);
+    }
+    if (squad.slug !== club.slug) {
+      errors.push(`${league.slug}/${club.squadId}: squad slug does not match standings`);
+    }
+    if (squad.country !== league.country) {
+      errors.push(`${league.slug}/${club.squadId}: country mismatch (${squad.country} vs ${league.country})`);
+    }
+    if (!Array.isArray(squad.players) || squad.players.length === 0) {
+      errors.push(`${league.slug}/${club.squadId}: no players`);
+      continue;
+    }
+
+    for (const player of squad.players) {
+      playerCount++;
+      if (!player.id || !player.name) errors.push(`${league.slug}/${club.squadId}: player missing id/name`);
+      if (String(player.squadId) !== String(club.squadId)) {
+        errors.push(`${league.slug}/${club.squadId}: player ${player.id} has wrong squadId`);
+      }
+      if (!Number.isFinite(player.age) || player.age < 14 || player.age > 60) {
+        errors.push(`${league.slug}/${club.squadId}: player ${player.id} has invalid age ${player.age}`);
+      }
+      if (!Array.isArray(player.positions) || player.positions.length === 0) {
+        errors.push(`${league.slug}/${club.squadId}: player ${player.id} has no position`);
+      }
+      for (const [attribute, value] of Object.entries(player.stats ?? {})) {
+        if (!Number.isFinite(value) || value < 0 || value > 10) {
+          errors.push(`${league.slug}/${club.squadId}: player ${player.id} has out-of-range ${attribute}=${value}`);
+        }
+      }
+      const previous = seenPlayers.get(player.id);
+      if (previous) errors.push(`duplicate player id ${player.id}: ${previous} and ${league.slug}/${club.squadId}`);
+      else seenPlayers.set(player.id, `${league.slug}/${club.squadId}`);
+    }
+  }
+}
+
+for (const league of leagues) {
+  if (!countries[league.country]) errors.push(`${league.slug}: country ${league.country} missing from countries.json`);
+}
+
+console.log(`World data inventory: ${Object.keys(countries).length} countries, ${leagues.length} leagues, ${clubCount} clubs, ${playerCount} player records.`);
+if (errors.length) {
+  console.error(`\nFound ${errors.length} data issue(s):`);
+  for (const error of errors) console.error(`- ${error}`);
+  process.exit(1);
+}
+console.log("World data validation passed.");
