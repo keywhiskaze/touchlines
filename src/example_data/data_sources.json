@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "reviewedAt": "2026-12-21",
+  "status": "candidate_sources_reviewed_not_imported",
+  "sources": [
+    {
+      "id": "openfootball-europe",
+      "repository": "https://github.com/openfootball/europe",
+      "license": "CC0-1.0",
+      "scope": ["competition fixtures", "match results", "club names"],
+      "playerRosterData": false,
+      "productionStatus": "review_required",
+      "notes": "Includes selected European leagues and a 2026/27 Turkey Super Lig file. Season and fixture quality must be checked before import."
+    },
+    {
+      "id": "openfootball-world",
+      "repository": "https://github.com/openfootball/world",
+      "license": "CC0-1.0",
+      "scope": ["competition fixtures", "match results", "club names"],
+      "playerRosterData": false,
+      "productionStatus": "review_required",
+      "notes": "Selected competitions across North America, Asia, Africa, Pacific, and Middle East; season coverage varies."
+    },
+    {
+      "id": "openfootball-json",
+      "repository": "https://github.com/openfootball/football.json",
+      "license": "CC0-1.0",
+      "scope": ["competition fixtures", "match results", "club names"],
+      "playerRosterData": false,
+      "productionStatus": "review_required",
+      "notes": "Selected JSON competitions. Latest-season updates are automated from upstream Football.TXT data."
+    },
+    {
+      "id": "football-data-org",
+      "repository": "https://www.football-data.org/",
+      "license": "service_terms",
+      "scope": ["fixtures", "results", "tables", "squads", "lineups", "statistics"],
+      "playerRosterData": "partial",
+      "productionStatus": "not_approved_for_permanent_offline_storage",
+      "notes": "Published terms restrict continued use of retrieved data after subscription cancellation; requires explicit contract review."
+    }
+  ],
+  "playerDataPolicy": "Use original fictional players until a real-player dataset is explicitly licensed for storage and redistribution."
+}
