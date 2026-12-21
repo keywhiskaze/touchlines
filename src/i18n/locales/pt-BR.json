@@ -1506,6 +1506,9 @@
       "active": "Ativo",
       "paused": "Pausado",
       "archived": "Arquivado"
-    }
+    },
+    "selectCareer": "Carreira salva",
+    "selectCareerPlaceholder": "Escolha uma carreira salva",
+    "noCareer": "Primeiro crie uma carreira individual. Depois transforme esse save em um mundo compartilhado."
   }
 }
