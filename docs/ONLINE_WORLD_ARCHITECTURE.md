@@ -13,10 +13,11 @@ The first backend foundation now includes:
 - One managed club per manager slot in a world.
 - An append-only event sequence with idempotency keys.
 - Snapshot storage for future world-state checkpoints.
-- Authenticated API endpoints for world creation, listing, joining, inviting, club selection, status, and date advancement.
+- Authenticated API endpoints for world creation, listing, joining, inviting, club selection, status, date advancement, event catch-up, and snapshot reads.
+- A responsive lobby screen supports creating worlds, joining by invitation token, selecting a club, and issuing manager invitations.
 - Offline anonymous identity is explicitly rejected by shared-world endpoints.
 
-This foundation does **not** yet simulate the football world, broadcast live updates, or provide a complete multiplayer UI.
+This foundation does **not** yet simulate the football world, broadcast live updates, or provide a complete playable multiplayer career. The lobby is functional; the actual shared football simulation is not connected yet.
 
 ## Data model
 
@@ -65,9 +66,11 @@ All endpoints require a signed-in online account. The local anonymous offline id
 - POST /api/worlds/join — join using an invite token.
 - PATCH /api/worlds/:worldId/club — assign a club to the current owner/manager.
 - POST /api/worlds/:worldId/status — owner activates, pauses, or archives with expected revision.
-- POST /api/worlds/:worldId/advance — owner advances the shared date with expected revision and idempotency key.
+- POST /api/worlds/:worldId/advance — owner advances the shared date primitive with expected revision and idempotency key. This currently records a date change; it does not yet run the football simulation.
+- GET /api/worlds/:worldId/events?after=0&limit=100 — membership-scoped ordered event catch-up.
+- GET /api/worlds/:worldId/snapshot — members read the latest server-managed checkpoint.
 
-A route returning a world summary never exposes invitation hashes or other members' private account details.
+Snapshot creation is internal to trusted server jobs; clients cannot submit arbitrary snapshots. A route returning a world summary never exposes invitation hashes or other members' private account details.
 
 ## World clock rules
 
@@ -82,13 +85,13 @@ A route returning a world summary never exposes invitation hashes or other membe
 
 ## Next engineering steps
 
-1. Add event read/catch-up endpoint with membership checks and sequence cursor.
-2. Add snapshot create/load and retention policy.
-3. Add WebSocket notifications for new event sequences; reconnect uses the event cursor.
-4. Move world simulation into deterministic server-side daily jobs.
-5. Add per-world transaction/lease handling so only one worker advances a world at a time.
-6. Add club ownership/manager permission rules and transfer transaction tests.
-7. Add a multiplayer lobby and invitation screens.
+1. Connect a world to a complete save/world-state snapshot and support multiple human-controlled clubs in that same save.
+2. Move world simulation into deterministic server-side daily jobs using the existing daily match/training/finance pipeline.
+3. Add per-world transaction/lease handling so only one worker advances a world at a time.
+4. Store tactics, inbox, and manager decisions per world member and club.
+5. Add WebSocket notifications for new event sequences; reconnect uses the event cursor.
+6. Add transfer, contract, and player-registration transaction permissions for multiple managers.
+7. Add world owner removal, invite revocation, moderation, and audit tools.
 8. Load-test concurrent managers, reconnects, event replay, and large worlds.
 
 ## Security and abuse prevention
