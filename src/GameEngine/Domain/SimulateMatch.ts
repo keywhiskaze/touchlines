@@ -17,6 +17,9 @@ import { initRatings, getAllRatings } from '@/GameEngine/Domain/PlayerRating';
 import { evaluateAiSubstitutions, shouldCheckAiSubs } from '@/GameEngine/Domain/AiSubstitution';
 import type { PlayerStats as MatchPlayerStats, TeamStats } from '@/GameEngine/Domain/Statistics';
 import type { Squad } from '@/types/playerTypes';
+import type { TacticalStyle } from '@/types/tacticsTypes';
+import { applyTeamTacticsConfig } from '@/GameEngine/Configs/DefenseConfig';
+import { applyTeamAttackConfig } from '@/GameEngine/Configs/AttackConfig';
 
 // Re-export Squad for consumers
 export type { Squad } from '@/types/playerTypes';
@@ -99,8 +102,18 @@ export function simulateMatch(
   formationB: Formation = DEFAULT_FORMATION,
   lineupA?: string[],
   lineupB?: string[],
+  tacticalStyleA: TacticalStyle = 'balanced',
+  tacticalStyleB: TacticalStyle = 'balanced',
 ): MatchResult {
   const startMs = performance.now();
+
+  // The engine keeps per-team tactic configs in module state. Set both teams
+  // explicitly before every headless simulation so one fixture cannot inherit
+  // the previous fixture's tactics.
+  applyTeamTacticsConfig('A', tacticalStyleA);
+  applyTeamAttackConfig('A', tacticalStyleA);
+  applyTeamTacticsConfig('B', tacticalStyleB);
+  applyTeamAttackConfig('B', tacticalStyleB);
 
   // Build state — skip preMatch presentation so the loop starts in firstHalf
   let s: GameState = {
