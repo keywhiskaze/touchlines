@@ -1,57 +1,32 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { identifyUser, resetAnalytics } from "@/analytics";
+import type { ReactNode } from "react";
 
-type GateState = "loading" | "authed" | "redirecting";
+/**
+ * TouchLines local-first fork.
+ * A local career does not require an account, email, or network connection.
+ * The backend uses the matching local identity in auth/middleware.ts so
+ * existing save ownership and API routes continue to work.
+ */
+export interface CurrentUser {
+  id: string;
+  email: string;
+  offline?: boolean;
+}
 
-export interface CurrentUser { id: string; email: string }
+const LOCAL_USER: CurrentUser = {
+  id: "touchlines-local-player",
+  email: "Yerel kariyer",
+  offline: true,
+};
 
 export function AuthGate({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<GateState>("loading");
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/auth/me")
-      .then(async (res) => {
-        if (cancelled) return;
-        if (res.ok) {
-          setState("authed");
-          const user = (await res.json().catch(() => null)) as CurrentUser | null;
-          if (user?.id && !cancelled) void identifyUser(user);
-        } else {
-          setState("redirecting");
-          window.location.replace("/login");
-        }
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setState("redirecting");
-        window.location.replace("/login");
-      });
-    return () => { cancelled = true; };
-  }, []);
-
-  if (state !== "authed") return null;
   return <>{children}</>;
 }
 
 export async function fetchCurrentUser(): Promise<CurrentUser | null> {
-  try {
-    const res = await fetch("/api/auth/me");
-    if (!res.ok) return null;
-    return (await res.json()) as CurrentUser;
-  } catch {
-    return null;
-  }
+  return LOCAL_USER;
 }
 
 export async function logout(): Promise<void> {
-  try {
-    await fetch("/api/auth/logout", { method: "POST" });
-  } finally {
-    await resetAnalytics().catch(() => {});
-    try {
-      localStorage.removeItem("touchlines:session");
-    } catch {}
-    window.location.href = "/login";
-  }
+  // Offline mode has no account to sign out from. Return to the local save menu.
+  window.location.href = "/start";
 }
