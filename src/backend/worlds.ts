@@ -1,4 +1,5 @@
-import { requireAuth } from "@/backend/auth/middleware";
+import { requireAuth, requireSaveOwner } from "@/backend/auth/middleware";
+import { saveService } from "@/backend/SaveService";
 import {
   WorldError,
   createWorld,
@@ -56,12 +57,23 @@ export const worldRoutes = {
       return Response.json(listWorldsForUser(auth.userId));
     }
     if (req.method === "POST") {
-      const body = await parseBody<{ name?: unknown; startDate?: unknown }>(req);
-      if (!body || typeof body.name !== "string" || typeof body.startDate !== "string") {
-        return Response.json({ error: "name and startDate are required" }, { status: 400 });
+      const body = await parseBody<{ name?: unknown; saveId?: unknown }>(req);
+      if (!body || typeof body.name !== "string" || typeof body.saveId !== "string") {
+        return Response.json({ error: "name and saveId are required" }, { status: 400 });
+      }
+      const saveAuth = requireSaveOwner(req, body.saveId);
+      if (saveAuth instanceof Response) return saveAuth;
+      const save = await saveService.getMeta(body.saveId);
+      if (!save?.currentDate) {
+        return Response.json({ error: "career save not found or has no current date" }, { status: 404 });
       }
       try {
-        const world = createWorld({ name: body.name, startDate: body.startDate, ownerUserId: auth.userId });
+        const world = createWorld({
+          name: body.name,
+          startDate: save.currentDate,
+          saveId: body.saveId,
+          ownerUserId: auth.userId,
+        });
         return Response.json(world, { status: 201 });
       } catch (error) {
         return worldError(error);
