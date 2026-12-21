@@ -99,21 +99,28 @@ export function createWorld(input: {
   name: string;
   ownerUserId: string;
   startDate: string;
+  saveId: string;
 }): WorldSummary {
   const name = input.name.trim();
   if (name.length < 3 || name.length > 48) {
     throw new WorldError("World name must be 3–48 characters", "INVALID_INPUT");
   }
   const startDate = normalizeDate(input.startDate);
-  if (!input.ownerUserId) throw new WorldError("Owner is required", "INVALID_INPUT");
+  if (!input.ownerUserId || !input.saveId) {
+    throw new WorldError("An owned career save is required", "INVALID_INPUT");
+  }
+  const ownedSave = db.prepare(
+    "SELECT 1 AS hit FROM saves WHERE save_id = ? AND user_id = ?",
+  ).get(input.saveId, input.ownerUserId);
+  if (!ownedSave) throw new WorldError("Career save not found", "NOT_FOUND");
 
   const id = randomUUID();
   const now = Date.now();
   const create = db.transaction(() => {
     db.prepare(
-      `INSERT INTO worlds (world_id, name, owner_user_id, status, current_date, revision, created_at, updated_at)
-       VALUES (?, ?, ?, 'lobby', ?, 0, ?, ?)`,
-    ).run(id, name, input.ownerUserId, startDate, now, now);
+      `INSERT INTO worlds (world_id, name, owner_user_id, save_id, status, current_date, revision, created_at, updated_at)
+       VALUES (?, ?, ?, ?, 'lobby', ?, 0, ?, ?)`,
+    ).run(id, name, input.ownerUserId, input.saveId, startDate, now, now);
     db.prepare(
       `INSERT INTO world_members (world_id, user_id, role, joined_at)
        VALUES (?, ?, 'owner', ?)`,
