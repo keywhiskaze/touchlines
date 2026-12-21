@@ -42,6 +42,8 @@ export function computeMatchSimulationLineups(
   homeLineup: string[];
   awayFormation: Formation;
   awayLineup: string[];
+  homeTacticalStyle: TacticsSave["tactical_style"];
+  awayTacticalStyle: TacticsSave["tactical_style"];
 } {
   const defaultFormation = formationForSimId(DEFAULT_SIM_FORMATION_ID);
   const defaultTactics: TacticsSave = {
@@ -69,10 +71,17 @@ export function computeMatchSimulationLineups(
   const away = resolveTeam(awaySquad, fixture.away, fixture.away === playerSquadId);
 
   // Keep the fallback explicit for malformed or future formation IDs.
+  const homeTactics = managerTacticsByClub[fixture.home] ??
+    (fixture.home === playerSquadId ? tactics : null) ?? defaultTactics;
+  const awayTactics = managerTacticsByClub[fixture.away] ??
+    (fixture.away === playerSquadId ? tactics : null) ?? defaultTactics;
+
   return {
     homeFormation: home.formation ?? defaultFormation,
     homeLineup: home.lineup,
     awayFormation: away.formation ?? defaultFormation,
     awayLineup: away.lineup,
+    homeTacticalStyle: homeTactics.tactical_style,
+    awayTacticalStyle: awayTactics.tactical_style,
   };
 }
