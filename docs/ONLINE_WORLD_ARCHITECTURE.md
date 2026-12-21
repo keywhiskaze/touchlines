@@ -22,7 +22,7 @@ The first backend foundation now includes:
 
 The first shared daily simulation path is now connected to the existing career engine. It advances one calendar day for the leagues included in the linked career save, simulates that day's fixtures, updates match results and standings, runs the existing training/rest and transfer-market pipeline, records day events, and handles the existing season rollover logic. Each human manager's saved formation, lineup, tactical style, training intensity, and minimum fitness threshold are supplied to their club's headless match simulation. Both teams' engine tactic configurations are reset explicitly before each headless fixture so a match cannot inherit the previous fixture's settings.
 
-This is an initial playable simulation slice, not the finished global multiplayer game. It does not yet provide live push updates, a full world-wide database, independent world-save cloning, per-manager transfer/finance permissions, or the complete management UI. Finance processing is limited to what the existing single-career daily pipeline already supports.
+This is an initial playable simulation slice, not the finished global multiplayer game. The bundled sample currently covers only six countries and eight leagues; a world simulates the active leagues included in the selected career save, not every league on Earth. Live updates use single-process SSE fan-out and need shared pub/sub before horizontal scaling. Human clubs are protected from autonomous AI transfers, but direct manager-to-manager transfer negotiation, club-specific finance permissions, and full management screens are still incomplete. Finance processing is limited to what the existing single-career daily pipeline already supports.
 
 ## Data model
 
@@ -70,7 +70,7 @@ All endpoints require a signed-in online account. The local anonymous offline id
 - POST /api/worlds/:worldId/invites — owner creates a manager/observer invite.
 - POST /api/worlds/join — join using an invite token.
 - PATCH /api/worlds/:worldId/club — assign a club to the current owner/manager.
-- POST /api/worlds/:worldId/status — owner activates, pauses, or archives with expected revision.
+- POST /api/worlds/:worldId/status — owner activates or archives with expected revision. The current lobby UI does not expose a global pause control.
 - POST /api/worlds/:worldId/advance — an owner or manager requests one simulated day with expected revision and idempotency key. The server runs the existing daily career pipeline against a buffered save, then commits the new shared date and a `world.day_simulated` event. A per-world leased lock prevents two managers from simulating the same day concurrently.
 - GET /api/worlds/:worldId/tactics — read the current manager's own club tactics.
 - PUT /api/worlds/:worldId/tactics — save the current manager's own club tactics.
@@ -119,6 +119,7 @@ Snapshot creation is internal to trusted server jobs; clients cannot submit arbi
 - Offline identity cannot create or join shared worlds.
 - An authenticated user can create a lobby from their own career save and is recorded as owner.
 - Creating a shared world clones the career data and does not mutate the original offline save.
+- The owner automatically retains the club from the source career; invited managers select a different unassigned club.
 - A user cannot create a shared world from another user's save.
 - A single career save cannot be attached to multiple shared worlds.
 - An invite can add a manager or observer with the correct role.
