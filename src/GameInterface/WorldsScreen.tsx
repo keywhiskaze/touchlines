@@ -62,7 +62,13 @@ interface WorldFixture {
 }
 
 interface WorldDetails {
-  club: { id: string; name: string; players: WorldPlayer[] };
+  club: {
+    id: string;
+    name: string;
+    money?: number;
+    finances?: { broadcasting: number; commercial: number; total: number; budget: number; followers: number };
+    players: WorldPlayer[];
+  };
   leagueSlug: string;
   standings: WorldStanding[];
   fixtures: WorldFixture[];
@@ -93,6 +99,12 @@ export function WorldsScreen() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [onlineAccountRequired, setOnlineAccountRequired] = useState(false);
+
+  const formatMoney = (value: number | undefined) => new Intl.NumberFormat(undefined, {
+    style: "currency",
+    currency: "GBP",
+    maximumFractionDigits: 0,
+  }).format(value ?? 0);
 
   const clubs = useMemo(
     () => leagues.flatMap((league) =>
@@ -514,6 +526,32 @@ export function WorldsScreen() {
                         <div className="mt-4 grid gap-4 border-t border-border pt-4 lg:grid-cols-2">
                           <section className="min-w-0">
                             <h4 className="font-bold mb-2">{worldDetails[world.id]!.club.name} · {t("worlds.squad")}</h4>
+                            <div className="grid grid-cols-2 gap-2 mb-3 text-xs sm:grid-cols-3">
+                              <div className="rounded-lg border border-border p-2">
+                                <div className="text-muted-foreground">{t("worlds.cash")}</div>
+                                <div className="font-bold tabular-nums">{formatMoney(worldDetails[world.id]!.club.money)}</div>
+                              </div>
+                              <div className="rounded-lg border border-border p-2">
+                                <div className="text-muted-foreground">{t("worlds.budget")}</div>
+                                <div className="font-bold tabular-nums">{formatMoney(worldDetails[world.id]!.club.finances?.budget)}</div>
+                              </div>
+                              <div className="rounded-lg border border-border p-2">
+                                <div className="text-muted-foreground">{t("worlds.annualRevenue")}</div>
+                                <div className="font-bold tabular-nums">{formatMoney(worldDetails[world.id]!.club.finances?.total)}</div>
+                              </div>
+                              <div className="rounded-lg border border-border p-2">
+                                <div className="text-muted-foreground">{t("worlds.broadcasting")}</div>
+                                <div className="font-bold tabular-nums">{formatMoney(worldDetails[world.id]!.club.finances?.broadcasting)}</div>
+                              </div>
+                              <div className="rounded-lg border border-border p-2">
+                                <div className="text-muted-foreground">{t("worlds.commercial")}</div>
+                                <div className="font-bold tabular-nums">{formatMoney(worldDetails[world.id]!.club.finances?.commercial)}</div>
+                              </div>
+                              <div className="rounded-lg border border-border p-2">
+                                <div className="text-muted-foreground">{t("worlds.followers")}</div>
+                                <div className="font-bold tabular-nums">{(worldDetails[world.id]!.club.finances?.followers ?? 0).toLocaleString()}</div>
+                              </div>
+                            </div>
                             <div className="grid gap-2 sm:grid-cols-2 mb-3">
                               <label className="text-xs text-muted-foreground">
                                 {t("worlds.formation")}
