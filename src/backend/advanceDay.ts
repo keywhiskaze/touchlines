@@ -144,6 +144,7 @@ export async function advanceOneDay(
   saveService: SaveService,
   saveId: string,
   playedMatchOverride: PlayedMatchRecording | null = null,
+  options: { preserveCalendarDate?: boolean } = {},
 ): Promise<AdvanceDayOutcome> {
     // ── Load core state ──────────────────────────────────────────────────────
     const meta = await saveService.getMeta(saveId);
@@ -703,7 +704,12 @@ export async function advanceOneDay(
 
     // ── Determine next currentDate ─────────────────────────────────────────────
     const playerLeagueNewState = updatedActiveLeagues.find((l) => l.leagueSlug === meta.leagueSlug);
-    const newCurrentDate = seasonEnded ? (playerLeagueNewState?.start ?? nextDate) : nextDate;
+    // A shared world has one global calendar. Season rollover must not jump over
+    // dates while other leagues are still playing; their new season begins on its
+    // own configured date as the shared calendar continues day by day.
+    const newCurrentDate = options.preserveCalendarDate
+      ? nextDate
+      : seasonEnded ? (playerLeagueNewState?.start ?? nextDate) : nextDate;
 
     const updatedMeta = await saveService.updateMeta(saveId, {
       currentDate: newCurrentDate,
