@@ -110,6 +110,13 @@ export function StartScreen() {
               </a>
             )}
 
+            <a
+              href="/worlds"
+              className="flex items-center justify-center gap-3 w-full py-3 px-8 card-arcade text-secondary-foreground rounded-xl font-bold text-sm uppercase tracking-wider transition-all hover:scale-[1.02] hover:border-primary/50 active:scale-[0.98] no-underline"
+            >
+              {t("worlds.title")}
+            </a>
+
             <button
               onClick={() => setShowSaves(true)}
               disabled={saves.length === 0}
