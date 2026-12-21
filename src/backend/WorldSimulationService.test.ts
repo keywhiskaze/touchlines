@@ -8,12 +8,17 @@ import {
   assignWorldClub,
   setWorldStatus,
   getWorldSaveIdForMember,
+  getWorldForMember,
+  getWorldMemberClub,
+  createWorldInvite,
+  joinWorldWithInvite,
   listWorldInbox,
 } from "@/backend/WorldService";
 import { advanceSharedWorldDay } from "@/backend/WorldSimulationService";
 import type { Squad } from "@/types/playerTypes";
 
 const userId = randomUUID();
+const secondUserId = randomUUID();
 const saveId = randomUUID();
 const worldIds: string[] = [];
 const worldSaveIds: string[] = [];
@@ -21,9 +26,9 @@ const dal = new FileSystemDAL();
 const service = new SaveService(dal);
 
 beforeAll(async () => {
-  db.prepare("INSERT INTO users (id, email, created_at) VALUES (?, ?, ?)").run(
-    userId, `world-sim-${userId}@example.invalid`, Date.now(),
-  );
+  const insertUser = db.prepare("INSERT INTO users (id, email, created_at) VALUES (?, ?, ?)");
+  insertUser.run(userId, `world-sim-${userId}@example.invalid`, Date.now());
+  insertUser.run(secondUserId, `world-sim-${secondUserId}@example.invalid`, Date.now() + 1);
   db.prepare("INSERT INTO saves (save_id, user_id, created_at) VALUES (?, ?, ?)").run(
     saveId, userId, Date.now(),
   );
@@ -59,7 +64,7 @@ afterAll(async () => {
   for (const id of worldSaveIds) await dal.deleteSave(id);
   await dal.deleteSave(saveId);
   db.prepare("DELETE FROM saves WHERE save_id = ?").run(saveId);
-  db.prepare("DELETE FROM users WHERE id = ?").run(userId);
+  db.prepare("DELETE FROM users WHERE id IN (?, ?)").run(userId, secondUserId);
 });
 
 describe("shared world daily simulation", () => {
@@ -74,6 +79,15 @@ describe("shared world daily simulation", () => {
     const worldSaveId = getWorldSaveIdForMember(world.id, userId)!;
     worldSaveIds.push(worldSaveId);
     await assignWorldClub({ worldId: world.id, userId, clubId: "club-alpha" });
+    const invite = createWorldInvite({
+      worldId: world.id,
+      actorUserId: userId,
+      maxUses: 1,
+    });
+    joinWorldWithInvite(invite.token, secondUserId);
+    await assignWorldClub({ worldId: world.id, userId: secondUserId, clubId: "club-beta" });
+    expect(getWorldSaveIdForMember(world.id, secondUserId)).toBe(worldSaveId);
+    expect(getWorldMemberClub(world.id, secondUserId)?.clubId).toBe("club-beta");
     setWorldStatus({
       worldId: world.id,
       actorUserId: userId,
@@ -91,8 +105,20 @@ describe("shared world daily simulation", () => {
     expect(first.currentDate).toBe("2026-07-02");
     expect(first.revision).toBe(2);
     expect(first.replayed).toBe(false);
+    const ownerWorld = getWorldForMember(world.id, userId)!;
+    const secondManagerWorld = getWorldForMember(world.id, secondUserId)!;
+    expect(secondManagerWorld.currentDate).toBe(ownerWorld.currentDate);
+    expect(secondManagerWorld.revision).toBe(ownerWorld.revision);
+
     const inboxAfterAdvance = listWorldInbox({ worldId: world.id, userId });
+    const secondManagerInbox = listWorldInbox({ worldId: world.id, userId: secondUserId });
     expect(inboxAfterAdvance).toHaveLength(1);
+    expect(secondManagerInbox).toHaveLength(1);
+    expect(secondManagerInbox[0]?.payload).toMatchObject({
+      previousDate: "2026-07-01",
+      currentDate: "2026-07-02",
+      revision: 2,
+    });
     expect(inboxAfterAdvance[0]).toMatchObject({
       category: "world_update",
       subject: "Dünya günü tamamlandı",
