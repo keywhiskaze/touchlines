@@ -25,13 +25,13 @@ import { createGameSave } from "@/GameInterface/gameSession";
 import { capture } from "@/analytics";
 import { PreSeasonLoadingScreen } from "@/GameInterface/PreSeasonLoadingScreen";
 import { ClubLogo, squadLogoUrl } from "@/GameInterface/Components/ClubLogo";
-import countriesRaw from "@/Data/countries.json";
-import databasesRaw from "@/Data/databases.json";
+import countriesRaw from "@/example_data/countries.json";
+import databasesRaw from "@/example_data/databases.json";
 import {
   MANAGER_BACKGROUNDS,
   MANAGER_NATIONALITIES,
   type ManagerBackground,
-} from "@/Data/managerBackgrounds";
+} from "@/example_data/managerBackgrounds";
 
 type CountryEntry = {
   slug:     string;
