@@ -1460,5 +1460,52 @@
     "screen": {
       "database": "Banco de Dados"
     }
+  },
+  "worlds": {
+    "title": "Mundos online compartilhados",
+    "subtitle": "Crie uma carreira compartilhada, convide outros treinadores e escolha seu clube.",
+    "refresh": "Atualizar",
+    "phaseNotice": "Base do lobby online: membros e convites estão disponíveis. A simulação compartilhada de partidas, transferências e calendário ainda está em desenvolvimento.",
+    "accountRequired": "É necessária uma conta online",
+    "accountRequiredDescription": "As carreiras locais offline continuam disponíveis. Entre com uma conta online para criar ou participar de um mundo compartilhado.",
+    "createTitle": "Criar mundo",
+    "worldName": "Nome do mundo",
+    "worldNamePlaceholder": "Meu mundo de futebol",
+    "startDate": "Data inicial",
+    "createWorld": "Criar mundo",
+    "joinTitle": "Entrar em um mundo",
+    "inviteToken": "Código de convite",
+    "invitePlaceholder": "Cole o código de convite recebido",
+    "joinWorld": "Entrar no mundo",
+    "yourWorlds": "Seus mundos",
+    "loading": "Carregando mundos…",
+    "loadFailed": "Não foi possível carregar os mundos.",
+    "requestFailed": "Não foi possível concluir a solicitação.",
+    "created": "Mundo criado.",
+    "joined": "Você entrou no mundo.",
+    "inviteCreated": "Convite para treinador criado.",
+    "clubSelected": "Clube selecionado.",
+    "inviteCopied": "Código de convite copiado.",
+    "copyFailed": "Não foi possível copiar o código. Selecione e copie manualmente.",
+    "back": "Voltar ao início",
+    "empty": "Você ainda não entrou em um mundo compartilhado.",
+    "date": "Data do mundo",
+    "members": "Membros",
+    "chooseClub": "Seu clube",
+    "chooseClubPlaceholder": "Escolha um clube",
+    "inviteManager": "Convidar treinador",
+    "inviteTokenCreated": "Compartilhe este código de convite de uso único",
+    "copyInvite": "Copiar convite",
+    "roles": {
+      "owner": "Proprietário do mundo",
+      "manager": "Treinador",
+      "observer": "Observador"
+    },
+    "status": {
+      "lobby": "Lobby",
+      "active": "Ativo",
+      "paused": "Pausado",
+      "archived": "Arquivado"
+    }
   }
 }
