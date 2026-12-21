@@ -4,7 +4,8 @@ import { FileSystemDAL } from "@/backend/dal/FileSystemDAL";
 import type { ISaveDAL } from "@/backend/dal/ISaveDAL";
 import { generateRestDays, parseSeasonDates } from "@/Domain/season";
 import { generateLeagueCalendar } from "@/Domain/season/generateCalendar";
-import { LEAGUE_SCHEDULE_CONFIGS } from "@/Domain/season/leagueScheduleConfig";
+import { LEAGUE_SCHEDULE_CONFIGS, type LeagueScheduleConfig } from "@/Domain/season/leagueScheduleConfig";
+import { generateLeagueCalendar, parseSeasonDates } from "@/Domain/season";
 import { DEFAULT_TACTICAL_STYLE } from "@/types/tacticsTypes";
 import type { TacticalStyle, TacticsSave } from "@/types/tacticsTypes";
 import type { SeasonArchive, SeasonData, LeagueDateIndex, LeagueSeasonMeta, RoundFixtures, LeagueSeasonState, Fixture } from "@/types/calendarTypes";
@@ -444,63 +445,76 @@ export class SaveService {
     const now = new Date().toISOString();
     const dataDir = await resolveDatabaseDataDir(body.database?.id);
 
-    // Generate calendars for ALL configured leagues
-    const activeLeagues: LeagueSeasonState[] = [];
-    let playerLeagueStart: string | undefined;
+    // Build a calendar for every league in the selected data pack. Known
+    // competitions use their country-specific configuration; new packs receive
+    // a deterministic calendar from their season dates and optional schedule fields.
+    const allLeagueData = await Bun.file(`${dataDir}/leagueData.json`).json() as Array<{
+      slug: string;
+      name: string;
+      season: string;
+      startDate?: string;
+      endDate?: string;
+      matchDays?: number[];
+      baseWeekOffset?: number;
+      standings: Array<{ squadId: string }>;
+    }>;
+    const configuredSlugs = new Set(LEAGUE_SCHEDULE_CONFIGS.map((config) => config.slug));
+    const activeLeagues: Array<{ leagueSlug: string; leagueName: string; startDate: string; endDate: string }> = [];
+    let playerLeagueStart: string | null = null;
 
-    try {
-      const leagueFile = Bun.file(`${dataDir}/leagueData.json`);
-      const allLeagueData = (await leagueFile.json()) as Array<{
-        slug: string;
-        name: string;
-        season: string;
-        standings: Array<{ squadId: string; name?: string; colors?: [string, string]; slug?: string }>;
-      }>;
+    for (const config of LEAGUE_SCHEDULE_CONFIGS) {
+      const leagueEntry = allLeagueData.find((league) => league.slug === config.slug);
+      if (!leagueEntry) continue;
+      const teamIds = leagueEntry.standings.map((team) => String(team.squadId));
+      if (teamIds.length < 2) continue;
 
-      for (const config of LEAGUE_SCHEDULE_CONFIGS) {
-        const leagueEntry = allLeagueData.find((l) => l.slug === config.slug);
-        if (!leagueEntry) continue;
+      const { meta, rounds, dateIndex } = generateLeagueCalendar(config, teamIds);
+      await this.dal.writeLeagueMeta(id, config.slug, meta);
+      await this.dal.writeLeagueDateIndex(id, config.slug, dateIndex);
+      for (const round of rounds) await this.dal.writeLeagueRound(id, config.slug, round);
+      await this.dal.writeLeagueStandings(id, config.slug, emptyStandingsForTeams(teamIds));
+      activeLeagues.push({
+        leagueSlug: config.slug,
+        leagueName: leagueEntry.name,
+        startDate: meta.startDate,
+        endDate: meta.endDate,
+      });
+      if (config.slug === body.leagueSlug) playerLeagueStart = meta.startDate;
+    }
 
-        const seasonParts = leagueEntry.season.split("-");
-        const year = parseInt(seasonParts[0]!, 10);
-        const teamIds = leagueEntry.standings.map((s) => s.squadId);
+    for (const [index, leagueEntry] of allLeagueData.entries()) {
+      if (configuredSlugs.has(leagueEntry.slug)) continue;
+      const teamIds = leagueEntry.standings.map((team) => String(team.squadId));
+      if (teamIds.length < 2) continue;
 
-        const { meta, rounds, dateIndex } = generateLeagueCalendar(config, teamIds, year);
+      const parsed = parseSeasonDates(leagueEntry.season);
+      const startDate = leagueEntry.startDate ?? parsed.start;
+      const endDate = leagueEntry.endDate ?? parsed.end;
+      const startYear = new Date(`${startDate}T00:00:00Z`).getUTCFullYear();
+      const endYear = new Date(`${endDate}T00:00:00Z`).getUTCFullYear();
+      const scheduleConfig: LeagueScheduleConfig = {
+        slug: leagueEntry.slug,
+        seasonStartMMDD: startDate.slice(5),
+        seasonEndMMDD: endDate.slice(5),
+        crossYear: endYear > startYear,
+        matchDays: leagueEntry.matchDays ?? [5, 6, 0],
+        baseWeekOffset: leagueEntry.baseWeekOffset ?? (index % 5),
+      };
+      const { meta, rounds, dateIndex } = generateLeagueCalendar(scheduleConfig, teamIds, startYear);
+      await this.dal.writeLeagueMeta(id, leagueEntry.slug, meta);
+      await this.dal.writeLeagueDateIndex(id, leagueEntry.slug, dateIndex);
+      for (const round of rounds) await this.dal.writeLeagueRound(id, leagueEntry.slug, round);
+      await this.dal.writeLeagueStandings(id, leagueEntry.slug, emptyStandingsForTeams(teamIds));
+      activeLeagues.push({
+        leagueSlug: leagueEntry.slug,
+        leagueName: leagueEntry.name,
+        startDate: meta.startDate,
+        endDate: meta.endDate,
+      });
+      if (leagueEntry.slug === body.leagueSlug) playerLeagueStart = meta.startDate;
+    }
 
-        await this.dal.writeLeagueMeta(id, meta);
-        for (const round of rounds) {
-          await this.dal.writeRound(id, config.slug, round.round, round);
-        }
-        await this.dal.writeDateIndex(id, config.slug, dateIndex);
-
-        // Initialize standings with team display info from leagueData
-        const emptyStandings: StandingRow[] = leagueEntry.standings.map((t) => ({
-          squadId: t.squadId,
-          slug: t.slug,
-          name: t.name ?? "",
-          colors: t.colors ?? ["#888888", "#ffffff"] as [string, string],
-          mp: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0, form: [],
-        }));
-        await this.dal.writeLeagueStandings(id, config.slug, emptyStandings);
-
-        activeLeagues.push({
-          leagueSlug:   config.slug,
-          leagueName:   leagueEntry.name,
-          year:         meta.year,
-          start:        meta.start,
-          end:          meta.end,
-          totalRounds:  meta.totalRounds,
-          currentRound: 0,
-          restDays:     meta.restDays,
-        });
-
-        if (config.slug === body.leagueSlug) {
-          playerLeagueStart = meta.start;
-        }
-      }
-
-      // Fallback: if player's league wasn't in LEAGUE_SCHEDULE_CONFIGS, generate it
-      if (!playerLeagueStart) {
+    if (!playerLeagueStart) {
         const leagueEntry = allLeagueData.find((l) => l.slug === body.leagueSlug);
         if (leagueEntry) {
           const teamIds = leagueEntry.standings.map((s) => s.squadId);
