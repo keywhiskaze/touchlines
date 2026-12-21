@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
 import { db } from "@/backend/db";
+import { FileSystemDAL } from "@/backend/dal/FileSystemDAL";
+import type { Squad } from "@/types/playerTypes";
 import {
   WorldError,
   createWorld,
@@ -21,21 +23,29 @@ const userIds = [randomUUID(), randomUUID(), randomUUID()];
 const worldIds: string[] = [];
 const saveIds: string[] = [];
 
-function createTestSave(userId: string): string {
+const testDal = new FileSystemDAL();
+
+async function createTestSave(userId: string): Promise<string> {
   const saveId = randomUUID();
   saveIds.push(saveId);
   db.prepare("INSERT INTO saves (save_id, user_id, created_at) VALUES (?, ?, ?)").run(
     saveId, userId, Date.now(),
   );
+  await testDal.writeSquad(saveId, "test_league", "club-alpha", {
+    id: "club-alpha",
+    slug: "club-alpha",
+    name: "Club Alpha",
+    players: [],
+  } as unknown as Squad);
   return saveId;
 }
 
-function createTestWorld(name: string, ownerUserId: string) {
+async function createTestWorld(name: string, ownerUserId: string) {
   return createWorld({
     name,
     ownerUserId,
     startDate: "2026-07-01",
-    saveId: createTestSave(ownerUserId),
+    saveId: await createTestSave(ownerUserId),
   });
 }
 
@@ -48,18 +58,21 @@ beforeAll(() => {
   });
 });
 
-afterAll(() => {
+afterAll(async () => {
   const removeWorld = db.prepare("DELETE FROM worlds WHERE world_id = ?");
   worldIds.forEach((id) => removeWorld.run(id));
   const removeSave = db.prepare("DELETE FROM saves WHERE save_id = ?");
-  saveIds.forEach((id) => removeSave.run(id));
+  for (const id of saveIds) {
+    await testDal.deleteSave(id);
+    removeSave.run(id);
+  }
   const removeUser = db.prepare("DELETE FROM users WHERE id = ?");
   userIds.forEach((id) => removeUser.run(id));
 });
 
 describe("shared world service", () => {
-  test("links the shared world to its career save for members only", () => {
-    const world = createTestWorld("Save Link", userIds[0]!);
+  test("links the shared world to its career save for members only", async () => {
+    const world = await createTestWorld("Save Link", userIds[0]!);
     worldIds.push(world.id);
     const invite = createWorldInvite({
       worldId: world.id,
@@ -73,8 +86,8 @@ describe("shared world service", () => {
   });
 
 
-  test("cannot create a world from another user's save", () => {
-    const someoneElsesSave = createTestSave(userIds[1]!);
+  test("cannot create a world from another user's save", async () => {
+    const someoneElsesSave = await createTestSave(userIds[1]!);
     expect(() => createWorld({
       name: "Unauthorized Save",
       ownerUserId: userIds[0]!,
@@ -84,8 +97,8 @@ describe("shared world service", () => {
   });
 
 
-  test("creates a private lobby owned by the creator", () => {
-    const world = createTestWorld("Test World", userIds[0]!);
+  test("creates a private lobby owned by the creator", async () => {
+    const world = await createTestWorld("Test World", userIds[0]!);
     worldIds.push(world.id);
     expect(world.status).toBe("lobby");
     expect(world.revision).toBe(0);
@@ -100,12 +113,12 @@ describe("shared world service", () => {
       name: "Invalid Date",
       ownerUserId: userIds[0]!,
       startDate: "2026-02-31",
-      saveId: createTestSave(userIds[0]!),
+      saveId: await createTestSave(userIds[0]!),
     })).toThrow(WorldError);
   });
 
-  test("invites a manager and does not consume a use for a repeated join", () => {
-    const world = createTestWorld("Invite Test", userIds[0]!);
+  test("invites a manager and does not consume a use for a repeated join", async () => {
+    const world = await createTestWorld("Invite Test", userIds[0]!);
     worldIds.push(world.id);
     const invite = createWorldInvite({
       worldId: world.id,
@@ -120,7 +133,7 @@ describe("shared world service", () => {
   });
 
   test("only one manager can control a club in the same world", async () => {
-    const world = createTestWorld("Club Assignment", userIds[0]!);
+    const world = await createTestWorld("Club Assignment", userIds[0]!);
     worldIds.push(world.id);
     const invite = createWorldInvite({
       worldId: world.id,
@@ -129,10 +142,7 @@ describe("shared world service", () => {
     });
     joinWorldWithInvite(invite.token, userIds[1]!);
     joinWorldWithInvite(invite.token, userIds[2]!);
-    const savedSquad = (await import("@/backend/SaveService")).saveService;
-    const validClubId = (await savedSquad.getAllSquads(
-      getWorldSaveIdForMember(world.id, userIds[0]!)!,
-    ))[0]!.id;
+    const validClubId = "club-alpha";
     expect((await assignWorldClub({
       worldId: world.id,
       userId: userIds[1]!,
@@ -146,11 +156,9 @@ describe("shared world service", () => {
   });
 
   test("uses revision checks and idempotency for world clock advances", async () => {
-    const world = createTestWorld("Clock Test", userIds[0]!);
+    const world = await createTestWorld("Clock Test", userIds[0]!);
     worldIds.push(world.id);
-    const clockSaveId = getWorldSaveIdForMember(world.id, userIds[0]!)!;
-    const clockClubId = (await (await import("@/backend/SaveService")).saveService.getAllSquads(clockSaveId))[0]!.id;
-    await assignWorldClub({ worldId: world.id, userId: userIds[0]!, clubId: clockClubId });
+    await assignWorldClub({ worldId: world.id, userId: userIds[0]!, clubId: "club-alpha" });
     const active = setWorldStatus({
       worldId: world.id,
       actorUserId: userIds[0]!,
@@ -191,8 +199,8 @@ describe("shared world service", () => {
     ]);
   });
 
-  test("non-owners cannot change shared world status", () => {
-    const world = createTestWorld("Permission Test", userIds[0]!);
+  test("non-owners cannot change shared world status", async () => {
+    const world = await createTestWorld("Permission Test", userIds[0]!);
     worldIds.push(world.id);
     const invite = createWorldInvite({
       worldId: world.id,
@@ -208,7 +216,7 @@ describe("shared world service", () => {
     })).toThrow(WorldError);
   });
   test("replays events by sequence and restricts snapshots to the owner", async () => {
-    const world = createTestWorld("Replay Test", userIds[0]!);
+    const world = await createTestWorld("Replay Test", userIds[0]!);
     worldIds.push(world.id);
     const invite = createWorldInvite({
       worldId: world.id,
@@ -216,9 +224,7 @@ describe("shared world service", () => {
       role: "observer",
     });
     joinWorldWithInvite(invite.token, userIds[1]!);
-    const replaySaveId = getWorldSaveIdForMember(world.id, userIds[0]!)!;
-    const replayClubId = (await (await import("@/backend/SaveService")).saveService.getAllSquads(replaySaveId))[0]!.id;
-    await assignWorldClub({ worldId: world.id, userId: userIds[0]!, clubId: replayClubId });
+    await assignWorldClub({ worldId: world.id, userId: userIds[0]!, clubId: "club-alpha" });
     setWorldStatus({
       worldId: world.id,
       actorUserId: userIds[0]!,
