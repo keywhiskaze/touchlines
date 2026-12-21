@@ -1,0 +1,317 @@
+import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { db } from "@/backend/db";
+
+export type WorldRole = "owner" | "manager" | "observer";
+export type WorldStatus = "lobby" | "active" | "paused" | "archived";
+
+export interface WorldSummary {
+  id: string;
+  name: string;
+  ownerUserId: string;
+  status: WorldStatus;
+  currentDate: string;
+  revision: number;
+  role: WorldRole;
+  clubId: string | null;
+  memberCount: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+interface WorldRow {
+  worldId: string;
+  name: string;
+  ownerUserId: string;
+  status: WorldStatus;
+  currentDate: string;
+  revision: number;
+  role: WorldRole;
+  clubId: string | null;
+  memberCount: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export class WorldError extends Error {
+  constructor(
+    message: string,
+    public readonly code:
+      | "INVALID_INPUT"
+      | "NOT_FOUND"
+      | "FORBIDDEN"
+      | "CONFLICT"
+      | "INVITE_EXPIRED"
+      | "INVITE_EXHAUSTED"
+      | "INVALID_INVITE",
+  ) {
+    super(message);
+    this.name = "WorldError";
+  }
+}
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const DEFAULT_INVITE_TTL_MS = 48 * 60 * 60 * 1000;
+const MAX_INVITE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+function normalizeDate(value: string): string {
+  if (!DATE_RE.test(value) || Number.isNaN(Date.parse(`${value}T00:00:00Z`))) {
+    throw new WorldError("Invalid world date", "INVALID_INPUT");
+  }
+  return value;
+}
+
+function mapWorld(row: WorldRow): WorldSummary {
+  return {
+    id: row.worldId,
+    name: row.name,
+    ownerUserId: row.ownerUserId,
+    status: row.status,
+    currentDate: row.currentDate,
+    revision: row.revision,
+    role: row.role,
+    clubId: row.clubId,
+    memberCount: row.memberCount,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  };
+}
+
+const MEMBER_SELECT = `
+  SELECT
+    w.world_id AS worldId,
+    w.name AS name,
+    w.owner_user_id AS ownerUserId,
+    w.status AS status,
+    w.current_date AS currentDate,
+    w.revision AS revision,
+    m.role AS role,
+    m.club_id AS clubId,
+    (SELECT COUNT(*) FROM world_members members WHERE members.world_id = w.world_id) AS memberCount,
+    w.created_at AS createdAt,
+    w.updated_at AS updatedAt
+  FROM worlds w
+  JOIN world_members m ON m.world_id = w.world_id
+`;
+
+export function createWorld(input: {
+  name: string;
+  ownerUserId: string;
+  startDate: string;
+}): WorldSummary {
+  const name = input.name.trim();
+  if (name.length < 3 || name.length > 48) {
+    throw new WorldError("World name must be 3–48 characters", "INVALID_INPUT");
+  }
+  const startDate = normalizeDate(input.startDate);
+  if (!input.ownerUserId) throw new WorldError("Owner is required", "INVALID_INPUT");
+
+  const id = randomUUID();
+  const now = Date.now();
+  const create = db.transaction(() => {
+    db.prepare(
+      `INSERT INTO worlds (world_id, name, owner_user_id, status, current_date, revision, created_at, updated_at)
+       VALUES (?, ?, ?, 'lobby', ?, 0, ?, ?)`,
+    ).run(id, name, input.ownerUserId, startDate, now, now);
+    db.prepare(
+      `INSERT INTO world_members (world_id, user_id, role, joined_at)
+       VALUES (?, ?, 'owner', ?)`,
+    ).run(id, input.ownerUserId, now);
+  });
+  create();
+
+  const world = getWorldForMember(id, input.ownerUserId);
+  if (!world) throw new Error("Created world could not be read");
+  return world;
+}
+
+export function listWorldsForUser(userId: string): WorldSummary[] {
+  const rows = db.prepare(
+    `${MEMBER_SELECT}
+     WHERE m.user_id = ?
+     ORDER BY w.updated_at DESC`,
+  ).all(userId) as WorldRow[];
+  return rows.map(mapWorld);
+}
+
+export function getWorldForMember(worldId: string, userId: string): WorldSummary | null {
+  const row = db.prepare(
+    `${MEMBER_SELECT}
+     WHERE w.world_id = ? AND m.user_id = ?`,
+  ).get(worldId, userId) as WorldRow | null;
+  return row ? mapWorld(row) : null;
+}
+
+function requireOwner(worldId: string, userId: string): void {
+  const row = db.prepare(
+    "SELECT role FROM world_members WHERE world_id = ? AND user_id = ?",
+  ).get(worldId, userId) as { role: WorldRole } | null;
+  if (!row) throw new WorldError("World not found", "NOT_FOUND");
+  if (row.role !== "owner") throw new WorldError("Only the world owner can do this", "FORBIDDEN");
+}
+
+export function createWorldInvite(input: {
+  worldId: string;
+  actorUserId: string;
+  role?: "manager" | "observer";
+  expiresInMs?: number;
+  maxUses?: number;
+}): { token: string; expiresAt: number; role: "manager" | "observer"; maxUses: number } {
+  requireOwner(input.worldId, input.actorUserId);
+  const role = input.role ?? "manager";
+  const expiresInMs = Math.min(
+    MAX_INVITE_TTL_MS,
+    Math.max(60_000, input.expiresInMs ?? DEFAULT_INVITE_TTL_MS),
+  );
+  const maxUses = Math.max(1, Math.min(20, Math.floor(input.maxUses ?? 1)));
+  const token = randomBytes(32).toString("base64url");
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  const expiresAt = Date.now() + expiresInMs;
+
+  db.prepare(
+    `INSERT INTO world_invites
+      (invite_id, world_id, token_hash, invited_by, role, expires_at, max_uses, uses, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)`,
+  ).run(randomUUID(), input.worldId, tokenHash, input.actorUserId, role, expiresAt, maxUses, Date.now());
+
+  return { token, expiresAt, role, maxUses };
+}
+
+export function joinWorldWithInvite(token: string, userId: string): WorldSummary {
+  if (!token || token.length > 256 || !userId) {
+    throw new WorldError("Invalid invitation", "INVALID_INVITE");
+  }
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  const join = db.transaction(() => {
+    const invite = db.prepare(
+      `SELECT invite_id AS inviteId, world_id AS worldId, role, expires_at AS expiresAt,
+              max_uses AS maxUses, uses
+       FROM world_invites WHERE token_hash = ?`,
+    ).get(tokenHash) as {
+      inviteId: string; worldId: string; role: "manager" | "observer";
+      expiresAt: number; maxUses: number; uses: number;
+    } | null;
+
+    if (!invite) throw new WorldError("Invitation not found", "INVALID_INVITE");
+    if (invite.expiresAt <= Date.now()) throw new WorldError("Invitation expired", "INVITE_EXPIRED");
+
+    const existing = db.prepare(
+      "SELECT 1 AS hit FROM world_members WHERE world_id = ? AND user_id = ?",
+    ).get(invite.worldId, userId);
+    if (!existing) {
+      const update = db.prepare(
+        "UPDATE world_invites SET uses = uses + 1 WHERE invite_id = ? AND uses < max_uses AND expires_at > ?",
+      ).run(invite.inviteId, Date.now());
+      if (update.changes !== 1) {
+        throw new WorldError("Invitation has reached its use limit", "INVITE_EXHAUSTED");
+      }
+      db.prepare(
+        `INSERT INTO world_members (world_id, user_id, role, joined_at)
+         VALUES (?, ?, ?, ?)`,
+      ).run(invite.worldId, userId, invite.role, Date.now());
+    }
+    return invite.worldId;
+  });
+  const worldId = join();
+  const world = getWorldForMember(worldId, userId);
+  if (!world) throw new Error("Joined world could not be read");
+  return world;
+}
+
+export function assignWorldClub(input: {
+  worldId: string;
+  userId: string;
+  clubId: string;
+}): WorldSummary {
+  const clubId = input.clubId.trim();
+  if (!clubId || clubId.length > 128) throw new WorldError("Invalid club", "INVALID_INPUT");
+  const update = db.prepare(
+    `UPDATE world_members SET club_id = ?
+     WHERE world_id = ? AND user_id = ? AND role = 'manager'`,
+  ).run(clubId, input.worldId, input.userId);
+  if (update.changes !== 1) {
+    const member = db.prepare(
+      "SELECT role FROM world_members WHERE world_id = ? AND user_id = ?",
+    ).get(input.worldId, input.userId) as { role: WorldRole } | null;
+    if (!member) throw new WorldError("World not found", "NOT_FOUND");
+    if (member.role !== "manager") throw new WorldError("Only managers can select a club", "FORBIDDEN");
+  }
+  const world = getWorldForMember(input.worldId, input.userId);
+  if (!world) throw new WorldError("World not found", "NOT_FOUND");
+  return world;
+}
+
+export function setWorldStatus(input: {
+  worldId: string;
+  actorUserId: string;
+  status: "active" | "paused" | "archived";
+  expectedRevision: number;
+}): WorldSummary {
+  requireOwner(input.worldId, input.actorUserId);
+  const update = db.prepare(
+    `UPDATE worlds SET status = ?, revision = revision + 1, updated_at = ?
+     WHERE world_id = ? AND revision = ? AND status != 'archived'`,
+  ).run(input.status, Date.now(), input.worldId, input.expectedRevision);
+  if (update.changes !== 1) throw new WorldError("World changed; refresh and try again", "CONFLICT");
+  const world = getWorldForMember(input.worldId, input.actorUserId);
+  if (!world) throw new WorldError("World not found", "NOT_FOUND");
+  return world;
+}
+
+export function advanceWorldDate(input: {
+  worldId: string;
+  actorUserId: string;
+  expectedRevision: number;
+  nextDate: string;
+  idempotencyKey: string;
+}): WorldSummary {
+  requireOwner(input.worldId, input.actorUserId);
+  const nextDate = normalizeDate(input.nextDate);
+  if (!input.idempotencyKey || input.idempotencyKey.length > 128) {
+    throw new WorldError("A valid idempotency key is required", "INVALID_INPUT");
+  }
+
+  const advance = db.transaction(() => {
+    const previous = db.prepare(
+      `SELECT sequence FROM world_events WHERE world_id = ? AND idempotency_key = ?`,
+    ).get(input.worldId, input.idempotencyKey) as { sequence: number } | null;
+    if (previous) return;
+
+    const current = db.prepare(
+      "SELECT current_date AS currentDate, revision, status FROM worlds WHERE world_id = ?",
+    ).get(input.worldId) as { currentDate: string; revision: number; status: WorldStatus } | null;
+    if (!current) throw new WorldError("World not found", "NOT_FOUND");
+    if (current.status !== "active") throw new WorldError("World is not active", "CONFLICT");
+    if (current.revision !== input.expectedRevision) {
+      throw new WorldError("World changed; refresh and try again", "CONFLICT");
+    }
+    if (nextDate <= current.currentDate) {
+      throw new WorldError("World date must move forward", "INVALID_INPUT");
+    }
+
+    const now = Date.now();
+    const nextRevision = current.revision + 1;
+    const update = db.prepare(
+      `UPDATE worlds SET current_date = ?, revision = ?, updated_at = ?
+       WHERE world_id = ? AND revision = ? AND status = 'active'`,
+    ).run(nextDate, nextRevision, now, input.worldId, input.expectedRevision);
+    if (update.changes !== 1) throw new WorldError("World changed; refresh and try again", "CONFLICT");
+
+    db.prepare(
+      `INSERT INTO world_events
+        (world_id, sequence, actor_user_id, event_type, payload_json, idempotency_key, created_at)
+       VALUES (?, ?, ?, 'world.date_advanced', ?, ?, ?)`,
+    ).run(
+      input.worldId,
+      nextRevision,
+      input.actorUserId,
+      JSON.stringify({ from: current.currentDate, to: nextDate }),
+      input.idempotencyKey,
+      now,
+    );
+  });
+  advance();
+
+  const world = getWorldForMember(input.worldId, input.actorUserId);
+  if (!world) throw new WorldError("World not found", "NOT_FOUND");
+  return world;
+}
