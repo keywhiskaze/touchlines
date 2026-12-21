@@ -66,7 +66,7 @@ export interface DailyMarketTickResult {
 }
 
 export interface DailyMarketTickOptions {
-  /** Human-controlled club: excluded from AI needs refresh, buying, and selling in this tick. */
+  /** Legacy single-player controlled club: excluded from AI needs, buying, and selling. */
   excludePlayerSquadId?: string | null;
   /** All human-controlled clubs in a shared world; none may trade autonomously. */
   excludeManagedSquadIds?: string[];
@@ -302,7 +302,7 @@ export function dailyMarketTick(
     });
   }
 
-  // 10% daily chance: an AI club attempts to match the human's sell list
+  // Legacy single-player mode: an AI club may match the active player's sell list.
   const playerSellList = options?.playerSellList ?? market.playerSellList ?? [];
   const playerSquad = options?.playerSquad ?? null;
   debugLog("transfers", "sell-list guard", {
