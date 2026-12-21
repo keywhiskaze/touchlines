@@ -528,3 +528,18 @@ export function saveWorldMemberTactics(input: {
   ).run(input.worldId, input.userId, JSON.stringify(tactics), Date.now());
   return tactics;
 }
+
+/** Return saved tactics keyed by club ID for all human managers in a shared world. */
+export function getWorldTacticsByClub(worldId: string): Record<string, TacticsSave> {
+  const rows = db.prepare(
+    `SELECT m.club_id AS clubId, t.tactics_json AS tacticsJson
+     FROM world_members m
+     JOIN world_member_tactics t
+       ON t.world_id = m.world_id AND t.user_id = m.user_id
+     WHERE m.world_id = ? AND m.role IN ('owner', 'manager')
+       AND m.club_id IS NOT NULL`,
+  ).all(worldId) as Array<{ clubId: string; tacticsJson: string }>;
+  return Object.fromEntries(
+    rows.map((row) => [row.clubId, JSON.parse(row.tacticsJson) as TacticsSave]),
+  );
+}
