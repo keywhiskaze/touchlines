@@ -15,7 +15,8 @@ The first backend foundation now includes:
 - An append-only event sequence with idempotency keys.
 - Snapshot storage for future world-state checkpoints.
 - Authenticated API endpoints for world creation, listing, joining, inviting, club selection, status, simulated day advancement, event catch-up, and snapshot reads.
-- Server-Sent Events stream world events to connected managers; clients reconnect using the last event sequence and refresh their shared-world view.
+- Server-Sent Events stream world events to connected managers. A small in-process event hub fans out committed events; SQLite remains the durable source for reconnect catch-up using Last-Event-ID.
+- The current event hub is single-process. Multi-instance hosting will need a shared pub/sub service (for example Redis) before horizontal scaling.
 - A responsive lobby screen supports creating worlds, joining by invitation token, selecting a club, and issuing manager invitations.
 - Offline anonymous identity is explicitly rejected by shared-world endpoints.
 
@@ -96,7 +97,7 @@ Snapshot creation is internal to trusted server jobs; clients cannot submit arbi
 2. Move long-running world advances into durable background jobs and add worker leases/heartbeats.
 3. Add per-world club read/write APIs for finances, contracts, inbox, and training, enforcing each manager's club permissions.
 4. Store inbox messages, transfer requests, and other manager decisions per world member and club.
-5. Load-test SSE notification fan-out and reconnect behavior. Add bidirectional WebSockets only if future live interactions require them.
+5. Replace in-process event fan-out with shared pub/sub when deploying multiple simulation/API instances; load-test SSE fan-out and reconnect behavior. Add bidirectional WebSockets only if future live interactions require them.
 6. Add transfer, contract, and player-registration transaction permissions for multiple managers.
 7. Add world owner removal, invite revocation, moderation, and audit tools.
 8. Load-test concurrent managers, reconnects, event replay, and large worlds.
