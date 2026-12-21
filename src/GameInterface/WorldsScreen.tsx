@@ -1,0 +1,294 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { ArrowLeft, Copy, Globe2, Link2, Plus, RefreshCw, Users } from "lucide-react";
+
+interface WorldSummary {
+  id: string;
+  name: string;
+  status: "lobby" | "active" | "paused" | "archived";
+  currentDate: string;
+  revision: number;
+  role: "owner" | "manager" | "observer";
+  clubId: string | null;
+  memberCount: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+interface LeagueOption {
+  slug: string;
+  name: string;
+  country: string;
+  standings?: Array<{ squadId: string; slug: string; name: string }>;
+}
+
+interface InviteResult {
+  token: string;
+  expiresAt: number;
+  role: "manager" | "observer";
+  maxUses: number;
+}
+
+export function WorldsScreen() {
+  const { t } = useTranslation();
+  const [worlds, setWorlds] = useState<WorldSummary[]>([]);
+  const [leagues, setLeagues] = useState<LeagueOption[]>([]);
+  const [worldName, setWorldName] = useState("");
+  const [startDate, setStartDate] = useState(new Date().toISOString().slice(0, 10));
+  const [joinToken, setJoinToken] = useState("");
+  const [invites, setInvites] = useState<Record<string, InviteResult>>({});
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [onlineAccountRequired, setOnlineAccountRequired] = useState(false);
+
+  const clubs = useMemo(
+    () => leagues.flatMap((league) =>
+      (league.standings ?? []).map((club) => ({
+        id: String(club.squadId),
+        name: club.name || club.slug,
+        league: league.name,
+        country: league.country,
+      })),
+    ),
+    [leagues],
+  );
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const [worldResponse, leagueResponse] = await Promise.all([
+        fetch("/api/worlds"),
+        fetch("/api/leagues"),
+      ]);
+      if (worldResponse.status === 401 || worldResponse.status === 403) {
+        const body = await worldResponse.json().catch(() => ({}));
+        if (body.code === "ONLINE_ACCOUNT_REQUIRED" || worldResponse.status === 401) {
+          setOnlineAccountRequired(true);
+        }
+        setWorlds([]);
+      } else if (!worldResponse.ok) {
+        throw new Error(t("worlds.loadFailed"));
+      } else {
+        setOnlineAccountRequired(false);
+        setWorlds(await worldResponse.json() as WorldSummary[]);
+      }
+      if (leagueResponse.ok) setLeagues(await leagueResponse.json() as LeagueOption[]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("worlds.loadFailed"));
+    } finally {
+      setLoading(false);
+    }
+  }, [t]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  async function request<T>(url: string, method: string, body?: unknown): Promise<T> {
+    const response = await fetch(url, {
+      method,
+      headers: body === undefined ? undefined : { "content-type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || t("worlds.requestFailed"));
+    return data as T;
+  }
+
+  async function create() {
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await request<WorldSummary>("/api/worlds", "POST", { name: worldName, startDate });
+      setWorldName("");
+      setNotice(t("worlds.created"));
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("worlds.requestFailed"));
+    } finally { setBusy(false); }
+  }
+
+  async function join() {
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await request<WorldSummary>("/api/worlds/join", "POST", { token: joinToken.trim() });
+      setJoinToken("");
+      setNotice(t("worlds.joined"));
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("worlds.requestFailed"));
+    } finally { setBusy(false); }
+  }
+
+  async function makeInvite(world: WorldSummary) {
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const invite = await request<InviteResult>(`/api/worlds/${world.id}/invites`, "POST", {
+        role: "manager",
+        maxUses: 1,
+      });
+      setInvites((previous) => ({ ...previous, [world.id]: invite }));
+      setNotice(t("worlds.inviteCreated"));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("worlds.requestFailed"));
+    } finally { setBusy(false); }
+  }
+
+  async function selectClub(world: WorldSummary, clubId: string) {
+    if (!clubId) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await request<WorldSummary>(`/api/worlds/${world.id}/club`, "PATCH", { clubId });
+      setNotice(t("worlds.clubSelected"));
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("worlds.requestFailed"));
+    } finally { setBusy(false); }
+  }
+
+  async function copyInvite(token: string) {
+    try {
+      await navigator.clipboard.writeText(token);
+      setNotice(t("worlds.inviteCopied"));
+    } catch {
+      setError(t("worlds.copyFailed"));
+    }
+  }
+
+  return (
+    <main className="min-h-screen bg-background text-foreground px-4 py-8 md:px-8">
+      <div className="mx-auto max-w-5xl">
+        <a href="/start" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary no-underline mb-6">
+          <ArrowLeft className="w-4 h-4" /> {t("worlds.back")}
+        </a>
+
+        <header className="flex flex-wrap items-center justify-between gap-4 mb-8">
+          <div>
+            <div className="flex items-center gap-3 mb-2">
+              <Globe2 className="w-7 h-7 text-primary" />
+              <h1 className="text-3xl md:text-4xl font-black font-display m-0">{t("worlds.title")}</h1>
+            </div>
+            <p className="text-muted-foreground max-w-2xl">{t("worlds.subtitle")}</p>
+          </div>
+          <button type="button" onClick={() => void load()} disabled={loading || busy}
+            className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:border-primary disabled:opacity-50">
+            <RefreshCw className="w-4 h-4" /> {t("worlds.refresh")}
+          </button>
+        </header>
+
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 mb-6 text-sm text-amber-200">
+          {t("worlds.phaseNotice")}
+        </div>
+
+        {error && <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 mb-4 text-sm">{error}</div>}
+        {notice && <div role="status" className="rounded-lg border border-primary/30 bg-primary/10 p-3 mb-4 text-sm">{notice}</div>}
+
+        {onlineAccountRequired ? (
+          <section className="rounded-2xl border border-border bg-card p-6">
+            <h2 className="text-xl font-bold mb-2">{t("worlds.accountRequired")}</h2>
+            <p className="text-muted-foreground mb-0">{t("worlds.accountRequiredDescription")}</p>
+          </section>
+        ) : (
+          <>
+            <div className="grid gap-5 md:grid-cols-2 mb-8">
+              <section className="rounded-2xl border border-border bg-card p-5">
+                <div className="flex items-center gap-2 mb-4">
+                  <Plus className="w-5 h-5 text-primary" />
+                  <h2 className="text-lg font-bold m-0">{t("worlds.createTitle")}</h2>
+                </div>
+                <label className="block text-sm text-muted-foreground mb-1" htmlFor="world-name">{t("worlds.worldName")}</label>
+                <input id="world-name" value={worldName} onChange={(e) => setWorldName(e.target.value)}
+                  maxLength={48} placeholder={t("worlds.worldNamePlaceholder")}
+                  className="w-full rounded-lg border border-border bg-background px-3 py-2 mb-3" />
+                <label className="block text-sm text-muted-foreground mb-1" htmlFor="world-date">{t("worlds.startDate")}</label>
+                <input id="world-date" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)}
+                  className="w-full rounded-lg border border-border bg-background px-3 py-2 mb-4" />
+                <button type="button" onClick={() => void create()} disabled={busy || worldName.trim().length < 3 || !startDate}
+                  className="w-full rounded-lg bg-primary text-primary-foreground px-4 py-3 font-bold disabled:opacity-50">
+                  {t("worlds.createWorld")}
+                </button>
+              </section>
+
+              <section className="rounded-2xl border border-border bg-card p-5">
+                <div className="flex items-center gap-2 mb-4">
+                  <Link2 className="w-5 h-5 text-primary" />
+                  <h2 className="text-lg font-bold m-0">{t("worlds.joinTitle")}</h2>
+                </div>
+                <label className="block text-sm text-muted-foreground mb-1" htmlFor="world-token">{t("worlds.inviteToken")}</label>
+                <textarea id="world-token" value={joinToken} onChange={(e) => setJoinToken(e.target.value)}
+                  rows={3} placeholder={t("worlds.invitePlaceholder")}
+                  className="w-full rounded-lg border border-border bg-background px-3 py-2 mb-4 resize-y" />
+                <button type="button" onClick={() => void join()} disabled={busy || !joinToken.trim()}
+                  className="w-full rounded-lg border border-primary text-primary px-4 py-3 font-bold disabled:opacity-50">
+                  {t("worlds.joinWorld")}
+                </button>
+              </section>
+            </div>
+
+            <section>
+              <div className="flex items-center gap-2 mb-4">
+                <Users className="w-5 h-5 text-primary" />
+                <h2 className="text-xl font-bold m-0">{t("worlds.yourWorlds")}</h2>
+                <span className="text-xs rounded-full bg-primary/10 text-primary px-2 py-1">{worlds.length}</span>
+              </div>
+              {loading ? (
+                <p className="text-muted-foreground">{t("worlds.loading")}</p>
+              ) : worlds.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-border p-8 text-center text-muted-foreground">{t("worlds.empty")}</div>
+              ) : (
+                <div className="grid gap-4">
+                  {worlds.map((world) => (
+                    <article key={world.id} className="rounded-xl border border-border bg-card p-5">
+                      <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+                        <div>
+                          <h3 className="text-lg font-bold m-0">{world.name}</h3>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            {t("worlds.date")}: {world.currentDate} · {t("worlds.members")}: {world.memberCount} · {t(`worlds.roles.${world.role}`)}
+                          </p>
+                        </div>
+                        <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold">{t(`worlds.status.${world.status}`)}</span>
+                      </div>
+                      {world.role !== "observer" && (
+                        <div className="mb-4">
+                          <label className="block text-sm text-muted-foreground mb-1" htmlFor={`club-${world.id}`}>{t("worlds.chooseClub")}</label>
+                          <select id={`club-${world.id}`} value={world.clubId ?? ""}
+                            onChange={(e) => void selectClub(world, e.target.value)} disabled={busy}
+                            className="w-full rounded-lg border border-border bg-background px-3 py-2">
+                            <option value="">{t("worlds.chooseClubPlaceholder")}</option>
+                            {clubs.map((club) => (
+                              <option key={`${club.id}-${club.league}`} value={club.id}>
+                                {club.name} · {club.league} ({club.country})
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+                      {world.role === "owner" && world.status === "lobby" && (
+                        <button type="button" onClick={() => void makeInvite(world)} disabled={busy}
+                          className="inline-flex items-center gap-2 rounded-lg border border-primary px-4 py-2 text-sm font-bold text-primary disabled:opacity-50">
+                          <Link2 className="w-4 h-4" /> {t("worlds.inviteManager")}
+                        </button>
+                      )}
+                      {invites[world.id] && (
+                        <div className="mt-3 rounded-lg bg-background border border-border p-3">
+                          <p className="text-xs text-muted-foreground mb-2">{t("worlds.inviteTokenCreated")}</p>
+                          <div className="flex items-center gap-2">
+                            <code className="min-w-0 flex-1 break-all text-xs">{invites[world.id]!.token}</code>
+                            <button type="button" onClick={() => void copyInvite(invites[world.id]!.token)}
+                              className="shrink-0 rounded-md border border-border p-2" title={t("worlds.copyInvite")}>
+                              <Copy className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}
