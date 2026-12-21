@@ -173,7 +173,7 @@ export const worldRoutes = {
       return Response.json({ error: "clubId is required" }, { status: 400 });
     }
     try {
-      return Response.json(assignWorldClub({ worldId: req.params.worldId!, userId: auth.userId, clubId: body.clubId }));
+      return Response.json(await assignWorldClub({ worldId: req.params.worldId!, userId: auth.userId, clubId: body.clubId }));
     } catch (error) {
       return worldError(error);
     }
