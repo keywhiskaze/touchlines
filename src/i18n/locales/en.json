@@ -1546,8 +1546,10 @@
     "startingXI": "Starting XI",
     "startingXIHelp": "Choose up to 11 starters. Empty slots are filled automatically by the match engine.",
     "inboxTitle": "Inbox",
-    "inboxEmpty": "No notifications yet.",
+    "inboxEmpty": "No messages yet.",
     "unreadCount": "Unread: {{count}}",
-    "markRead": "Mark read"
+    "markRead": "Mark read",
+    "inbox": "World inbox",
+    "unread": "unread"
   }
 }
