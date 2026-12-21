@@ -128,6 +128,25 @@ db.exec(`
     UNIQUE (world_id, sequence)
   );
   CREATE INDEX IF NOT EXISTS idx_world_snapshots_world ON world_snapshots(world_id, sequence DESC);
+
+  -- Private inbox entries are scoped to an individual world member.
+  CREATE TABLE IF NOT EXISTS world_member_inbox (
+    message_id  TEXT NOT NULL,
+    world_id    TEXT NOT NULL,
+    user_id     TEXT NOT NULL,
+    date        TEXT NOT NULL,
+    category    TEXT NOT NULL,
+    subject     TEXT NOT NULL,
+    preview     TEXT NOT NULL,
+    payload_json TEXT NOT NULL DEFAULT '{}',
+    read_at     INTEGER,
+    created_at  INTEGER NOT NULL,
+    PRIMARY KEY (world_id, user_id, message_id),
+    FOREIGN KEY (world_id, user_id)
+      REFERENCES world_members(world_id, user_id) ON DELETE CASCADE
+  );
+  CREATE INDEX IF NOT EXISTS idx_world_member_inbox_unread
+    ON world_member_inbox(world_id, user_id, read_at, created_at DESC);
 `);
 
 
