@@ -154,7 +154,20 @@
     "readyKick1": "Kariyerine",
     "readyKick2": "Başla",
     "joinArcadeRevolution": "Kulübünü seç. Taktiğini belirle. Hikâyeni yaz.",
-    "readySubtitle": "Futbol dünyasında kendi yolunu çiz."
+    "readySubtitle": "Futbol dünyasında kendi yolunu çiz.",
+    "liveMatchEngine": "Canlı maç motoru",
+    "startPlayingFree": "Ücretsiz oynamaya başla",
+    "availableOn": "Şu platformlarda",
+    "soon": "Yakında",
+    "mobileComingSoon": "Mobil sürüm yakında",
+    "footerText": "Bağımsız futbol menajerlik simülasyonu",
+    "openSourceNote": "Açık kaynak proje",
+    "viewSource": "Kaynak kodunu gör",
+    "licensedUnder": "Lisans:",
+    "termsOfService": "Kullanım koşulları",
+    "privacyPolicy": "Gizlilik politikası",
+    "support": "Destek",
+    "pressKit": "Basın kiti"
   },
   "startScreen": {
     "footballSimulation": "Futbol simülasyonu",
@@ -278,7 +291,10 @@
     "description": "Bu ekran henüz desteklenmiyor.",
     "back": "Geri",
     "home": "Ana sayfa",
-    "comingSoon": "Yakında"
+    "comingSoon": "Yakında",
+    "badge": "Ekran uyumsuzluğu",
+    "minimum": "Gerekli minimum",
+    "current": "Mevcut cihaz"
   },
   "status": {
     "budget": "Bütçe",
@@ -1036,5 +1052,206 @@
     "screen": {
       "database": "Veri tabanı"
     }
+  },
+  "newGame": {
+    "phase01": "Aşama 01: Başlangıç",
+    "matchPrep": "Maç hazırlığı",
+    "step": "{{total}} adımın {{current}}. adımı",
+    "selectDatabase": "Veri tabanı seç",
+    "createManager": "Teknik direktör oluştur",
+    "selectTerritory": "Ülke seç",
+    "chooseClub": "Kulüp seç",
+    "confirmStart": "Onayla ve başla",
+    "confirmSelection": "Seçimi onayla",
+    "startCareer": "Kariyere başla",
+    "creatingSeave": "Kayıt oluşturuluyor...",
+    "preparingTitle": "Futbol dünyası hazırlanıyor",
+    "preparingSubtitle": "Sezonun başlamasından önce oynanan lig maçları simüle ediliyor. Böylece kariyere başladığında puan durumları güncel olacak.",
+    "startDate": "Başlangıç tarihi",
+    "creator": "Oluşturan",
+    "lastUpdated": "Son güncelleme",
+    "official": "Resmî",
+    "territoryProfile": "Ülke profili",
+    "established": "Kuruluş {{year}}",
+    "establishedUnknown": "Kuruluş yılı bilinmiyor",
+    "yourName": "Adın",
+    "databases": {
+      "official-2024": {
+        "name": "Resmî 2024/25",
+        "description": "Doğrulanmış oyuncu verileri ve kadrolarla hazırlanmış resmî veri tabanı.",
+        "creator": "TOUCHLINES Ekibi"
+      },
+      "official-2023": {
+        "name": "Resmî 2023/24",
+        "description": "Geçmiş sezonu yeniden yazmak isteyenler için önceki sezon veri tabanı.",
+        "creator": "TOUCHLINES Ekibi"
+      },
+      "community-legends": {
+        "name": "Efsaneler veri tabanı",
+        "description": "Futbolun altın dönemlerinden klasik oyuncular ve tarihî kadrolar.",
+        "creator": "Futbol Efsaneleri"
+      },
+      "community-realistic": {
+        "name": "Gerçekçi düzenleme",
+        "description": "Gerçekçi oyuncu puanları ve ayrıntılı özelliklerle topluluk tarafından düzenlenmiş veri tabanı.",
+        "creator": "RealisticFC"
+      }
+    },
+    "countries": {
+      "england": {
+        "name": "İngiltere",
+        "headline": "İngiltere'de futbol bir gelenektir.</br>Disiplin, düzen ve oyuna saygı üzerine kuruludur.<br>Her pasın bir amacı, her rolün bir görevi vardır.<br>Çamurlu sahalardan büyük stadyumlara uzanan bu ruh yaşamaya devam eder.<br>Oyunun köklerine saygı duyanlara aittir."
+      },
+      "france": {
+        "name": "Fransa",
+        "headline": "Fransa'da futbol dengedir.</br>Teknik, fiziksel güçle; yetenek, kontrolle buluşur.<br>Oyuncular hassasiyet ve zekâyla yetişir.<br>Güç ve zarafet birlikte hareket eder.<br>Oyun, bedenine ve aklına hükmedenlere aittir."
+      },
+      "germany": {
+        "name": "Almanya",
+        "headline": "Almanya'da futbol verimliliktir.</br>Her hareket hesaplı, her koşu planlıdır.<br>Disiplin takımı birlikte ileri taşır.<br>Boşa çaba yok, dikkatsizliğe yer yok.<br>Oyun, hatasız uygulayanlara aittir."
+      },
+      "italy": {
+        "name": "İtalya",
+        "headline": "İtalya'da futbol stratejidir.</br>Oyun okunur, incelenir ve kontrol edilir.<br>Savunma bir sanattır, sabır bir silahtır.<br>Anlar zorlanmaz, doğru zamanda seçilir.<br>Oyun, harekete geçmeden önce düşünenlere aittir."
+      },
+      "spain": {
+        "name": "İspanya",
+        "headline": "İspanya'da futbol ritimdir.</br>Top hareket eder, takım akar, boşluklar yaratılır.<br>Kısa paslar, sürekli hareket ve sakin kontrol.<br>Oyunun peşinden koşulmaz, oyuna yön verilir.<br>Oyun, ritmi hiç bozmayanlara aittir."
+      },
+      "brazil": {
+        "name": "Brezilya",
+        "headline": "Brezilya'da futbol öğrenilmez, hissedilir.</br>Sokaklarda, kalabalıkta ve hayatın ritminde yaşar.<br>Yaratıcılık ve özgürlük üzerine kurulu bir oyun kültürüdür.<br>Sadece kazanmak için değil, güzel oynamak için.<br>Oyun, neşeyle oynamaya cesaret edenlere aittir."
+      }
+    },
+    "backgrounds": {
+      "former-player": {
+        "name": "Eski futbolcu",
+        "description": "Sahadaki başarılı kariyerin sana taktik bilgisi ve oyuncuların saygısını kazandırdı. Oyunu içeriden tanıyorsun.",
+        "bonuses": [
+          "Yüksek başlangıç itibarı",
+          "Oyuncularla daha iyi ilişkiler",
+          "Taktik bilgisi"
+        ]
+      },
+      "young-prodigy": {
+        "name": "Genç yetenek",
+        "description": "Modern fikirler ve yenilikçi taktiklerle antrenörlük eğitimini yeni tamamladın. Kendini kanıtlaman gerekiyor.",
+        "bonuses": [
+          "Modern antrenman yöntemleri",
+          "Genç oyuncu gelişim bonusu",
+          "Daha hızlı öğrenme"
+        ]
+      },
+      "journeyman": {
+        "name": "Gezgin teknik direktör",
+        "description": "Farklı kulüplerde ve liglerde yıllarca çalıştın. Zorluklara uyum sağlamayı öğrendin.",
+        "bonuses": [
+          "Çok yönlü taktikler",
+          "Zorluklarla mücadele deneyimi",
+          "Finansal yönetim"
+        ]
+      },
+      "club-legend": {
+        "name": "Kulüp efsanesi",
+        "description": "Sevdiğin kulübün altyapısından A takıma kadar yükseldin. Bu kulübün hikâyesinde yerin var.",
+        "bonuses": [
+          "Yönetimin yüksek güveni",
+          "Taraftar desteği",
+          "Kulübü iyi tanıma"
+        ]
+      },
+      "analyst": {
+        "name": "Veri analisti",
+        "description": "Sayılar yalan söylemez. Analitik yaklaşımın takım kurma biçimini değiştiriyor.",
+        "bonuses": [
+          "Gelişmiş oyuncu gözlemi",
+          "İstatistiksel içgörü",
+          "Transfer piyasası avantajı"
+        ]
+      }
+    },
+    "nationalities": {
+      "br": "Brezilyalı",
+      "pt": "Portekizli",
+      "es": "İspanyol",
+      "it": "İtalyan",
+      "de": "Alman",
+      "fr": "Fransız",
+      "gb": "İngiliz",
+      "ar": "Arjantinli",
+      "nl": "Hollandalı",
+      "us": "Amerikalı"
+    },
+    "dataSourceTerminal": "Veri kaynağı ekranı",
+    "selectDatabaseTitle": "Veri tabanı seç",
+    "databaseDescription": "Oyuncu kadroları, puanlar ve turnuva yapıları farklı olan veri kaynaklarından birini seç.",
+    "recommended": "Önerilen",
+    "soon": "Yakında",
+    "countriesStat": "Ülkeler",
+    "moreDatabasesSoon": "Yeni veri tabanları yakında",
+    "createDatabase": "Yeni veri tabanı oluştur",
+    "databaseContents": "Veri tabanı içeriği",
+    "totalCountries": "Toplam ülke",
+    "playableCountries": "Oynanabilir ülke",
+    "totalLeagues": "Toplam lig",
+    "playableLeagues": "Oynanabilir lig",
+    "totalPlayers": "Toplam oyuncu",
+    "selectDatabaseDetail": "Ayrıntıları görmek için veri tabanı seç.",
+    "identityConfiguration": "Kimlik ayarları",
+    "createManagerTitle": "Teknik direktörünü oluştur",
+    "managerDescription": "Teknik direktör kimliğini belirle. Geçmişin başlangıç özelliklerini ve oyuncuların/yönetimin sana bakışını etkiler.",
+    "managerName": "Teknik direktör adı",
+    "enterName": "Adını gir...",
+    "nationality": "Milliyet",
+    "careerBackground": "Kariyer geçmişi",
+    "background": "Geçmiş",
+    "startingBonuses": "Başlangıç avantajları",
+    "selectBackgroundDetail": "Avantajları görmek için geçmiş seç.",
+    "regionalSelection": "Bölge seçimi",
+    "chooseTerritory": "Ülkeni seç",
+    "territoryDescription": "Kariyerinin temelini belirle. Yerel profesyonel ligleri açmak için bir ülke seç.",
+    "searchTerritory": "Ülke ara...",
+    "teams": "Takımlar",
+    "divisions": "Lig seviyeleri",
+    "theSpirit": "Futbol kültürü",
+    "selectTerritoryDetail": "Ayrıntıları görmek için ülke seç.",
+    "selectionPhase": "Seçim aşaması",
+    "clubProfile": "Kulüp profili",
+    "city": "Şehir",
+    "stadium": "Stadyum",
+    "founded": "Kuruluş",
+    "league": "Lig",
+    "noProfileData": "Kulüp profili verisi yok.",
+    "squadRating": "Kadro puanı",
+    "reputation": "İtibar",
+    "selectClubDetail": "Ayrıntıları görmek için kulüp seç.",
+    "top": "En iyi",
+    "squadStrength": "Kadro gücü",
+    "keyPlayers": "Önemli oyuncular",
+    "noData": "Veri yok.",
+    "attack": "Hücum",
+    "midfield": "Orta saha",
+    "defense": "Savunma",
+    "position": "Pozisyon",
+    "age": "Yaş",
+    "ovr": "GEN",
+    "finalConfirmation": "Son onay",
+    "readyBegin": "Başlamaya hazır mısın?",
+    "reviewSelection": "Teknik direktörlük kariyerine başlamadan önce seçimlerini gözden geçir.",
+    "database": "Veri tabanı",
+    "manager": "Teknik direktör",
+    "leagueSeason": "Lig sezonu",
+    "currently": "Şu an seçilen",
+    "readyToBegin": "Hazır mısın?",
+    "begin": "Başla",
+    "reviewSelectionsBeforeStart": "Kariyerine başlamadan önce seçimlerini kontrol et.",
+    "userRank": "Kullanıcı seviyesi",
+    "eliteTactician": "Elit taktisyen",
+    "back": "Geri",
+    "est": "Kur.",
+    "userRankTitle": "Kullanıcı seviyesi",
+    "noSelection": "Devam etmeden önce seçim yap.",
+    "leagues": "Ligler",
+    "players": "Oyuncular"
   }
 }
