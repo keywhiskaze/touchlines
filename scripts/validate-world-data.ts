@@ -8,7 +8,40 @@ type Squad = { id: string; slug: string; name: string; country: string; logo: st
 const root = resolve(import.meta.dir, "../src/example_data");
 const leagues = await Bun.file(resolve(root, "leagueData.json")).json() as League[];
 const countries = await Bun.file(resolve(root, "countries.json")).json() as Record<string, unknown>;
+const sourceManifest = await Bun.file(resolve(root, "data_sources.json")).json() as {
+  version: number;
+  status: string;
+  sources: Array<{
+    id: string;
+    repository: string | null;
+    license: string;
+    scope: string[];
+    productionStatus: string;
+    notes: string;
+  }>;
+};
 const errors: string[] = [];
+
+if (sourceManifest.version !== 1 || !Array.isArray(sourceManifest.sources) || sourceManifest.sources.length === 0) {
+  errors.push("data_sources.json: missing or invalid source manifest");
+} else {
+  const sourceIds = new Set<string>();
+  for (const source of sourceManifest.sources) {
+    if (!source.id || sourceIds.has(source.id)) {
+      errors.push(`data_sources.json: missing or duplicate source id ${source.id}`);
+    }
+    sourceIds.add(source.id);
+    if (!source.license || !Array.isArray(source.scope) || source.scope.length === 0) {
+      errors.push(`data_sources.json: ${source.id} is missing license or scope metadata`);
+    }
+    if (!source.productionStatus || !source.notes) {
+      errors.push(`data_sources.json: ${source.id} is missing status or review notes`);
+    }
+    if (source.license === "unknown" && source.productionStatus === "approved") {
+      errors.push(`data_sources.json: ${source.id} cannot be approved with an unknown license`);
+    }
+  }
+}
 const seenPlayers = new Map<string, string>();
 let clubCount = 0;
 let playerCount = 0;
