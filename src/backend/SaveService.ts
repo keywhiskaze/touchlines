@@ -119,6 +119,13 @@ export class SaveService {
     return this.dal.deleteSave(saveId);
   }
 
+  async cloneSave(sourceSaveId: string, name?: string): Promise<SaveMeta> {
+    if (!this.dal.cloneSave) {
+      throw new Error("The configured save storage does not support cloning");
+    }
+    return this.dal.cloneSave(sourceSaveId, randomUUID(), name);
+  }
+
   // ── Season ─────────────────────────────────────────────────────────────────
 
   async getSeason(saveId: string): Promise<SeasonData | null> {
