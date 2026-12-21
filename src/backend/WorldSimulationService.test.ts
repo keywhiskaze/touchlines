@@ -38,7 +38,7 @@ beforeAll(async () => {
     currentDate: "2026-07-01",
     activeLeagues: [],
   };
-  await service.updateMeta(saveId, meta);
+  await dal.writeMeta(meta);
   const squads: Squad[] = ["club-alpha", "club-beta"].map((id) => ({
     id,
     slug: id,
