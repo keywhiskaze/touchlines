@@ -1,6 +1,6 @@
 {
-  "name": "bun-react-template",
-  "version": "0.1.0",
+  "name": "keywhiskaze-football-manager",
+  "version": "0.2.0",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "repository": {
@@ -45,5 +45,6 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "typescript": "^6.0.3"
-  }
+  },
+  "description": "Offline-first Turkish football management simulation based on TouchLines"
 }
