@@ -343,3 +343,103 @@ export function advanceWorldDate(input: {
   if (!world) throw new WorldError("World not found", "NOT_FOUND");
   return world;
 }
+
+export interface WorldEvent {
+  sequence: number;
+  actorUserId: string | null;
+  eventType: string;
+  payload: unknown;
+  idempotencyKey: string;
+  createdAt: number;
+}
+
+/** Read an ordered event page. Membership is checked before any event data is returned. */
+export function listWorldEvents(input: {
+  worldId: string;
+  userId: string;
+  afterSequence?: number;
+  limit?: number;
+}): WorldEvent[] {
+  const member = db.prepare(
+    "SELECT 1 AS hit FROM world_members WHERE world_id = ? AND user_id = ?",
+  ).get(input.worldId, input.userId);
+  if (!member) throw new WorldError("World not found", "NOT_FOUND");
+
+  const afterSequence = Math.max(0, Math.floor(input.afterSequence ?? 0));
+  const limit = Math.max(1, Math.min(200, Math.floor(input.limit ?? 100)));
+  const rows = db.prepare(
+    `SELECT sequence, actor_user_id AS actorUserId, event_type AS eventType,
+            payload_json AS payloadJson, idempotency_key AS idempotencyKey,
+            created_at AS createdAt
+     FROM world_events
+     WHERE world_id = ? AND sequence > ?
+     ORDER BY sequence ASC
+     LIMIT ?`,
+  ).all(input.worldId, afterSequence, limit) as Array<{
+    sequence: number;
+    actorUserId: string | null;
+    eventType: string;
+    payloadJson: string;
+    idempotencyKey: string;
+    createdAt: number;
+  }>;
+
+  return rows.map((row) => ({
+    sequence: row.sequence,
+    actorUserId: row.actorUserId,
+    eventType: row.eventType,
+    payload: JSON.parse(row.payloadJson),
+    idempotencyKey: row.idempotencyKey,
+    createdAt: row.createdAt,
+  }));
+}
+
+export function createWorldSnapshot(input: {
+  worldId: string;
+  actorUserId: string;
+  sequence: number;
+  snapshot: unknown;
+}): { snapshotId: string; sequence: number; createdAt: number } {
+  requireOwner(input.worldId, input.actorUserId);
+  if (!Number.isInteger(input.sequence) || input.sequence < 0) {
+    throw new WorldError("Invalid snapshot sequence", "INVALID_INPUT");
+  }
+  const snapshotJson = JSON.stringify(input.snapshot);
+  if (!snapshotJson || snapshotJson.length > 5_000_000) {
+    throw new WorldError("Snapshot must be valid JSON under 5 MB", "INVALID_INPUT");
+  }
+  const world = db.prepare(
+    "SELECT revision FROM worlds WHERE world_id = ?",
+  ).get(input.worldId) as { revision: number } | null;
+  if (!world) throw new WorldError("World not found", "NOT_FOUND");
+  if (input.sequence > world.revision) {
+    throw new WorldError("Snapshot cannot be ahead of the world revision", "INVALID_INPUT");
+  }
+
+  const snapshotId = randomUUID();
+  const createdAt = Date.now();
+  db.prepare(
+    `INSERT INTO world_snapshots (snapshot_id, world_id, sequence, snapshot_json, created_at)
+     VALUES (?, ?, ?, ?, ?)`,
+  ).run(snapshotId, input.worldId, input.sequence, snapshotJson, createdAt);
+  return { snapshotId, sequence: input.sequence, createdAt };
+}
+
+export function getLatestWorldSnapshot(worldId: string, userId: string): {
+  sequence: number;
+  snapshot: unknown;
+  createdAt: number;
+} | null {
+  const member = db.prepare(
+    "SELECT 1 AS hit FROM world_members WHERE world_id = ? AND user_id = ?",
+  ).get(worldId, userId);
+  if (!member) throw new WorldError("World not found", "NOT_FOUND");
+  const row = db.prepare(
+    `SELECT sequence, snapshot_json AS snapshotJson, created_at AS createdAt
+     FROM world_snapshots WHERE world_id = ?
+     ORDER BY sequence DESC LIMIT 1`,
+  ).get(worldId) as { sequence: number; snapshotJson: string; createdAt: number } | null;
+  return row
+    ? { sequence: row.sequence, snapshot: JSON.parse(row.snapshotJson), createdAt: row.createdAt }
+    : null;
+}
