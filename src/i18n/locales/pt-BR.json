@@ -1542,6 +1542,8 @@
     "broadcasting": "Direitos de transmissão",
     "commercial": "Receita comercial",
     "followers": "Seguidores",
-    "totalRevenue": "Receita total"
+    "totalRevenue": "Receita total",
+    "startingXI": "Time titular",
+    "startingXIHelp": "Escolha até 11 titulares. As vagas restantes serão preenchidas automaticamente pelo motor da partida."
   }
 }
