@@ -470,8 +470,8 @@ export function MatchScreen() {
                 const current = speeds.indexOf(speed);
                 return speeds[(current + 1) % speeds.length] ?? 1;
               })}
-              aria-label={`Match speed ${gameSpeed} times`}
-              title="Change match speed"
+              aria-label={`${t("match.speed")} ${gameSpeed}x`}
+              title={t("match.speed")}
               className={`flex items-center gap-1.5 px-4 py-2 rounded-lg border transition-all font-semibold text-sm cursor-pointer ${
                 gameSpeed !== 1
                   ? "bg-primary/20 text-primary border-primary/50"
