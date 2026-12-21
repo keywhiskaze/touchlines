@@ -53,7 +53,6 @@ db.exec(`
     updated_at     INTEGER NOT NULL
   );
   CREATE INDEX IF NOT EXISTS idx_worlds_owner ON worlds(owner_user_id);
-  CREATE UNIQUE INDEX IF NOT EXISTS idx_worlds_save ON worlds(save_id) WHERE save_id IS NOT NULL;
 
   CREATE TABLE IF NOT EXISTS world_members (
     world_id   TEXT NOT NULL REFERENCES worlds(world_id) ON DELETE CASCADE,
