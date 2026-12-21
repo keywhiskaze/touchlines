@@ -226,14 +226,16 @@ export function assignWorldClub(input: {
   if (!clubId || clubId.length > 128) throw new WorldError("Invalid club", "INVALID_INPUT");
   const update = db.prepare(
     `UPDATE world_members SET club_id = ?
-     WHERE world_id = ? AND user_id = ? AND role = 'manager'`,
+     WHERE world_id = ? AND user_id = ? AND role IN ('owner', 'manager')`,
   ).run(clubId, input.worldId, input.userId);
   if (update.changes !== 1) {
     const member = db.prepare(
       "SELECT role FROM world_members WHERE world_id = ? AND user_id = ?",
     ).get(input.worldId, input.userId) as { role: WorldRole } | null;
     if (!member) throw new WorldError("World not found", "NOT_FOUND");
-    if (member.role !== "manager") throw new WorldError("Only managers can select a club", "FORBIDDEN");
+    if (member.role !== "manager" && member.role !== "owner") {
+      throw new WorldError("Only club managers can select a club", "FORBIDDEN");
+    }
   }
   const world = getWorldForMember(input.worldId, input.userId);
   if (!world) throw new WorldError("World not found", "NOT_FOUND");
