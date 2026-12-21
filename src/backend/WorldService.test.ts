@@ -20,6 +20,9 @@ import {
   getWorldSaveIdForMember,
   getWorldMemberTactics,
   saveWorldMemberTactics,
+  getWorldMemberTraining,
+  saveWorldMemberTraining,
+  getWorldTrainingByClub,
 } from "@/backend/WorldService";
 
 const userIds = [randomUUID(), randomUUID(), randomUUID()];
@@ -221,7 +224,7 @@ describe("shared world service", () => {
     });
     joinWorldWithInvite(invite.token, userIds[1]!);
     joinWorldWithInvite(invite.token, userIds[2]!);
-    const validClubId = "club-alpha";
+    const validClubId = "club-beta";
     expect((await assignWorldClub({
       worldId: world.id,
       userId: userIds[1]!,
