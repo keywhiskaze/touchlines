@@ -44,6 +44,7 @@ db.exec(`
     world_id       TEXT PRIMARY KEY,
     name           TEXT NOT NULL,
     owner_user_id  TEXT NOT NULL REFERENCES users(id),
+    save_id        TEXT REFERENCES saves(save_id),
     status         TEXT NOT NULL DEFAULT 'lobby'
                    CHECK (status IN ('lobby', 'active', 'paused', 'archived')),
     current_date   TEXT NOT NULL,
@@ -52,6 +53,7 @@ db.exec(`
     updated_at     INTEGER NOT NULL
   );
   CREATE INDEX IF NOT EXISTS idx_worlds_owner ON worlds(owner_user_id);
+  CREATE UNIQUE INDEX IF NOT EXISTS idx_worlds_save ON worlds(save_id) WHERE save_id IS NOT NULL;
 
   CREATE TABLE IF NOT EXISTS world_members (
     world_id   TEXT NOT NULL REFERENCES worlds(world_id) ON DELETE CASCADE,
@@ -103,3 +105,11 @@ db.exec(`
   );
   CREATE INDEX IF NOT EXISTS idx_world_snapshots_world ON world_snapshots(world_id, sequence DESC);
 `);
+
+
+// Forward-compatible migration for databases created before world/save linking.
+const worldColumns = db.prepare("PRAGMA table_info(worlds)").all() as Array<{ name: string }>;
+if (!worldColumns.some((column) => column.name === "save_id")) {
+  db.exec("ALTER TABLE worlds ADD COLUMN save_id TEXT REFERENCES saves(save_id)");
+}
+db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_worlds_save ON worlds(save_id) WHERE save_id IS NOT NULL");
