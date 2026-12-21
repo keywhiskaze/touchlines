@@ -17,6 +17,8 @@ import {
   createWorldSnapshot,
   getLatestWorldSnapshot,
   getWorldSaveIdForMember,
+  getWorldMemberTactics,
+  saveWorldMemberTactics,
 } from "@/backend/WorldService";
 
 const userIds = [randomUUID(), randomUUID(), randomUUID()];
@@ -31,12 +33,14 @@ async function createTestSave(userId: string): Promise<string> {
   db.prepare("INSERT INTO saves (save_id, user_id, created_at) VALUES (?, ?, ?)").run(
     saveId, userId, Date.now(),
   );
-  await testDal.writeSquad(saveId, "test_league", "club-alpha", {
-    id: "club-alpha",
-    slug: "club-alpha",
-    name: "Club Alpha",
-    players: [],
-  } as unknown as Squad);
+  await Promise.all([
+    testDal.writeSquad(saveId, "test_league", "club-alpha", {
+      id: "club-alpha", slug: "club-alpha", name: "Club Alpha", players: [],
+    } as unknown as Squad),
+    testDal.writeSquad(saveId, "test_league", "club-beta", {
+      id: "club-beta", slug: "club-beta", name: "Club Beta", players: [],
+    } as unknown as Squad),
+  ]);
   return saveId;
 }
 
@@ -71,6 +75,51 @@ afterAll(async () => {
 });
 
 describe("shared world service", () => {
+  test("stores tactics separately for each manager and blocks observers", async () => {
+    const world = await createTestWorld("Tactics World", userIds[0]!);
+    worldIds.push(world.id);
+    const managerInvite = createWorldInvite({
+      worldId: world.id,
+      actorUserId: userIds[0]!,
+      role: "manager",
+    });
+    const observerInvite = createWorldInvite({
+      worldId: world.id,
+      actorUserId: userIds[0]!,
+      role: "observer",
+    });
+    joinWorldWithInvite(managerInvite.token, userIds[1]!);
+    joinWorldWithInvite(observerInvite.token, userIds[2]!);
+    await assignWorldClub({ worldId: world.id, userId: userIds[0]!, clubId: "club-alpha" });
+    await assignWorldClub({ worldId: world.id, userId: userIds[1]!, clubId: "club-beta" });
+
+    const ownerTactics = {
+      formation: "4-3-3",
+      tactical_style: "high_press" as const,
+      lineup: ["owner-player-1"],
+    };
+    const managerTactics = {
+      formation: "4-4-2",
+      tactical_style: "possession" as const,
+      lineup: ["manager-player-1"],
+    };
+    expect(saveWorldMemberTactics({
+      worldId: world.id, userId: userIds[0]!, tactics: ownerTactics,
+    })).toEqual(ownerTactics);
+    expect(saveWorldMemberTactics({
+      worldId: world.id, userId: userIds[1]!, tactics: managerTactics,
+    })).toEqual(managerTactics);
+    expect(getWorldMemberTactics(world.id, userIds[0]!)).toEqual(ownerTactics);
+    expect(getWorldMemberTactics(world.id, userIds[1]!)).toEqual(managerTactics);
+    expect(() => getWorldMemberTactics(world.id, userIds[2]!)).toThrow(WorldError);
+    expect(() => saveWorldMemberTactics({
+      worldId: world.id,
+      userId: userIds[2]!,
+      tactics: managerTactics,
+    })).toThrow(WorldError);
+  });
+
+
   test("links the shared world to its career save for members only", async () => {
     const world = await createTestWorld("Save Link", userIds[0]!);
     worldIds.push(world.id);
