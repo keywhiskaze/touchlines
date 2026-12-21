@@ -234,6 +234,43 @@ describe("shared world service", () => {
     })).rejects.toThrow();
   });
 
+  test("stores training settings separately for each manager's club", async () => {
+    const world = await createTestWorld("Training Policies", userIds[0]!);
+    worldIds.push(world.id);
+    expect(getWorldMemberTraining(world.id, userIds[0]!)).toEqual({
+      intensity: "normal",
+      minEnergyToTrain: 85,
+    });
+
+    const invite = createWorldInvite({
+      worldId: world.id,
+      actorUserId: userIds[0]!,
+      maxUses: 1,
+    });
+    joinWorldWithInvite(invite.token, userIds[1]!);
+    await assignWorldClub({ worldId: world.id, userId: userIds[1]!, clubId: "club-beta" });
+
+    saveWorldMemberTraining({
+      worldId: world.id,
+      userId: userIds[0]!,
+      settings: { intensity: "heavy", minEnergyToTrain: 70 },
+    });
+    saveWorldMemberTraining({
+      worldId: world.id,
+      userId: userIds[1]!,
+      settings: { intensity: "light", minEnergyToTrain: 92 },
+    });
+
+    expect(getWorldMemberTraining(world.id, userIds[0]!)).toEqual({
+      intensity: "heavy",
+      minEnergyToTrain: 70,
+    });
+    expect(getWorldTrainingByClub(world.id)).toEqual({
+      "club-alpha": { intensity: "heavy", minEnergyToTrain: 70 },
+      "club-beta": { intensity: "light", minEnergyToTrain: 92 },
+    });
+  });
+
   test("uses revision checks and idempotency for world clock advances", async () => {
     const world = await createTestWorld("Clock Test", userIds[0]!);
     worldIds.push(world.id);
