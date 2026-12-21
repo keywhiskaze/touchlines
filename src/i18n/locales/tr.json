@@ -1519,6 +1519,15 @@
     "resumeWorld": "Dünyayı sürdür",
     "worldStarted": "Ortak dünya başlatıldı.",
     "worldPaused": "Ortak dünya duraklatıldı.",
-    "dayAdvanced": "Dünya {{date}} tarihine ilerledi. Simüle edilen maç: {{matches}}."
+    "dayAdvanced": "Dünya {{date}} tarihine ilerledi. Simüle edilen maç: {{matches}}.",
+    "openDashboard": "Kulüp ekranını aç",
+    "closeDashboard": "Ekranı kapat",
+    "squad": "Kadro",
+    "player": "Oyuncu",
+    "position": "Mevki",
+    "age": "Yaş",
+    "standings": "Lig puan durumu",
+    "club": "Kulüp",
+    "fixtures": "Fikstür"
   }
 }
