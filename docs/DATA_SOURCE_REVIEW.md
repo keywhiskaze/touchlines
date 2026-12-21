@@ -4,6 +4,13 @@ Review date: 2026-12-21
 
 This review identifies candidate sources for expanding league structures and match calendars. It does **not** approve any source as a complete player database, nor does it mean the source files have already been imported into TouchLines.
 
+## Official reference: Turkish Süper Lig 2026/27 club list
+
+- Official source: https://www.tff.org/?pageID=198
+- The TFF fixture and standings page currently lists 18 clubs in the 2026/27 Süper Lig.
+- This is a reference for the current competition membership and official club naming, not a license to use crests, photos, player likenesses, or a copied database.
+- Before importing the league, normalize sponsor-bearing display names to the clubs' preferred public names and record the source/date. The existing bundled sample uses older seasons, so the 2026/27 league must belong to a separate, season-consistent database release rather than being mixed into the legacy 2024/25 + 2025 sample.
+
 ## Candidate: OpenFootball Europe
 
 - Repository: https://github.com/openfootball/europe
