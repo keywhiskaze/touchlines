@@ -17,6 +17,7 @@ This document tracks the first implementation phases for the Keywhiskaze fork of
 - A `data:coverage` script reports the current bundled inventory: 6 countries, 8 leagues, 156 clubs, and 5,176 player records. A separate policy documents source, license, attribution, and player/club rights checks.
 - The selectable database catalog was corrected to describe only the actual legacy sample and is explicitly marked `legacy_unverified`; CI checks its counts against the underlying data.
 - Each human manager's saved formation, lineup, and tactical style are passed into the headless match simulation for their club. The world dashboard can edit and save these per-manager tactics.
+- Each manager can independently set training intensity (light/normal/heavy) and minimum fitness required to train; the shared daily training pass applies those settings to the correct club.
 - A Turkish locale has been started for the main menu, settings, navigation, squad, leagues, transfers, and match labels.
 - Live match controls support pause/resume and selectable simulation speeds: 0.5x, 1x, 2x, 4x, and 8x.
 - The match engine already models two 45-minute halves (90 in-game minutes) and a half-time phase. The current default is accelerated: 150 real seconds per half at 1x, not 45 minutes of wall-clock time.
