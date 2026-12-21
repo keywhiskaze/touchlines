@@ -14,7 +14,7 @@ This document tracks the first implementation phases for the Keywhiskaze fork of
 - Shared-world day advances use a per-world lease lock, revision checks, idempotency keys, and a recoverable save-date checkpoint.
 - Managers can open a world dashboard with their own club squad, league standings, and fixtures/results through member-scoped API endpoints.
 - A `data:coverage` script reports actual bundled country, league, club, and player-record counts; a separate policy documents source, license, attribution, and player/club rights checks.
-- Each human manager's saved formation and lineup are passed into the headless match simulation for their club. Tactical-style effects still need to be wired into that headless path.
+- Each human manager's saved formation, lineup, and tactical style are passed into the headless match simulation for their club. The world dashboard can edit and save these per-manager tactics.
 - A Turkish locale has been started for the main menu, settings, navigation, squad, leagues, transfers, and match labels.
 - Live match controls support pause/resume and selectable simulation speeds: 0.5x, 1x, 2x, 4x, and 8x.
 - The match engine already models two 45-minute halves (90 in-game minutes) and a half-time phase. The current default is accelerated: 150 real seconds per half at 1x, not 45 minutes of wall-clock time.
