@@ -206,14 +206,16 @@ export function findCandidates(
   need: TransferNeed,
   allSquads: Squad[],
   buyerSquadId: string,
-  excludeSellerSquadId?: string | null,
+  excludeSellerSquadId?: string | string[] | null,
 ): RosterPlayer[] {
   const cap = priceCapForTier(need.budgetTier);
   const out: RosterPlayer[] = [];
 
   for (const squad of allSquads) {
     if (squad.id === buyerSquadId) continue;
-    if (excludeSellerSquadId && squad.id === excludeSellerSquadId) continue;
+    if (Array.isArray(excludeSellerSquadId)
+      ? excludeSellerSquadId.includes(squad.id)
+      : excludeSellerSquadId && squad.id === excludeSellerSquadId) continue;
     for (const player of squad.players) {
       if (!playerMatchesBand(player, need.position)) continue;
       const rating = playerOverallRating(player);
