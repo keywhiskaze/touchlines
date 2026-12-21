@@ -152,6 +152,18 @@ export async function createWorld(input: {
         `INSERT INTO world_members (world_id, user_id, role, club_id, joined_at)
          VALUES (?, ?, 'owner', ?, ?)`,
       ).run(id, input.ownerUserId, worldSave.clubId, now);
+      db.prepare(
+        `INSERT INTO world_member_training (world_id, user_id, training_json, updated_at)
+         VALUES (?, ?, ?, ?)`,
+      ).run(
+        id,
+        input.ownerUserId,
+        JSON.stringify({
+          intensity: worldSave.training_intensity ?? DEFAULT_TRAINING_INTENSITY,
+          minEnergyToTrain: worldSave.min_energy_to_train ?? DEFAULT_MIN_ENERGY_TO_TRAIN,
+        }),
+        now,
+      );
     });
     create();
   } catch (error) {
