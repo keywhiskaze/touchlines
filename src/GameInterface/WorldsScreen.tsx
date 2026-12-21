@@ -469,12 +469,6 @@ export function WorldsScreen() {
                             {t("worlds.advanceDay")}
                           </button>
                         )}
-                        {world.role === "owner" && world.status === "active" && (
-                          <button type="button" onClick={() => void changeWorldStatus(world, "paused")} disabled={busy}
-                            className="rounded-lg border border-border px-4 py-2 text-sm font-semibold disabled:opacity-50">
-                            {t("worlds.pauseWorld")}
-                          </button>
-                        )}
                         {world.role === "owner" && world.status === "paused" && (
                           <button type="button" onClick={() => void changeWorldStatus(world, "active")} disabled={busy}
                             className="rounded-lg bg-primary text-primary-foreground px-4 py-2 text-sm font-bold disabled:opacity-50">
