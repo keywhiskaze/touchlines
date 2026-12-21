@@ -1,0 +1,174 @@
+import { requireAuth } from "@/backend/auth/middleware";
+import {
+  WorldError,
+  createWorld,
+  listWorldsForUser,
+  getWorldForMember,
+  createWorldInvite,
+  joinWorldWithInvite,
+  assignWorldClub,
+  setWorldStatus,
+  advanceWorldDate,
+} from "@/backend/WorldService";
+
+type ParamsRequest = Request & { params: Record<string, string> };
+
+function parseBody<T>(req: Request): Promise<T | null> {
+  return req.json().catch(() => null) as Promise<T | null>;
+}
+
+function worldError(error: unknown): Response {
+  if (error instanceof WorldError) {
+    const status =
+      error.code === "NOT_FOUND" ? 404 :
+      error.code === "FORBIDDEN" ? 403 :
+      error.code === "CONFLICT" || error.code === "INVITE_EXHAUSTED" ? 409 :
+      error.code === "INVITE_EXPIRED" || error.code === "INVALID_INVITE" ? 400 : 400;
+    return Response.json({ error: error.message, code: error.code }, { status });
+  }
+  if (error instanceof Error && /UNIQUE constraint failed/.test(error.message)) {
+    return Response.json({ error: "That club is already managed in this world", code: "CLUB_TAKEN" }, { status: 409 });
+  }
+  console.error("[worlds] request failed", error);
+  return Response.json({ error: "World request failed" }, { status: 500 });
+}
+
+function onlineAuth(req: Request) {
+  const auth = requireAuth(req);
+  if (auth instanceof Response) return auth;
+  if (auth.offline) {
+    return Response.json(
+      { error: "Shared worlds require an authenticated online account", code: "ONLINE_ACCOUNT_REQUIRED" },
+      { status: 403 },
+    );
+  }
+  return auth;
+}
+
+export const worldRoutes = {
+  "/api/worlds": async (req: Request) => {
+    const auth = onlineAuth(req);
+    if (auth instanceof Response) return auth;
+
+    if (req.method === "GET") {
+      return Response.json(listWorldsForUser(auth.userId));
+    }
+    if (req.method === "POST") {
+      const body = await parseBody<{ name?: unknown; startDate?: unknown }>(req);
+      if (!body || typeof body.name !== "string" || typeof body.startDate !== "string") {
+        return Response.json({ error: "name and startDate are required" }, { status: 400 });
+      }
+      try {
+        const world = createWorld({ name: body.name, startDate: body.startDate, ownerUserId: auth.userId });
+        return Response.json(world, { status: 201 });
+      } catch (error) {
+        return worldError(error);
+      }
+    }
+    return Response.json({ error: "method not allowed" }, { status: 405 });
+  },
+
+  "/api/worlds/join": async (req: Request) => {
+    if (req.method !== "POST") return Response.json({ error: "method not allowed" }, { status: 405 });
+    const auth = onlineAuth(req);
+    if (auth instanceof Response) return auth;
+    const body = await parseBody<{ token?: unknown }>(req);
+    if (!body || typeof body.token !== "string") {
+      return Response.json({ error: "invitation token is required" }, { status: 400 });
+    }
+    try {
+      return Response.json(joinWorldWithInvite(body.token, auth.userId), { status: 200 });
+    } catch (error) {
+      return worldError(error);
+    }
+  },
+
+  "/api/worlds/:worldId": async (req: ParamsRequest) => {
+    if (req.method !== "GET") return Response.json({ error: "method not allowed" }, { status: 405 });
+    const auth = onlineAuth(req);
+    if (auth instanceof Response) return auth;
+    const world = getWorldForMember(req.params.worldId!, auth.userId);
+    return world
+      ? Response.json(world)
+      : Response.json({ error: "world not found" }, { status: 404 });
+  },
+
+  "/api/worlds/:worldId/invites": async (req: ParamsRequest) => {
+    if (req.method !== "POST") return Response.json({ error: "method not allowed" }, { status: 405 });
+    const auth = onlineAuth(req);
+    if (auth instanceof Response) return auth;
+    const body = await parseBody<{ role?: unknown; expiresInMs?: unknown; maxUses?: unknown }>(req);
+    if (!body) return Response.json({ error: "invalid body" }, { status: 400 });
+    if (body.role !== undefined && body.role !== "manager" && body.role !== "observer") {
+      return Response.json({ error: "invalid invitation role" }, { status: 400 });
+    }
+    try {
+      const invite = createWorldInvite({
+        worldId: req.params.worldId!,
+        actorUserId: auth.userId,
+        role: body.role as "manager" | "observer" | undefined,
+        expiresInMs: typeof body.expiresInMs === "number" ? body.expiresInMs : undefined,
+        maxUses: typeof body.maxUses === "number" ? body.maxUses : undefined,
+      });
+      return Response.json(invite, { status: 201 });
+    } catch (error) {
+      return worldError(error);
+    }
+  },
+
+  "/api/worlds/:worldId/club": async (req: ParamsRequest) => {
+    if (req.method !== "PATCH") return Response.json({ error: "method not allowed" }, { status: 405 });
+    const auth = onlineAuth(req);
+    if (auth instanceof Response) return auth;
+    const body = await parseBody<{ clubId?: unknown }>(req);
+    if (!body || typeof body.clubId !== "string") {
+      return Response.json({ error: "clubId is required" }, { status: 400 });
+    }
+    try {
+      return Response.json(assignWorldClub({ worldId: req.params.worldId!, userId: auth.userId, clubId: body.clubId }));
+    } catch (error) {
+      return worldError(error);
+    }
+  },
+
+  "/api/worlds/:worldId/status": async (req: ParamsRequest) => {
+    if (req.method !== "POST") return Response.json({ error: "method not allowed" }, { status: 405 });
+    const auth = onlineAuth(req);
+    if (auth instanceof Response) return auth;
+    const body = await parseBody<{ status?: unknown; expectedRevision?: unknown }>(req);
+    if (!body || !["active", "paused", "archived"].includes(String(body.status)) || !Number.isInteger(body.expectedRevision)) {
+      return Response.json({ error: "status and expectedRevision are required" }, { status: 400 });
+    }
+    try {
+      return Response.json(setWorldStatus({
+        worldId: req.params.worldId!,
+        actorUserId: auth.userId,
+        status: body.status as "active" | "paused" | "archived",
+        expectedRevision: body.expectedRevision as number,
+      }));
+    } catch (error) {
+      return worldError(error);
+    }
+  },
+
+  "/api/worlds/:worldId/advance": async (req: ParamsRequest) => {
+    if (req.method !== "POST") return Response.json({ error: "method not allowed" }, { status: 405 });
+    const auth = onlineAuth(req);
+    if (auth instanceof Response) return auth;
+    const body = await parseBody<{ nextDate?: unknown; expectedRevision?: unknown; idempotencyKey?: unknown }>(req);
+    if (!body || typeof body.nextDate !== "string" || typeof body.idempotencyKey !== "string" || !Number.isInteger(body.expectedRevision)) {
+      return Response.json({ error: "nextDate, expectedRevision, and idempotencyKey are required" }, { status: 400 });
+    }
+    try {
+      return Response.json(advanceWorldDate({
+        worldId: req.params.worldId!,
+        actorUserId: auth.userId,
+        nextDate: body.nextDate,
+        expectedRevision: body.expectedRevision as number,
+        idempotencyKey: body.idempotencyKey,
+      }));
+    } catch (error) {
+      return worldError(error);
+    }
+  },
+};
