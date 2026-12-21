@@ -1509,6 +1509,13 @@
     },
     "selectCareer": "Career save",
     "selectCareerPlaceholder": "Choose a saved career",
-    "noCareer": "Create a single-player career first, then turn that save into a shared world."
+    "noCareer": "Create a single-player career first, then turn that save into a shared world.",
+    "startWorld": "Start world",
+    "advanceDay": "Simulate next day",
+    "pauseWorld": "Pause world",
+    "resumeWorld": "Resume world",
+    "worldStarted": "Shared world started.",
+    "worldPaused": "Shared world paused.",
+    "dayAdvanced": "World advanced to {{date}}. Matches simulated: {{matches}}."
   }
 }
