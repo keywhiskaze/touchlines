@@ -14,7 +14,8 @@ This document tracks the first implementation phases for the Keywhiskaze fork of
 - Shared-world day advances use a per-world lease lock, revision checks, idempotency keys, and a recoverable save-date checkpoint.
 - Managers can open a world dashboard with their own club squad, league standings, and fixtures/results through member-scoped API endpoints.
 - Shared-world event updates are streamed to connected clients with resumable Server-Sent Events; an in-process event hub avoids per-client database polling, while SQLite supplies durable reconnect catch-up.
-- A `data:coverage` script reports actual bundled country, league, club, and player-record counts; a separate policy documents source, license, attribution, and player/club rights checks.
+- A `data:coverage` script reports the current bundled inventory: 6 countries, 8 leagues, 156 clubs, and 5,176 player records. A separate policy documents source, license, attribution, and player/club rights checks.
+- The selectable database catalog was corrected to describe only the actual legacy sample and is explicitly marked `legacy_unverified`; CI checks its counts against the underlying data.
 - Each human manager's saved formation, lineup, and tactical style are passed into the headless match simulation for their club. The world dashboard can edit and save these per-manager tactics.
 - A Turkish locale has been started for the main menu, settings, navigation, squad, leagues, transfers, and match labels.
 - Live match controls support pause/resume and selectable simulation speeds: 0.5x, 1x, 2x, 4x, and 8x.
