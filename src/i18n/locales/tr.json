@@ -1512,6 +1512,13 @@
     },
     "selectCareer": "Kariyer kaydı",
     "selectCareerPlaceholder": "Kayıtlı bir kariyer seç",
-    "noCareer": "Önce tek oyunculu bir kariyer oluştur. Ardından bu kaydı ortak dünyaya dönüştürebilirsin."
+    "noCareer": "Önce tek oyunculu bir kariyer oluştur. Ardından bu kaydı ortak dünyaya dönüştürebilirsin.",
+    "startWorld": "Dünyayı başlat",
+    "advanceDay": "Sonraki günü simüle et",
+    "pauseWorld": "Dünyayı duraklat",
+    "resumeWorld": "Dünyayı sürdür",
+    "worldStarted": "Ortak dünya başlatıldı.",
+    "worldPaused": "Ortak dünya duraklatıldı.",
+    "dayAdvanced": "Dünya {{date}} tarihine ilerledi. Simüle edilen maç: {{matches}}."
   }
 }
