@@ -1536,6 +1536,12 @@
     "trainingNormal": "Normal",
     "trainingHeavy": "Pesado",
     "saveTraining": "Salvar configurações de treino",
-    "trainingSaved": "Configurações de treino salvas."
+    "trainingSaved": "Configurações de treino salvas.",
+    "cash": "Saldo em caixa",
+    "budget": "Orçamento de transferências",
+    "annualRevenue": "Receita anual",
+    "broadcasting": "Direitos de transmissão",
+    "commercial": "Receita comercial",
+    "followers": "Seguidores"
   }
 }
