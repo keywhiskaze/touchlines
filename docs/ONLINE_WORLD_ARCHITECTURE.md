@@ -14,7 +14,8 @@ The first backend foundation now includes:
 - Separate validated tactical settings for each owner/manager, stored independently inside the same world.
 - An append-only event sequence with idempotency keys.
 - Snapshot storage for future world-state checkpoints.
-- Authenticated API endpoints for world creation, listing, joining, inviting, club selection, status, date advancement, event catch-up, and snapshot reads.
+- Authenticated API endpoints for world creation, listing, joining, inviting, club selection, status, simulated day advancement, event catch-up, and snapshot reads.
+- Server-Sent Events stream world events to connected managers; clients reconnect using the last event sequence and refresh their shared-world view.
 - A responsive lobby screen supports creating worlds, joining by invitation token, selecting a club, and issuing manager invitations.
 - Offline anonymous identity is explicitly rejected by shared-world endpoints.
 
@@ -73,6 +74,7 @@ All endpoints require a signed-in online account. The local anonymous offline id
 - GET /api/worlds/:worldId/tactics — read the current manager's own club tactics.
 - PUT /api/worlds/:worldId/tactics — save the current manager's own club tactics.
 - GET /api/worlds/:worldId/events?after=0&limit=100 — membership-scoped ordered event catch-up.
+- GET /api/worlds/:worldId/events/stream?after=0 — membership-scoped Server-Sent Events stream. Reconnects resume from Last-Event-ID.
 - GET /api/worlds/:worldId/snapshot — members read the latest server-managed checkpoint.
 
 Snapshot creation is internal to trusted server jobs; clients cannot submit arbitrary snapshots. A route returning a world summary never exposes invitation hashes or other members' private account details.
@@ -94,7 +96,7 @@ Snapshot creation is internal to trusted server jobs; clients cannot submit arbi
 2. Move long-running world advances into durable background jobs and add worker leases/heartbeats.
 3. Add per-world club read/write APIs for finances, contracts, inbox, and training, enforcing each manager's club permissions.
 4. Store inbox messages, transfer requests, and other manager decisions per world member and club.
-5. Add WebSocket notifications for new event sequences; reconnect uses the event cursor.
+5. Load-test SSE notification fan-out and reconnect behavior. Add bidirectional WebSockets only if future live interactions require them.
 6. Add transfer, contract, and player-registration transaction permissions for multiple managers.
 7. Add world owner removal, invite revocation, moderation, and audit tools.
 8. Load-test concurrent managers, reconnects, event replay, and large worlds.
