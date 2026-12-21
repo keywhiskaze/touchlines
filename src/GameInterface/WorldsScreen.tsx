@@ -67,6 +67,7 @@ interface WorldDetails {
   standings: WorldStanding[];
   fixtures: WorldFixture[];
   tactics: { formation: string; tactical_style: string; lineup: string[] };
+  training: { intensity: "light" | "normal" | "heavy"; minEnergyToTrain: number };
 }
 
 interface InviteResult {
@@ -269,12 +270,13 @@ export function WorldsScreen() {
         club: WorldDetails["club"];
         leagueSlug: string;
       }>(`/api/worlds/${world.id}/my-club`, "GET");
-      const [leagueData, tactics] = await Promise.all([
+      const [leagueData, tactics, training] = await Promise.all([
         request<{
           standings: WorldStanding[];
           fixtures: WorldFixture[];
         }>(`/api/worlds/${world.id}/leagues/${clubData.leagueSlug}`, "GET"),
         request<WorldDetails["tactics"]>(`/api/worlds/${world.id}/tactics`, "GET"),
+        request<WorldDetails["training"]>(`/api/worlds/${world.id}/training`, "GET"),
       ]);
       setWorldDetails((previous) => ({
         ...previous,
@@ -284,6 +286,7 @@ export function WorldsScreen() {
           standings: leagueData.standings,
           fixtures: leagueData.fixtures,
           tactics,
+          training,
         },
       }));
       setExpandedWorldId(world.id);
@@ -310,6 +313,37 @@ export function WorldsScreen() {
     } catch (err) {
       setError(err instanceof Error ? err.message : t("worlds.requestFailed"));
     } finally { setBusy(false); }
+  }
+
+  async function saveWorldTraining(world: WorldSummary) {
+    const details = worldDetails[world.id];
+    if (!details) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const saved = await request<WorldDetails["training"]>(
+        `/api/worlds/${world.id}/training`,
+        "PUT",
+        details.training,
+      );
+      setWorldDetails((previous) => ({
+        ...previous,
+        [world.id]: { ...previous[world.id]!, training: saved },
+      }));
+      setNotice(t("worlds.trainingSaved"));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("worlds.requestFailed"));
+    } finally { setBusy(false); }
+  }
+
+  function updateWorldTraining(worldId: string, patch: Partial<WorldDetails["training"]>) {
+    setWorldDetails((previous) => {
+      const details = previous[worldId];
+      if (!details) return previous;
+      return {
+        ...previous,
+        [worldId]: { ...details, training: { ...details.training, ...patch } },
+      };
+    });
   }
 
   function updateWorldTactics(worldId: string, patch: Partial<WorldDetails["tactics"]>) {
@@ -508,6 +542,31 @@ export function WorldsScreen() {
                               className="mb-3 rounded-lg border border-primary px-3 py-2 text-xs font-bold text-primary disabled:opacity-50">
                               {t("worlds.saveTactics")}
                             </button>
+                            <div className="grid gap-2 sm:grid-cols-2 mb-3 rounded-lg border border-border p-3">
+                              <label className="text-xs text-muted-foreground">
+                                {t("worlds.trainingIntensity")}
+                                <select value={worldDetails[world.id]!.training.intensity}
+                                  onChange={(e) => updateWorldTraining(world.id, { intensity: e.target.value as "light" | "normal" | "heavy" })}
+                                  disabled={busy}
+                                  className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-2 text-sm text-foreground">
+                                  <option value="light">{t("worlds.trainingLight")}</option>
+                                  <option value="normal">{t("worlds.trainingNormal")}</option>
+                                  <option value="heavy">{t("worlds.trainingHeavy")}</option>
+                                </select>
+                              </label>
+                              <label className="text-xs text-muted-foreground">
+                                {t("worlds.minFitness")}
+                                <input type="number" min={0} max={100}
+                                  value={worldDetails[world.id]!.training.minEnergyToTrain}
+                                  onChange={(e) => updateWorldTraining(world.id, { minEnergyToTrain: Math.max(0, Math.min(100, Number(e.target.value))) })}
+                                  disabled={busy}
+                                  className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-2 text-sm text-foreground" />
+                              </label>
+                              <button type="button" onClick={() => void saveWorldTraining(world)} disabled={busy}
+                                className="sm:col-span-2 rounded-lg border border-primary px-3 py-2 text-xs font-bold text-primary disabled:opacity-50">
+                                {t("worlds.saveTraining")}
+                              </button>
+                            </div>
                             <div className="max-h-72 overflow-auto rounded-lg border border-border">
                               <table className="w-full text-sm">
                                 <thead className="sticky top-0 bg-card text-muted-foreground">
