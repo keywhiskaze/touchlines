@@ -234,7 +234,7 @@ export const worldRoutes = {
     const world = getWorldForMember(req.params.worldId!, auth.userId);
     if (!world) return Response.json({ error: "world not found" }, { status: 404 });
     const date = req.params.date!;
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || date > world.currentDate) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > world.currentDate) {
       return Response.json({ error: "invalid or future world date" }, { status: 400 });
     }
     const saveId = getWorldSaveIdForMember(req.params.worldId!, auth.userId);
