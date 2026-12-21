@@ -1547,6 +1547,10 @@
     "followers": "Takipçi",
     "totalRevenue": "Toplam gelir",
     "startingXI": "İlk 11",
-    "startingXIHelp": "En fazla 11 oyuncu seç. Boş kalan yerleri maç motoru otomatik doldurur."
+    "startingXIHelp": "En fazla 11 oyuncu seç. Boş kalan yerleri maç motoru otomatik doldurur.",
+    "inboxTitle": "Gelen kutusu",
+    "inboxEmpty": "Henüz bildirim yok.",
+    "unreadCount": "Okunmamış: {{count}}",
+    "markRead": "Okundu"
   }
 }
