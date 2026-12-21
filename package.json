@@ -20,7 +20,8 @@
     "mcp": "bun src/mcp/server.ts",
     "i18n:lint": "bun scripts/find-untranslated.ts",
     "kits:generate": "bun scripts/generateStartKits.ts",
-    "data:validate": "bun scripts/validate-world-data.ts"
+    "data:validate": "bun scripts/validate-world-data.ts",
+    "data:coverage": "bun scripts/report-world-data-coverage.ts"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.9",
