@@ -163,6 +163,7 @@ export const worldRoutes = {
     const encoder = new TextEncoder();
     let interval: ReturnType<typeof setInterval> | undefined;
     let closed = false;
+    let lastHeartbeat = Date.now();
     const stream = new ReadableStream<Uint8Array>({
       start(controller) {
         const close = () => {
@@ -187,7 +188,10 @@ export const worldRoutes = {
               ));
               cursor = event.sequence;
             }
-            if (events.length === 0) controller.enqueue(encoder.encode(": keep-alive\n\n"));
+            if (events.length === 0 && Date.now() - lastHeartbeat >= 15_000) {
+              controller.enqueue(encoder.encode(": keep-alive\n\n"));
+              lastHeartbeat = Date.now();
+            }
           } catch {
             close();
           }
