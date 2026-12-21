@@ -11,23 +11,24 @@ function slotsFor(formation: Formation): ReturnType<typeof getFormationSlots> {
   return getFormationSlots(formation as unknown as FormationShape, "attacking");
 }
 
-function resolveUserLineup(squad: Squad, formation: Formation, savedLineup: string[]): string[] {
+function resolveLineup(squad: Squad, formation: Formation, savedLineup: string[]): string[] {
   const slots = slotsFor(formation);
   if (!savedLineup.length) return autoFillLineup(slots, squad.players);
   const aligned = buildSlotAlignedLineup(squad.players, savedLineup);
   return aligned.map((p) => p?.id ?? "");
 }
 
-/** Default 4-3-3 + autoFillLineup — same as AI opponents in league matches and /simulate. */
+/** Default 4-3-3 + autoFillLineup for clubs without a human manager's saved tactics. */
 export function autoLineupDefaultFormation(squad: Squad): string[] {
   const formation = formationForSimId(DEFAULT_SIM_FORMATION_ID);
   return autoFillLineup(slotsFor(formation), squad.players);
 }
 
 /**
- * Resolves engine formations and per-slot lineups for a fixture.
- * Human club uses saved tactics + lineup; the opponent uses default 4-3-3 with autoFillLineup.
- * Non-player fixtures use default + auto for both sides.
+ * Resolve both teams independently. In a shared world each human manager's
+ * formation and lineup are applied to their own club; every unmanaged club
+ * continues to use the AI default. The offline career's manager tactics remain
+ * supported through playerSquadId + tactics.
  */
 export function computeMatchSimulationLineups(
   fixture: Fixture,
@@ -35,48 +36,43 @@ export function computeMatchSimulationLineups(
   awaySquad: Squad,
   playerSquadId: string | undefined,
   tactics: TacticsSave | null,
+  managerTacticsByClub: Record<string, TacticsSave> = {},
 ): {
   homeFormation: Formation;
   homeLineup: string[];
   awayFormation: Formation;
   awayLineup: string[];
 } {
-  const defaultAi = formationForSimId(DEFAULT_SIM_FORMATION_ID);
-  const userPlays =
-    Boolean(playerSquadId) && (fixture.home === playerSquadId || fixture.away === playerSquadId);
-
-  if (!userPlays) {
-    const hSlots = slotsFor(defaultAi);
-    const aSlots = slotsFor(defaultAi);
-    return {
-      homeFormation: defaultAi,
-      homeLineup: autoFillLineup(hSlots, homeSquad.players),
-      awayFormation: defaultAi,
-      awayLineup: autoFillLineup(aSlots, awaySquad.players),
-    };
-  }
-
-  const t = tactics ?? ({
+  const defaultFormation = formationForSimId(DEFAULT_SIM_FORMATION_ID);
+  const defaultTactics: TacticsSave = {
     formation: DEFAULT_SIM_FORMATION_ID,
     tactical_style: DEFAULT_TACTICAL_STYLE,
     lineup: [],
-  } satisfies TacticsSave);
+  };
 
-  const userFormation = formationForSimId(t.formation);
-
-  if (fixture.home === playerSquadId) {
+  const resolveTeam = (
+    squad: Squad,
+    squadId: string,
+    isSaveOwnerClub: boolean,
+  ): { formation: Formation; lineup: string[] } => {
+    const selected = isSaveOwnerClub
+      ? tactics ?? defaultTactics
+      : managerTacticsByClub[squadId] ?? defaultTactics;
+    const formation = formationForSimId(selected.formation);
     return {
-      homeFormation: userFormation,
-      homeLineup: resolveUserLineup(homeSquad, userFormation, t.lineup ?? []),
-      awayFormation: defaultAi,
-      awayLineup: autoLineupDefaultFormation(awaySquad),
+      formation,
+      lineup: resolveLineup(squad, formation, selected.lineup ?? []),
     };
-  }
+  };
 
+  const home = resolveTeam(homeSquad, fixture.home, fixture.home === playerSquadId);
+  const away = resolveTeam(awaySquad, fixture.away, fixture.away === playerSquadId);
+
+  // Keep the fallback explicit for malformed or future formation IDs.
   return {
-    homeFormation: defaultAi,
-    homeLineup: autoLineupDefaultFormation(homeSquad),
-    awayFormation: userFormation,
-    awayLineup: resolveUserLineup(awaySquad, userFormation, t.lineup ?? []),
+    homeFormation: home.formation ?? defaultFormation,
+    homeLineup: home.lineup,
+    awayFormation: away.formation ?? defaultFormation,
+    awayLineup: away.lineup,
   };
 }
