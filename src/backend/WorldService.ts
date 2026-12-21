@@ -1,6 +1,8 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { db } from "@/backend/db";
 import { saveService } from "@/backend/SaveService";
+import type { TacticsSave } from "@/types/tacticsTypes";
+import { TACTICAL_STYLE_OPTIONS } from "@/types/tacticsTypes";
 
 export type WorldRole = "owner" | "manager" | "observer";
 export type WorldStatus = "lobby" | "active" | "paused" | "archived";
@@ -476,4 +478,51 @@ export function getWorldSaveIdForMember(worldId: string, userId: string): string
      WHERE w.world_id = ? AND m.user_id = ?`,
   ).get(worldId, userId) as { saveId: string | null } | null;
   return row?.saveId ?? null;
+}
+
+export function getWorldMemberTactics(worldId: string, userId: string): TacticsSave | null {
+  const member = db.prepare(
+    "SELECT role FROM world_members WHERE world_id = ? AND user_id = ?",
+  ).get(worldId, userId) as { role: WorldRole } | null;
+  if (!member) throw new WorldError("World not found", "NOT_FOUND");
+  if (member.role === "observer") throw new WorldError("Observers cannot edit or read club tactics", "FORBIDDEN");
+
+  const row = db.prepare(
+    `SELECT tactics_json AS tacticsJson FROM world_member_tactics
+     WHERE world_id = ? AND user_id = ?`,
+  ).get(worldId, userId) as { tacticsJson: string } | null;
+  return row ? JSON.parse(row.tacticsJson) as TacticsSave : null;
+}
+
+export function saveWorldMemberTactics(input: {
+  worldId: string;
+  userId: string;
+  tactics: TacticsSave;
+}): TacticsSave {
+  const member = db.prepare(
+    "SELECT role FROM world_members WHERE world_id = ? AND user_id = ?",
+  ).get(input.worldId, input.userId) as { role: WorldRole } | null;
+  if (!member) throw new WorldError("World not found", "NOT_FOUND");
+  if (member.role === "observer") throw new WorldError("Observers cannot edit club tactics", "FORBIDDEN");
+
+  const { formation, tactical_style, lineup } = input.tactics ?? ({} as TacticsSave);
+  if (typeof formation !== "string" || formation.length < 1 || formation.length > 32) {
+    throw new WorldError("Invalid formation", "INVALID_INPUT");
+  }
+  if (!TACTICAL_STYLE_OPTIONS.some((option) => option.value === tactical_style)) {
+    throw new WorldError("Invalid tactical style", "INVALID_INPUT");
+  }
+  if (!Array.isArray(lineup) || lineup.length > 30 || lineup.some((id) => typeof id !== "string" || id.length > 128)) {
+    throw new WorldError("Invalid lineup", "INVALID_INPUT");
+  }
+
+  const tactics: TacticsSave = { formation, tactical_style, lineup };
+  db.prepare(
+    `INSERT INTO world_member_tactics (world_id, user_id, tactics_json, updated_at)
+     VALUES (?, ?, ?, ?)
+     ON CONFLICT(world_id, user_id) DO UPDATE SET
+       tactics_json = excluded.tactics_json,
+       updated_at = excluded.updated_at`,
+  ).run(input.worldId, input.userId, JSON.stringify(tactics), Date.now());
+  return tactics;
 }
