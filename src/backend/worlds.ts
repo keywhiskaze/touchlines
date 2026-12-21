@@ -1,6 +1,7 @@
 import { requireAuth, requireSaveOwner } from "@/backend/auth/middleware";
 import { saveService } from "@/backend/SaveService";
 import { advanceSharedWorldDay } from "@/backend/WorldSimulationService";
+import { subscribeWorldEvents } from "@/backend/WorldEventHub";
 import {
   WorldError,
   createWorld,
@@ -166,40 +167,55 @@ export const worldRoutes = {
     let lastHeartbeat = Date.now();
     const stream = new ReadableStream<Uint8Array>({
       start(controller) {
+        let unsubscribe: (() => void) | undefined;
         const close = () => {
           if (closed) return;
           closed = true;
           if (interval) clearInterval(interval);
+          unsubscribe?.();
           try { controller.close(); } catch { /* stream already closed */ }
         };
 
-        const publish = () => {
-          if (closed) return;
-          try {
-            const events = listWorldEvents({
+        const publish = (event: {
+          sequence: number;
+          actorUserId: string | null;
+          eventType: string;
+          payload: unknown;
+          idempotencyKey: string;
+          createdAt: number;
+        }) => {
+          if (closed || event.sequence <= cursor) return;
+          controller.enqueue(encoder.encode(
+            `id: ${event.sequence}\nevent: world\ndata: ${JSON.stringify(event)}\n\n`,
+          ));
+          cursor = event.sequence;
+        };
+
+        controller.enqueue(encoder.encode("retry: 2000\n\n"));
+        // Subscribe before reading the durable log to avoid a gap between catch-up
+        // and live delivery. Sequence checks deduplicate events seen in both paths.
+        unsubscribe = subscribeWorldEvents(worldId, publish);
+        try {
+          let page: ReturnType<typeof listWorldEvents>;
+          do {
+            page = listWorldEvents({
               worldId,
               userId: auth.userId,
               afterSequence: cursor,
               limit: 100,
             });
-            for (const event of events) {
-              controller.enqueue(encoder.encode(
-                `id: ${event.sequence}\nevent: world\ndata: ${JSON.stringify(event)}\n\n`,
-              ));
-              cursor = event.sequence;
-            }
-            if (events.length === 0 && Date.now() - lastHeartbeat >= 15_000) {
-              controller.enqueue(encoder.encode(": keep-alive\n\n"));
-              lastHeartbeat = Date.now();
-            }
-          } catch {
-            close();
-          }
-        };
+            for (const event of page) publish(event);
+          } while (page.length === 100 && !closed);
+        } catch {
+          close();
+          return;
+        }
 
-        controller.enqueue(encoder.encode("retry: 2000\n\n"));
-        publish();
-        interval = setInterval(publish, 1500);
+        interval = setInterval(() => {
+          if (closed || Date.now() - lastHeartbeat < 15_000) return;
+          controller.enqueue(encoder.encode(": keep-alive\n\n"));
+          lastHeartbeat = Date.now();
+        }, 15_000);
         req.signal.addEventListener("abort", close, { once: true });
       },
       cancel() {
