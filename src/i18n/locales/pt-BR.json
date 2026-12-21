@@ -1546,8 +1546,10 @@
     "startingXI": "Time titular",
     "startingXIHelp": "Escolha até 11 titulares. As vagas restantes serão preenchidas automaticamente pelo motor da partida.",
     "inboxTitle": "Caixa de entrada",
-    "inboxEmpty": "Ainda não há notificações.",
+    "inboxEmpty": "Ainda não há mensagens.",
     "unreadCount": "Não lidas: {{count}}",
-    "markRead": "Marcar como lida"
+    "markRead": "Marcar como lida",
+    "inbox": "Caixa de entrada do mundo",
+    "unread": "não lidas"
   }
 }
