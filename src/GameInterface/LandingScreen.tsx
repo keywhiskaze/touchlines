@@ -86,7 +86,7 @@ const OUTLINE_BUTTON =
   "inline-flex items-center justify-center gap-2 rounded-xl border border-border/50 bg-transparent text-foreground font-bold uppercase tracking-wider transition-all hover:border-foreground/50 hover:bg-card/30 no-underline cursor-pointer";
 
 // Public source repository. AGPL-3.0 requires network users be able to obtain the source.
-const SOURCE_REPO_URL = "https://github.com/brenosss/touchlines";
+const SOURCE_REPO_URL = "https://github.com/keywhiskaze/touchlines";
 const LICENSE_URL = "https://www.gnu.org/licenses/agpl-3.0.html";
 // Promo video, served from Cloudflare R2.
 const PROMO_VIDEO_URL =
