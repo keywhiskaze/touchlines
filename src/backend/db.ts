@@ -34,4 +34,8 @@ db.exec(`
     created_at INTEGER NOT NULL
   );
   CREATE INDEX IF NOT EXISTS idx_saves_user ON saves(user_id);
+  // Stable local identity used by offline-first single-player careers.
+  // This satisfies the existing saves.user_id foreign key without email login.
+  INSERT OR IGNORE INTO users (id, email, created_at)
+  VALUES ('touchlines-local-player', 'offline@local.touchlines', strftime('%s','now') * 1000);
 `);
