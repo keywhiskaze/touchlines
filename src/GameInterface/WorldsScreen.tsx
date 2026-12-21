@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Copy, Globe2, Link2, Plus, RefreshCw, Users } from "lucide-react";
+import { ArrowLeft, Check, Copy, Globe2, Link2, Mail, Plus, RefreshCw, Users } from "lucide-react";
 
 interface WorldSummary {
   id: string;
@@ -83,6 +83,17 @@ interface InviteResult {
   maxUses: number;
 }
 
+interface WorldInboxMessage {
+  id: string;
+  date: string;
+  category: string;
+  subject: string;
+  preview: string;
+  payload: Record<string, unknown>;
+  read: boolean;
+  createdAt: number;
+}
+
 export function WorldsScreen() {
   const { t } = useTranslation();
   const [worlds, setWorlds] = useState<WorldSummary[]>([]);
@@ -93,6 +104,8 @@ export function WorldsScreen() {
   const [joinToken, setJoinToken] = useState("");
   const [invites, setInvites] = useState<Record<string, InviteResult>>({});
   const [worldDetails, setWorldDetails] = useState<Record<string, WorldDetails>>({});
+  const [worldInboxes, setWorldInboxes] = useState<Record<string, WorldInboxMessage[]>>({});
+  const [worldInboxUnread, setWorldInboxUnread] = useState<Record<string, number>>({});
   const [expandedWorldId, setExpandedWorldId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -282,13 +295,14 @@ export function WorldsScreen() {
         club: WorldDetails["club"];
         leagueSlug: string;
       }>(`/api/worlds/${world.id}/my-club`, "GET");
-      const [leagueData, tactics, training] = await Promise.all([
+      const [leagueData, tactics, training, inbox] = await Promise.all([
         request<{
           standings: WorldStanding[];
           fixtures: WorldFixture[];
         }>(`/api/worlds/${world.id}/leagues/${clubData.leagueSlug}`, "GET"),
         request<WorldDetails["tactics"]>(`/api/worlds/${world.id}/tactics`, "GET"),
         request<WorldDetails["training"]>(`/api/worlds/${world.id}/training`, "GET"),
+        request<{ messages: WorldInboxMessage[]; unreadCount: number }>(`/api/worlds/${world.id}/inbox`, "GET"),
       ]);
       setWorldDetails((previous) => ({
         ...previous,
@@ -301,10 +315,34 @@ export function WorldsScreen() {
           training,
         },
       }));
+      setWorldInboxes((previous) => ({ ...previous, [world.id]: inbox.messages }));
+      setWorldInboxUnread((previous) => ({ ...previous, [world.id]: inbox.unreadCount }));
       setExpandedWorldId(world.id);
     } catch (err) {
       setError(err instanceof Error ? err.message : t("worlds.requestFailed"));
     } finally { setBusy(false); }
+  }
+
+  async function markInboxMessageRead(worldId: string, messageId: string) {
+    try {
+      const result = await request<{ updated: boolean }>(
+        `/api/worlds/${worldId}/inbox/${encodeURIComponent(messageId)}/read`,
+        "POST",
+      );
+      if (!result.updated) return;
+      setWorldInboxes((previous) => ({
+        ...previous,
+        [worldId]: (previous[worldId] ?? []).map((message) =>
+          message.id === messageId ? { ...message, read: true } : message,
+        ),
+      }));
+      setWorldInboxUnread((previous) => ({
+        ...previous,
+        [worldId]: Math.max(0, (previous[worldId] ?? 0) - 1),
+      }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("worlds.requestFailed"));
+    }
   }
 
   async function saveWorldTactics(world: WorldSummary) {
@@ -531,6 +569,39 @@ export function WorldsScreen() {
                         )}
                       </div>
                       {expandedWorldId === world.id && worldDetails[world.id] && (
+                        <section className="mt-4 rounded-xl border border-border p-4">
+                          <div className="flex items-center justify-between gap-3 mb-3">
+                            <h4 className="flex items-center gap-2 font-bold m-0">
+                              <Mail className="w-4 h-4" /> {t("worlds.inboxTitle")}
+                            </h4>
+                            <span className="text-xs text-muted-foreground">
+                              {t("worlds.unreadCount", { count: worldInboxUnread[world.id] ?? 0 })}
+                            </span>
+                          </div>
+                          {(worldInboxes[world.id] ?? []).length === 0 ? (
+                            <p className="text-sm text-muted-foreground m-0">{t("worlds.inboxEmpty")}</p>
+                          ) : (
+                            <div className="grid gap-2">
+                              {(worldInboxes[world.id] ?? []).map((message) => (
+                                <article key={message.id} className={`rounded-lg border border-border p-3 ${message.read ? "opacity-70" : "bg-primary/5"}`}>
+                                  <div className="flex items-start justify-between gap-3">
+                                    <div className="min-w-0">
+                                      <div className="text-sm font-semibold">{message.subject}</div>
+                                      <p className="text-xs text-muted-foreground mt-1 mb-1">{message.preview}</p>
+                                      <span className="text-[11px] text-muted-foreground">{message.date}</span>
+                                    </div>
+                                    {!message.read && (
+                                      <button type="button" onClick={() => void markInboxMessageRead(world.id, message.id)}
+                                        className="shrink-0 inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs hover:border-primary">
+                                        <Check className="w-3 h-3" /> {t("worlds.markRead")}
+                                      </button>
+                                    )}
+                                  </div>
+                                </article>
+                              ))}
+                            </div>
+                          )}
+                        </section>
                         <div className="mt-4 grid gap-4 border-t border-border pt-4 lg:grid-cols-2">
                           <section className="min-w-0">
                             <h4 className="font-bold mb-2">{worldDetails[world.id]!.club.name} · {t("worlds.squad")}</h4>
