@@ -120,32 +120,14 @@ export const worldRoutes = {
   },
 
   "/api/worlds/:worldId/snapshot": async (req: ParamsRequest) => {
+    if (req.method !== "GET") return Response.json({ error: "method not allowed" }, { status: 405 });
     const auth = onlineAuth(req);
     if (auth instanceof Response) return auth;
-    if (req.method === "GET") {
-      try {
-        return Response.json(getLatestWorldSnapshot(req.params.worldId!, auth.userId));
-      } catch (error) {
-        return worldError(error);
-      }
+    try {
+      return Response.json(getLatestWorldSnapshot(req.params.worldId!, auth.userId));
+    } catch (error) {
+      return worldError(error);
     }
-    if (req.method === "POST") {
-      const body = await parseBody<{ sequence?: unknown; snapshot?: unknown }>(req);
-      if (!body || !Number.isInteger(body.sequence) || body.snapshot === undefined) {
-        return Response.json({ error: "sequence and snapshot are required" }, { status: 400 });
-      }
-      try {
-        return Response.json(createWorldSnapshot({
-          worldId: req.params.worldId!,
-          actorUserId: auth.userId,
-          sequence: body.sequence as number,
-          snapshot: body.snapshot,
-        }), { status: 201 });
-      } catch (error) {
-        return worldError(error);
-      }
-    }
-    return Response.json({ error: "method not allowed" }, { status: 405 });
   },
 
   "/api/worlds/:worldId/invites": async (req: ParamsRequest) => {
