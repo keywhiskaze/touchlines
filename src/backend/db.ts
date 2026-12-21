@@ -63,6 +63,16 @@ db.exec(`
     PRIMARY KEY (world_id, user_id)
   );
   CREATE INDEX IF NOT EXISTS idx_world_members_user ON world_members(user_id);
+
+  CREATE TABLE IF NOT EXISTS world_member_tactics (
+    world_id     TEXT NOT NULL,
+    user_id      TEXT NOT NULL,
+    tactics_json TEXT NOT NULL,
+    updated_at   INTEGER NOT NULL,
+    PRIMARY KEY (world_id, user_id),
+    FOREIGN KEY (world_id, user_id)
+      REFERENCES world_members(world_id, user_id) ON DELETE CASCADE
+  );
   DROP INDEX IF EXISTS idx_world_unique_manager_club;
   CREATE UNIQUE INDEX IF NOT EXISTS idx_world_unique_manager_club
     ON world_members(world_id, club_id)
