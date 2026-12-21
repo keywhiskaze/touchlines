@@ -7,6 +7,9 @@ This document tracks the first implementation phases for the Keywhiskaze fork of
 - Local-first career entry: the email sign-in gate is bypassed in this fork.
 - A stable local player identity is created in SQLite so the existing save-ownership model can continue to work.
 - Turkish is the default detected language and is selectable in Settings; English and Brazilian Portuguese remain available.
+- Turkish locale now covers every key in the English locale, with tests for key parity, array/object shape, and interpolation placeholders.
+- Shared-world backend foundation: SQLite world/member/invite/event/snapshot tables, role checks, hashed invitations, unique club assignment, revision-checked world clock, idempotent advances, event catch-up, and snapshot reads.
+- A responsive shared-world lobby page supports world creation, invite joining, manager invitations, and club selection. It explicitly warns that the full world simulation is not connected yet.
 - A Turkish locale has been started for the main menu, settings, navigation, squad, leagues, transfers, and match labels.
 - Live match controls support pause/resume and selectable simulation speeds: 0.5x, 1x, 2x, 4x, and 8x.
 - The match engine already models two 45-minute halves (90 in-game minutes) and a half-time phase. The current default is accelerated: 150 real seconds per half at 1x, not 45 minutes of wall-clock time.
