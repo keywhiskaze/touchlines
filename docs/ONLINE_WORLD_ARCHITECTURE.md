@@ -18,9 +18,9 @@ The first backend foundation now includes:
 - A responsive lobby screen supports creating worlds, joining by invitation token, selecting a club, and issuing manager invitations.
 - Offline anonymous identity is explicitly rejected by shared-world endpoints.
 
-The first shared daily simulation path is now connected to the existing career engine. It advances one calendar day for the leagues included in the linked career save, simulates that day's fixtures, updates match results and standings, runs the existing training/rest and transfer-market pipeline, records day events, and handles the existing season rollover logic. Each human manager's saved formation and lineup are supplied to their club's headless match simulation.
+The first shared daily simulation path is now connected to the existing career engine. It advances one calendar day for the leagues included in the linked career save, simulates that day's fixtures, updates match results and standings, runs the existing training/rest and transfer-market pipeline, records day events, and handles the existing season rollover logic. Each human manager's saved formation, lineup, and tactical style are supplied to their club's headless match simulation. Both teams' engine tactic configurations are reset explicitly before each headless fixture so a match cannot inherit the previous fixture's settings.
 
-This is an initial playable simulation slice, not the finished global multiplayer game. It does not yet provide live push updates, a full world-wide database, independent world-save cloning, per-manager transfer/finance permissions, or the complete management UI. The existing headless engine currently consumes formations and lineups; tactical-style effects still need to be wired into the headless match configuration. Finance processing is limited to what the existing single-career daily pipeline already supports.
+This is an initial playable simulation slice, not the finished global multiplayer game. It does not yet provide live push updates, a full world-wide database, independent world-save cloning, per-manager transfer/finance permissions, or the complete management UI. Finance processing is limited to what the existing single-career daily pipeline already supports.
 
 ## Data model
 
@@ -93,7 +93,6 @@ Snapshot creation is internal to trusted server jobs; clients cannot submit arbi
 1. Connect a world to a complete save/world-state snapshot and support multiple human-controlled clubs in that same save.
 2. Extend the shared daily simulation from the leagues in one career save to a validated world database with background simulation levels of detail.
 3. Move long-running world advances into durable background jobs and add worker leases/heartbeats.
-4. Wire tactical styles into the headless match engine, not only formations and lineups.
 5. Add independent world-save cloning so a shared career cannot mutate the user's original single-player save.
 6. Add per-world club read/write APIs for squad, fixtures, standings, finances, and inbox, enforcing each manager's club permissions.
 7. Store inbox messages, transfer requests, and other manager decisions per world member and club.
