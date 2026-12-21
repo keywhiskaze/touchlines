@@ -130,6 +130,39 @@ function commitWorldDay(input: {
       input.idempotencyKey,
       now,
     );
+
+    // Every manager receives a private, idempotent daily digest. This insert is
+    // in the same transaction as the world revision, so retries/recovery cannot
+    // create duplicate inbox entries or advance the calendar without the digest.
+    const managers = db.prepare(
+      `SELECT user_id AS userId FROM world_members
+       WHERE world_id = ? AND role IN ('owner', 'manager') AND club_id IS NOT NULL`,
+    ).all(input.worldId) as Array<{ userId: string }>;
+    const insertInbox = db.prepare(
+      `INSERT OR IGNORE INTO world_member_inbox
+        (message_id, world_id, user_id, date, category, subject, preview,
+         payload_json, read_at, created_at)
+       VALUES (?, ?, ?, ?, 'world_update', ?, ?, ?, NULL, ?)`,
+    );
+    for (const manager of managers) {
+      const messageId = `world-day-${nextRevision}-${manager.userId}`;
+      insertInbox.run(
+        messageId,
+        input.worldId,
+        manager.userId,
+        input.previousDate,
+        "Dünya günü tamamlandı",
+        `${input.currentDate} tarihine geçildi. ${input.matchCount} maç simüle edildi.`,
+        JSON.stringify({
+          previousDate: input.previousDate,
+          currentDate: input.currentDate,
+          matchCount: input.matchCount,
+          eventCount: input.eventCount,
+          revision: nextRevision,
+        }),
+        now,
+      );
+    }
   });
   commit();
   publishWorldEvent(input.worldId, {
