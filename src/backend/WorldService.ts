@@ -459,3 +459,14 @@ export function getLatestWorldSnapshot(worldId: string, userId: string): {
     ? { sequence: row.sequence, snapshot: JSON.parse(row.snapshotJson), createdAt: row.createdAt }
     : null;
 }
+
+/** Internal lookup for trusted simulation workers. Never expose another member's save id to clients. */
+export function getWorldSaveIdForMember(worldId: string, userId: string): string | null {
+  const row = db.prepare(
+    `SELECT w.save_id AS saveId
+     FROM worlds w
+     JOIN world_members m ON m.world_id = w.world_id
+     WHERE w.world_id = ? AND m.user_id = ?`,
+  ).get(worldId, userId) as { saveId: string | null } | null;
+  return row?.saveId ?? null;
+}
