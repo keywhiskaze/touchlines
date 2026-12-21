@@ -13,7 +13,7 @@ This document tracks the first implementation phases for the Keywhiskaze fork of
 - Shared-world day advance now runs the existing server-side daily career pipeline against a buffered save: fixtures, match results, standings, training/rest, transfer-market tick, day logs, and season rollover for leagues in that save.
 - Shared-world day advances use a per-world lease lock, revision checks, idempotency keys, and a recoverable save-date checkpoint.
 - Managers can open a world dashboard with their own club squad, league standings, and fixtures/results through member-scoped API endpoints.
-- Shared-world event updates are streamed to connected clients with resumable Server-Sent Events; the lobby refreshes when the world clock or status changes.
+- Shared-world event updates are streamed to connected clients with resumable Server-Sent Events; an in-process event hub avoids per-client database polling, while SQLite supplies durable reconnect catch-up.
 - A `data:coverage` script reports actual bundled country, league, club, and player-record counts; a separate policy documents source, license, attribution, and player/club rights checks.
 - Each human manager's saved formation, lineup, and tactical style are passed into the headless match simulation for their club. The world dashboard can edit and save these per-manager tactics.
 - A Turkish locale has been started for the main menu, settings, navigation, squad, leagues, transfers, and match labels.
