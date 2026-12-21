@@ -1509,6 +1509,9 @@
       "active": "Aktif",
       "paused": "Duraklatıldı",
       "archived": "Arşivlendi"
-    }
+    },
+    "selectCareer": "Kariyer kaydı",
+    "selectCareerPlaceholder": "Kayıtlı bir kariyer seç",
+    "noCareer": "Önce tek oyunculu bir kariyer oluştur. Ardından bu kaydı ortak dünyaya dönüştürebilirsin."
   }
 }
