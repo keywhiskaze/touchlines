@@ -157,6 +157,43 @@ export function WorldsScreen() {
     } finally { setBusy(false); }
   }
 
+  async function changeWorldStatus(world: WorldSummary, status: "active" | "paused") {
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await request<WorldSummary>(`/api/worlds/${world.id}/status`, "POST", {
+        status,
+        expectedRevision: world.revision,
+      });
+      setNotice(status === "active" ? t("worlds.worldStarted") : t("worlds.worldPaused"));
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("worlds.requestFailed"));
+    } finally { setBusy(false); }
+  }
+
+  async function advanceDay(world: WorldSummary) {
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const result = await request<{
+        currentDate: string;
+        matchCount: number;
+        eventCount: number;
+        replayed: boolean;
+      }>(`/api/worlds/${world.id}/advance`, "POST", {
+        expectedRevision: world.revision,
+        idempotencyKey: crypto.randomUUID(),
+      });
+      setNotice(t("worlds.dayAdvanced", {
+        date: result.currentDate,
+        matches: result.matchCount,
+      }));
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("worlds.requestFailed"));
+      await load();
+    } finally { setBusy(false); }
+  }
+
   async function copyInvite(token: string) {
     try {
       await navigator.clipboard.writeText(token);
@@ -284,6 +321,32 @@ export function WorldsScreen() {
                           </select>
                         </div>
                       )}
+                      <div className="flex flex-wrap gap-2 mb-3">
+                        {world.role === "owner" && world.status === "lobby" && world.clubId && (
+                          <button type="button" onClick={() => void changeWorldStatus(world, "active")} disabled={busy}
+                            className="rounded-lg bg-primary text-primary-foreground px-4 py-2 text-sm font-bold disabled:opacity-50">
+                            {t("worlds.startWorld")}
+                          </button>
+                        )}
+                        {world.role !== "observer" && world.status === "active" && (
+                          <button type="button" onClick={() => void advanceDay(world)} disabled={busy}
+                            className="rounded-lg bg-primary text-primary-foreground px-4 py-2 text-sm font-bold disabled:opacity-50">
+                            {t("worlds.advanceDay")}
+                          </button>
+                        )}
+                        {world.role === "owner" && world.status === "active" && (
+                          <button type="button" onClick={() => void changeWorldStatus(world, "paused")} disabled={busy}
+                            className="rounded-lg border border-border px-4 py-2 text-sm font-semibold disabled:opacity-50">
+                            {t("worlds.pauseWorld")}
+                          </button>
+                        )}
+                        {world.role === "owner" && world.status === "paused" && (
+                          <button type="button" onClick={() => void changeWorldStatus(world, "active")} disabled={busy}
+                            className="rounded-lg bg-primary text-primary-foreground px-4 py-2 text-sm font-bold disabled:opacity-50">
+                            {t("worlds.resumeWorld")}
+                          </button>
+                        )}
+                      </div>
                       {world.role === "owner" && world.status === "lobby" && (
                         <button type="button" onClick={() => void makeInvite(world)} disabled={busy}
                           className="inline-flex items-center gap-2 rounded-lg border border-primary px-4 py-2 text-sm font-bold text-primary disabled:opacity-50">
