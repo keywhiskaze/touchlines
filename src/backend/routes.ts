@@ -19,8 +19,8 @@ import { listUserSaveIds } from "@/backend/auth/saveOwnership";
 import { worldRoutes } from "@/backend/worlds";
 import { resolveDatabaseDataDir } from "@/backend/DatabaseRegistry";
 
-const DATA_DIR       = new URL("../Data",            import.meta.url).pathname;
-const FORMATIONS_DIR = new URL("../Data/formations", import.meta.url).pathname;
+const DATA_DIR       = new URL("../example_data",            import.meta.url).pathname;
+const FORMATIONS_DIR = new URL("../example_data/formations", import.meta.url).pathname;
 
 export const apiRoutes = {
   ...authRoutes,
