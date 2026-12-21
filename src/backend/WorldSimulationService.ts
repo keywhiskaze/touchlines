@@ -6,6 +6,7 @@ import { BufferingSaveDAL } from "@/backend/dal/BufferingSaveDAL";
 import { advanceOneDay } from "@/backend/advanceDay";
 import { addOneDay } from "@/Domain/advanceDay/date";
 import { WorldError, getWorldTacticsByClub } from "@/backend/WorldService";
+import { publishWorldEvent } from "@/backend/WorldEventHub";
 
 interface WorldAdvanceRow {
   saveId: string | null;
@@ -131,6 +132,14 @@ function commitWorldDay(input: {
     );
   });
   commit();
+  publishWorldEvent(input.worldId, {
+    sequence: nextRevision,
+    actorUserId: input.userId,
+    eventType: "world.day_simulated",
+    payload: result,
+    idempotencyKey: input.idempotencyKey,
+    createdAt: now,
+  });
   return result;
 }
 
