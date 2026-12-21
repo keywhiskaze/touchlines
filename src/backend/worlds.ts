@@ -73,7 +73,7 @@ export const worldRoutes = {
         return Response.json({ error: "career save not found or has no current date" }, { status: 404 });
       }
       try {
-        const world = createWorld({
+        const world = await createWorld({
           name: body.name,
           startDate: save.currentDate,
           saveId: body.saveId,
