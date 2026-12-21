@@ -1539,6 +1539,12 @@
     "trainingNormal": "Normal",
     "trainingHeavy": "Ağır",
     "saveTraining": "Antrenman ayarlarını kaydet",
-    "trainingSaved": "Antrenman ayarları kaydedildi."
+    "trainingSaved": "Antrenman ayarları kaydedildi.",
+    "cash": "Kasa",
+    "budget": "Transfer bütçesi",
+    "annualRevenue": "Yıllık gelir",
+    "broadcasting": "Yayın geliri",
+    "commercial": "Ticari gelir",
+    "followers": "Takipçi"
   }
 }
