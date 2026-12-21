@@ -92,6 +92,13 @@ db.exec(`
   );
   CREATE INDEX IF NOT EXISTS idx_world_invites_world ON world_invites(world_id);
 
+  CREATE TABLE IF NOT EXISTS world_advance_locks (
+    world_id   TEXT PRIMARY KEY REFERENCES worlds(world_id) ON DELETE CASCADE,
+    token      TEXT NOT NULL,
+    expires_at INTEGER NOT NULL,
+    created_at INTEGER NOT NULL
+  );
+
   CREATE TABLE IF NOT EXISTS world_events (
     world_id       TEXT NOT NULL REFERENCES worlds(world_id) ON DELETE CASCADE,
     sequence       INTEGER NOT NULL,
