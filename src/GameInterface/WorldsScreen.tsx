@@ -358,6 +358,14 @@ export function WorldsScreen() {
     });
   }
 
+  function toggleWorldLineupPlayer(worldId: string, playerId: string, selected: boolean) {
+    const lineup = worldDetails[worldId]?.tactics.lineup ?? [];
+    const next = selected
+      ? [...lineup, playerId].slice(0, 11)
+      : lineup.filter((id) => id !== playerId);
+    updateWorldTactics(worldId, { lineup: next });
+  }
+
   function updateWorldTactics(worldId: string, patch: Partial<WorldDetails["tactics"]>) {
     setWorldDetails((previous) => {
       const details = previous[worldId];
@@ -604,6 +612,30 @@ export function WorldsScreen() {
                                 className="sm:col-span-2 rounded-lg border border-primary px-3 py-2 text-xs font-bold text-primary disabled:opacity-50">
                                 {t("worlds.saveTraining")}
                               </button>
+                            </div>
+                            <div className="mb-3">
+                              <div className="flex items-center justify-between gap-2 mb-2">
+                                <h5 className="font-semibold text-sm">{t("worlds.startingXI")}</h5>
+                                <span className="text-xs text-muted-foreground tabular-nums">
+                                  {worldDetails[world.id]!.tactics.lineup.length}/11
+                                </span>
+                              </div>
+                              <p className="text-xs text-muted-foreground mb-2">{t("worlds.startingXIHelp")}</p>
+                              <div className="max-h-56 overflow-auto rounded-lg border border-border divide-y divide-border">
+                                {worldDetails[world.id]!.club.players.map((player) => {
+                                  const selected = worldDetails[world.id]!.tactics.lineup.includes(player.id);
+                                  return (
+                                    <label key={player.id} className="flex items-center gap-2 px-3 py-2 text-xs">
+                                      <input type="checkbox" checked={selected}
+                                        disabled={busy || (!selected && worldDetails[world.id]!.tactics.lineup.length >= 11)}
+                                        onChange={(e) => toggleWorldLineupPlayer(world.id, player.id, e.target.checked)} />
+                                      <span className="min-w-0 flex-1 truncate">{player.name}</span>
+                                      <span className="text-muted-foreground shrink-0">{player.positions.join("/")}</span>
+                                      <span className="text-muted-foreground shrink-0">{player.age}</span>
+                                    </label>
+                                  );
+                                })}
+                              </div>
                             </div>
                             <div className="max-h-72 overflow-auto rounded-lg border border-border">
                               <table className="w-full text-sm">
