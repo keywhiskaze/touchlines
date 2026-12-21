@@ -19,6 +19,8 @@ import {
   getWorldSaveIdForMember,
   getWorldMemberTraining,
   saveWorldMemberTraining,
+  listWorldInbox,
+  markWorldInboxMessageRead,
 } from "@/backend/WorldService";
 import type { TacticsSave } from "@/types/tacticsTypes";
 
@@ -266,6 +268,42 @@ export const worldRoutes = {
         limit,
       });
       return Response.json({ events, nextAfter: events.at(-1)?.sequence ?? after });
+    } catch (error) {
+      return worldError(error);
+    }
+  },
+
+  "/api/worlds/:worldId/inbox": async (req: ParamsRequest) => {
+    if (req.method !== "GET") return Response.json({ error: "method not allowed" }, { status: 405 });
+    const auth = onlineAuth(req);
+    if (auth instanceof Response) return auth;
+    const url = new URL(req.url);
+    const limit = Number(url.searchParams.get("limit") ?? 50);
+    if (!Number.isInteger(limit)) return Response.json({ error: "invalid inbox limit" }, { status: 400 });
+    try {
+      const messages = listWorldInbox({
+        worldId: req.params.worldId!,
+        userId: auth.userId,
+        unreadOnly: url.searchParams.get("unread") === "true",
+        limit,
+      });
+      return Response.json({ messages, unreadCount: messages.filter((message) => !message.read).length });
+    } catch (error) {
+      return worldError(error);
+    }
+  },
+
+  "/api/worlds/:worldId/inbox/:messageId/read": async (req: ParamsRequest) => {
+    if (req.method !== "POST") return Response.json({ error: "method not allowed" }, { status: 405 });
+    const auth = onlineAuth(req);
+    if (auth instanceof Response) return auth;
+    try {
+      const updated = markWorldInboxMessageRead({
+        worldId: req.params.worldId!,
+        userId: auth.userId,
+        messageId: req.params.messageId!,
+      });
+      return Response.json({ updated });
     } catch (error) {
       return worldError(error);
     }
