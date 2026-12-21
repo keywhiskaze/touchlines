@@ -15,6 +15,14 @@ interface WorldSummary {
   updatedAt: number;
 }
 
+interface SaveOption {
+  id: string;
+  name: string;
+  clubName: string;
+  leagueName: string;
+  currentDate?: string;
+}
+
 interface LeagueOption {
   slug: string;
   name: string;
@@ -33,8 +41,9 @@ export function WorldsScreen() {
   const { t } = useTranslation();
   const [worlds, setWorlds] = useState<WorldSummary[]>([]);
   const [leagues, setLeagues] = useState<LeagueOption[]>([]);
+  const [saves, setSaves] = useState<SaveOption[]>([]);
   const [worldName, setWorldName] = useState("");
-  const [startDate, setStartDate] = useState(new Date().toISOString().slice(0, 10));
+  const [selectedSaveId, setSelectedSaveId] = useState("");
   const [joinToken, setJoinToken] = useState("");
   const [invites, setInvites] = useState<Record<string, InviteResult>>({});
   const [loading, setLoading] = useState(true);
@@ -59,9 +68,10 @@ export function WorldsScreen() {
     setLoading(true);
     setError("");
     try {
-      const [worldResponse, leagueResponse] = await Promise.all([
+      const [worldResponse, leagueResponse, savesResponse] = await Promise.all([
         fetch("/api/worlds"),
         fetch("/api/leagues"),
+        fetch("/api/saves"),
       ]);
       if (worldResponse.status === 401 || worldResponse.status === 403) {
         const body = await worldResponse.json().catch(() => ({}));
@@ -76,6 +86,7 @@ export function WorldsScreen() {
         setWorlds(await worldResponse.json() as WorldSummary[]);
       }
       if (leagueResponse.ok) setLeagues(await leagueResponse.json() as LeagueOption[]);
+      if (savesResponse.ok) setSaves(await savesResponse.json() as SaveOption[]);
     } catch (err) {
       setError(err instanceof Error ? err.message : t("worlds.loadFailed"));
     } finally {
@@ -99,7 +110,7 @@ export function WorldsScreen() {
   async function create() {
     setBusy(true); setError(""); setNotice("");
     try {
-      await request<WorldSummary>("/api/worlds", "POST", { name: worldName, startDate });
+      await request<WorldSummary>("/api/worlds", "POST", { name: worldName, saveId: selectedSaveId });
       setWorldName("");
       setNotice(t("worlds.created"));
       await load();
@@ -200,10 +211,20 @@ export function WorldsScreen() {
                 <input id="world-name" value={worldName} onChange={(e) => setWorldName(e.target.value)}
                   maxLength={48} placeholder={t("worlds.worldNamePlaceholder")}
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 mb-3" />
-                <label className="block text-sm text-muted-foreground mb-1" htmlFor="world-date">{t("worlds.startDate")}</label>
-                <input id="world-date" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full rounded-lg border border-border bg-background px-3 py-2 mb-4" />
-                <button type="button" onClick={() => void create()} disabled={busy || worldName.trim().length < 3 || !startDate}
+                <label className="block text-sm text-muted-foreground mb-1" htmlFor="world-save">{t("worlds.selectCareer")}</label>
+                <select id="world-save" value={selectedSaveId} onChange={(e) => setSelectedSaveId(e.target.value)}
+                  className="w-full rounded-lg border border-border bg-background px-3 py-2 mb-4">
+                  <option value="">{t("worlds.selectCareerPlaceholder")}</option>
+                  {saves.map((save) => (
+                    <option key={save.id} value={save.id}>
+                      {save.clubName} · {save.leagueName} · {save.currentDate ?? save.name}
+                    </option>
+                  ))}
+                </select>
+                {saves.length === 0 && (
+                  <p className="text-xs text-muted-foreground mb-3">{t("worlds.noCareer")}</p>
+                )}
+                <button type="button" onClick={() => void create()} disabled={busy || worldName.trim().length < 3 || !selectedSaveId}
                   className="w-full rounded-lg bg-primary text-primary-foreground px-4 py-3 font-bold disabled:opacity-50">
                   {t("worlds.createWorld")}
                 </button>
