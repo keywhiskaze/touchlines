@@ -66,6 +66,7 @@ interface WorldDetails {
   leagueSlug: string;
   standings: WorldStanding[];
   fixtures: WorldFixture[];
+  tactics: { formation: string; tactical_style: string; lineup: string[] };
 }
 
 interface InviteResult {
@@ -255,10 +256,13 @@ export function WorldsScreen() {
         club: WorldDetails["club"];
         leagueSlug: string;
       }>(`/api/worlds/${world.id}/my-club`, "GET");
-      const leagueData = await request<{
-        standings: WorldStanding[];
-        fixtures: WorldFixture[];
-      }>(`/api/worlds/${world.id}/leagues/${clubData.leagueSlug}`, "GET");
+      const [leagueData, tactics] = await Promise.all([
+        request<{
+          standings: WorldStanding[];
+          fixtures: WorldFixture[];
+        }>(`/api/worlds/${world.id}/leagues/${clubData.leagueSlug}`, "GET"),
+        request<WorldDetails["tactics"]>(`/api/worlds/${world.id}/tactics`, "GET"),
+      ]);
       setWorldDetails((previous) => ({
         ...previous,
         [world.id]: {
@@ -266,12 +270,44 @@ export function WorldsScreen() {
           leagueSlug: clubData.leagueSlug,
           standings: leagueData.standings,
           fixtures: leagueData.fixtures,
+          tactics,
         },
       }));
       setExpandedWorldId(world.id);
     } catch (err) {
       setError(err instanceof Error ? err.message : t("worlds.requestFailed"));
     } finally { setBusy(false); }
+  }
+
+  async function saveWorldTactics(world: WorldSummary) {
+    const details = worldDetails[world.id];
+    if (!details) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const saved = await request<WorldDetails["tactics"]>(
+        `/api/worlds/${world.id}/tactics`,
+        "PUT",
+        details.tactics,
+      );
+      setWorldDetails((previous) => ({
+        ...previous,
+        [world.id]: { ...previous[world.id]!, tactics: saved },
+      }));
+      setNotice(t("worlds.tacticsSaved"));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("worlds.requestFailed"));
+    } finally { setBusy(false); }
+  }
+
+  function updateWorldTactics(worldId: string, patch: Partial<WorldDetails["tactics"]>) {
+    setWorldDetails((previous) => {
+      const details = previous[worldId];
+      if (!details) return previous;
+      return {
+        ...previous,
+        [worldId]: { ...details, tactics: { ...details.tactics, ...patch } },
+      };
+    });
   }
 
   async function copyInvite(token: string) {
@@ -437,6 +473,34 @@ export function WorldsScreen() {
                         <div className="mt-4 grid gap-4 border-t border-border pt-4 lg:grid-cols-2">
                           <section className="min-w-0">
                             <h4 className="font-bold mb-2">{worldDetails[world.id]!.club.name} · {t("worlds.squad")}</h4>
+                            <div className="grid gap-2 sm:grid-cols-2 mb-3">
+                              <label className="text-xs text-muted-foreground">
+                                {t("worlds.formation")}
+                                <select value={worldDetails[world.id]!.tactics.formation}
+                                  onChange={(e) => updateWorldTactics(world.id, { formation: e.target.value })}
+                                  disabled={busy}
+                                  className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-2 text-sm text-foreground">
+                                  {["3-4-3", "3-5-2", "4-1-4-1", "4-2-2-2", "4-2-3-1", "4-3-1-2", "4-3-3", "4-4-2", "4-5-1", "5-3-2"].map((formation) => (
+                                    <option key={formation} value={formation}>{formation}</option>
+                                  ))}
+                                </select>
+                              </label>
+                              <label className="text-xs text-muted-foreground">
+                                {t("worlds.tacticalStyle")}
+                                <select value={worldDetails[world.id]!.tactics.tactical_style}
+                                  onChange={(e) => updateWorldTactics(world.id, { tactical_style: e.target.value })}
+                                  disabled={busy}
+                                  className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-2 text-sm text-foreground">
+                                  {["balanced", "high_press", "possession", "direct_play", "counter_attack"].map((style) => (
+                                    <option key={style} value={style}>{t(`tactics.styles.${style}.label`, style)}</option>
+                                  ))}
+                                </select>
+                              </label>
+                            </div>
+                            <button type="button" onClick={() => void saveWorldTactics(world)} disabled={busy}
+                              className="mb-3 rounded-lg border border-primary px-3 py-2 text-xs font-bold text-primary disabled:opacity-50">
+                              {t("worlds.saveTactics")}
+                            </button>
                             <div className="max-h-72 overflow-auto rounded-lg border border-border">
                               <table className="w-full text-sm">
                                 <thead className="sticky top-0 bg-card text-muted-foreground">
