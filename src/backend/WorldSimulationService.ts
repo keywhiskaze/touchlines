@@ -30,7 +30,7 @@ const LOCK_LEASE_MS = 30 * 60 * 1000;
 
 function getWorldForAdvance(worldId: string, userId: string): WorldAdvanceRow {
   const row = db.prepare(
-    `SELECT w.save_id AS saveId, w.current_date AS currentDate,
+    `SELECT w.save_id AS saveId, w."current_date" AS currentDate,
             w.revision, w.status, m.role
      FROM worlds w
      JOIN world_members m ON m.world_id = w.world_id
@@ -104,8 +104,8 @@ function commitWorldDay(input: {
       throw new WorldError("World simulation lock expired; refresh and retry", "CONFLICT");
     }
     const update = db.prepare(
-      `UPDATE worlds SET current_date = ?, revision = ?, updated_at = ?
-       WHERE world_id = ? AND current_date = ? AND revision = ? AND status = 'active'`,
+      `UPDATE worlds SET "current_date" = ?, revision = ?, updated_at = ?
+       WHERE world_id = ? AND "current_date" = ? AND revision = ? AND status = 'active'`,
     ).run(
       input.currentDate,
       nextRevision,
