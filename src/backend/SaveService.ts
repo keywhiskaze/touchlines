@@ -445,6 +445,7 @@ export class SaveService {
     const now = new Date().toISOString();
     const dataDir = await resolveDatabaseDataDir(body.database?.id);
 
+    try {
     // Build a calendar for every league in the selected data pack. Known
     // competitions use their country-specific configuration; new packs receive
     // a deterministic calendar from their season dates and optional schedule fields.
