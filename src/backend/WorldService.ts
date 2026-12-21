@@ -314,7 +314,7 @@ export function advanceWorldDate(input: {
     if (previous) return;
 
     const current = db.prepare(
-      "SELECT current_date AS currentDate, revision, status FROM worlds WHERE world_id = ?",
+      'SELECT "current_date" AS currentDate, revision, status FROM worlds WHERE world_id = ?',
     ).get(input.worldId) as { currentDate: string; revision: number; status: WorldStatus } | null;
     if (!current) throw new WorldError("World not found", "NOT_FOUND");
     if (current.status !== "active") throw new WorldError("World is not active", "CONFLICT");
