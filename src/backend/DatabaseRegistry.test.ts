@@ -6,7 +6,7 @@ describe("database registry", () => {
     const catalog = await listDatabaseCatalog();
     expect(catalog.some((entry) => entry.id === DEFAULT_DATABASE_ID && entry.playable)).toBe(true);
     const path = await resolveDatabaseDataDir(DEFAULT_DATABASE_ID);
-    expect(path.endsWith("/Data")).toBe(true);
+    expect(path.endsWith("/example_data")).toBe(true);
   });
 
   test("rejects path traversal and unavailable database IDs", async () => {
