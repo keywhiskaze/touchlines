@@ -61,7 +61,18 @@ interface WorldFixture {
   result: { home: number; away: number } | null;
 }
 
+interface WorldInboxMessage {
+  id: string;
+  date: string;
+  category: string;
+  subject: string;
+  preview: string;
+  read: boolean;
+  createdAt: number;
+}
+
 interface WorldDetails {
+  inbox: { messages: WorldInboxMessage[]; unreadCount: number };
   club: {
     id: string;
     name: string;
@@ -170,7 +181,10 @@ export function WorldsScreen() {
         const source = new EventSource(
           `/api/worlds/${world.id}/events/stream?after=${world.revision}`,
         );
-        source.addEventListener("world", () => { void load(); });
+        source.addEventListener("world", () => {
+          void load();
+          void refreshWorldInbox(world.id);
+        });
         return source;
       });
     return () => sources.forEach((source) => source.close());
@@ -313,6 +327,7 @@ export function WorldsScreen() {
           fixtures: leagueData.fixtures,
           tactics,
           training,
+          inbox,
         },
       }));
       setWorldInboxes((previous) => ({ ...previous, [world.id]: inbox.messages }));
@@ -363,6 +378,48 @@ export function WorldsScreen() {
     } catch (err) {
       setError(err instanceof Error ? err.message : t("worlds.requestFailed"));
     } finally { setBusy(false); }
+  }
+
+  async function refreshWorldInbox(worldId: string) {
+    try {
+      const inbox = await request<WorldDetails["inbox"]>(`/api/worlds/${worldId}/inbox?limit=30`, "GET");
+      setWorldDetails((previous) => {
+        const details = previous[worldId];
+        if (!details) return previous;
+        return { ...previous, [worldId]: { ...details, inbox } };
+      });
+    } catch {
+      // A closed or expired session is surfaced by the next explicit request.
+    }
+  }
+
+  async function markWorldInboxRead(worldId: string, messageId: string) {
+    try {
+      await request<{ updated: boolean }>(
+        `/api/worlds/${worldId}/inbox/${encodeURIComponent(messageId)}/read`,
+        "POST",
+        {},
+      );
+      setWorldDetails((previous) => {
+        const details = previous[worldId];
+        if (!details) return previous;
+        const messages = details.inbox.messages.map((message) =>
+          message.id === messageId ? { ...message, read: true } : message,
+        );
+        return {
+          ...previous,
+          [worldId]: {
+            ...details,
+            inbox: {
+              messages,
+              unreadCount: Math.max(0, details.inbox.unreadCount - 1),
+            },
+          },
+        };
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("worlds.requestFailed"));
+    }
   }
 
   async function saveWorldTraining(world: WorldSummary) {
@@ -757,6 +814,35 @@ export function WorldsScreen() {
                                   <span className="min-w-0 flex-1 truncate">{worldDetails[world.id]!.standings.find((row) => row.squadId === fixture.away)?.name ?? fixture.away}</span>
                                 </div>
                               ))}
+                            </div>
+                            <div className="mt-4">
+                              <div className="flex items-center justify-between gap-2 mb-2">
+                                <h4 className="font-bold">{t("worlds.inbox")}</h4>
+                                <span className="rounded-full bg-primary/10 px-2 py-1 text-xs text-primary tabular-nums">
+                                  {worldDetails[world.id]!.inbox.unreadCount} {t("worlds.unread")}
+                                </span>
+                              </div>
+                              <div className="max-h-64 overflow-auto rounded-lg border border-border divide-y divide-border">
+                                {worldDetails[world.id]!.inbox.messages.length === 0 ? (
+                                  <p className="p-3 text-xs text-muted-foreground">{t("worlds.inboxEmpty")}</p>
+                                ) : worldDetails[world.id]!.inbox.messages.map((message) => (
+                                  <div key={message.id} className={`p-3 ${message.read ? "opacity-70" : "bg-primary/5"}`}>
+                                    <div className="flex items-start justify-between gap-2">
+                                      <div className="min-w-0">
+                                        <div className="text-xs font-semibold">{message.subject}</div>
+                                        <div className="text-[11px] text-muted-foreground mt-1">{message.date}</div>
+                                      </div>
+                                      {!message.read && (
+                                        <button type="button" onClick={() => void markWorldInboxRead(world.id, message.id)}
+                                          className="shrink-0 rounded-md border border-border px-2 py-1 text-[10px] font-semibold">
+                                          {t("worlds.markRead")}
+                                        </button>
+                                      )}
+                                    </div>
+                                    <p className="text-xs text-muted-foreground mt-2 mb-0">{message.preview}</p>
+                                  </div>
+                                ))}
+                              </div>
                             </div>
                           </section>
                         </div>
