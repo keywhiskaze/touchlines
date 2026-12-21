@@ -26,14 +26,27 @@ for (const league of leagues) {
   for (const club of league.standings) {
     clubCount++;
     const squadPath = resolve(root, "squads", league.slug, `${club.squadId}.json`);
-    const logoPath = club.logo ? resolve(root, club.logo) : null;
+    const logoPath =
+      club.logo && !/^https?:\/\//i.test(club.logo)
+        ? resolve(root, club.logo)
+        : null;
 
     if (!(await Bun.file(squadPath).exists())) {
       errors.push(`${league.slug}/${club.squadId}: missing squad file`);
       continue;
     }
     if (logoPath && !(await Bun.file(logoPath).exists())) {
-      errors.push(`${league.slug}/${club.squadId}: missing logo ${club.logo}`);
+      errors.push(`${league.slug}/${club.squadId}: missing local logo ${club.logo}`);
+    }
+    if (club.logo && /^https?:\/\//i.test(club.logo)) {
+      try {
+        const url = new URL(club.logo);
+        if (url.protocol !== "https:") {
+          errors.push(`${league.slug}/${club.squadId}: remote logo must use HTTPS`);
+        }
+      } catch {
+        errors.push(`${league.slug}/${club.squadId}: invalid remote logo URL`);
+      }
     }
 
     let squad: Squad;
