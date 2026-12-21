@@ -15,6 +15,7 @@ This document tracks the first implementation phases for the Keywhiskaze fork of
 - Managers can open a world dashboard with their own club squad, league standings, fixtures/results, and a financial snapshot through member-scoped API endpoints.
 - The world dashboard supports manual starting-XI selection (up to 11), formation, tactical style, training intensity, and minimum fitness threshold.
 - Shared-world event updates are streamed to connected clients with resumable Server-Sent Events; an in-process event hub avoids per-client database polling, while SQLite supplies durable reconnect catch-up.
+- Each manager has a private world inbox with unread counts and mark-as-read actions. Daily world digests are written atomically with the shared-world revision and use deterministic IDs to prevent duplicate notifications on retries.
 - A `data:coverage` script reports the current bundled inventory: 6 countries, 8 leagues, 156 clubs, and 5,176 player records. A separate policy documents source, license, attribution, and player/club rights checks.
 - The selectable database catalog was corrected to describe only the actual legacy sample and is explicitly marked `legacy_unverified`; CI checks its counts against the underlying data.
 - Database selection now resolves to a real data-pack directory. The legacy sample uses `src/example_data`; additional playable packs can live under `src/example_data/databases/<database-id>` with their own `leagueData.json`, `countries.json`, and `squads/`.
