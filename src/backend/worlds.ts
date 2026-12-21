@@ -1,5 +1,6 @@
 import { requireAuth, requireSaveOwner } from "@/backend/auth/middleware";
 import { saveService } from "@/backend/SaveService";
+import { advanceSharedWorldDay } from "@/backend/WorldSimulationService";
 import {
   WorldError,
   createWorld,
@@ -9,7 +10,6 @@ import {
   joinWorldWithInvite,
   assignWorldClub,
   setWorldStatus,
-  advanceWorldDate,
   listWorldEvents,
   getLatestWorldSnapshot,
   getWorldMemberTactics,
@@ -239,18 +239,18 @@ export const worldRoutes = {
     if (req.method !== "POST") return Response.json({ error: "method not allowed" }, { status: 405 });
     const auth = onlineAuth(req);
     if (auth instanceof Response) return auth;
-    const body = await parseBody<{ nextDate?: unknown; expectedRevision?: unknown; idempotencyKey?: unknown }>(req);
-    if (!body || typeof body.nextDate !== "string" || typeof body.idempotencyKey !== "string" || !Number.isInteger(body.expectedRevision)) {
-      return Response.json({ error: "nextDate, expectedRevision, and idempotencyKey are required" }, { status: 400 });
+    const body = await parseBody<{ expectedRevision?: unknown; idempotencyKey?: unknown }>(req);
+    if (!body || typeof body.idempotencyKey !== "string" || !Number.isInteger(body.expectedRevision)) {
+      return Response.json({ error: "expectedRevision and idempotencyKey are required" }, { status: 400 });
     }
     try {
-      return Response.json(advanceWorldDate({
+      const result = await advanceSharedWorldDay({
         worldId: req.params.worldId!,
-        actorUserId: auth.userId,
-        nextDate: body.nextDate,
+        userId: auth.userId,
         expectedRevision: body.expectedRevision as number,
         idempotencyKey: body.idempotencyKey,
-      }));
+      });
+      return Response.json(result);
     } catch (error) {
       return worldError(error);
     }
