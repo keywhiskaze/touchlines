@@ -492,7 +492,7 @@ export function WorldsScreen() {
                                   disabled={busy}
                                   className="mt-1 w-full rounded-lg border border-border bg-background px-2 py-2 text-sm text-foreground">
                                   {["balanced", "high_press", "possession", "direct_play", "counter_attack"].map((style) => (
-                                    <option key={style} value={style}>{t(`tactics.styles.${style}.label`, style)}</option>
+                                    <option key={style} value={style}>{t(`tactics.styles.${style}.label`, { defaultValue: style })}</option>
                                   ))}
                                 </select>
                               </label>
