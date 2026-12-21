@@ -54,7 +54,9 @@ const DEFAULT_INVITE_TTL_MS = 48 * 60 * 60 * 1000;
 const MAX_INVITE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 function normalizeDate(value: string): string {
-  if (!DATE_RE.test(value) || Number.isNaN(Date.parse(`${value}T00:00:00Z`))) {
+  if (!DATE_RE.test(value)) throw new WorldError("Invalid world date", "INVALID_INPUT");
+  const parsed = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) {
     throw new WorldError("Invalid world date", "INVALID_INPUT");
   }
   return value;
@@ -249,11 +251,35 @@ export function setWorldStatus(input: {
   expectedRevision: number;
 }): WorldSummary {
   requireOwner(input.worldId, input.actorUserId);
-  const update = db.prepare(
-    `UPDATE worlds SET status = ?, revision = revision + 1, updated_at = ?
-     WHERE world_id = ? AND revision = ? AND status != 'archived'`,
-  ).run(input.status, Date.now(), input.worldId, input.expectedRevision);
-  if (update.changes !== 1) throw new WorldError("World changed; refresh and try again", "CONFLICT");
+  const changeStatus = db.transaction(() => {
+    const current = db.prepare(
+      "SELECT status, revision FROM worlds WHERE world_id = ?",
+    ).get(input.worldId) as { status: WorldStatus; revision: number } | null;
+    if (!current) throw new WorldError("World not found", "NOT_FOUND");
+    if (current.revision !== input.expectedRevision || current.status === "archived") {
+      throw new WorldError("World changed; refresh and try again", "CONFLICT");
+    }
+    const now = Date.now();
+    const nextRevision = current.revision + 1;
+    const update = db.prepare(
+      `UPDATE worlds SET status = ?, revision = ?, updated_at = ?
+       WHERE world_id = ? AND revision = ? AND status != 'archived'`,
+    ).run(input.status, nextRevision, now, input.worldId, input.expectedRevision);
+    if (update.changes !== 1) throw new WorldError("World changed; refresh and try again", "CONFLICT");
+    db.prepare(
+      `INSERT INTO world_events
+        (world_id, sequence, actor_user_id, event_type, payload_json, idempotency_key, created_at)
+       VALUES (?, ?, ?, 'world.status_changed', ?, ?, ?)`,
+    ).run(
+      input.worldId,
+      nextRevision,
+      input.actorUserId,
+      JSON.stringify({ from: current.status, to: input.status }),
+      randomUUID(),
+      now,
+    );
+  });
+  changeStatus();
   const world = getWorldForMember(input.worldId, input.actorUserId);
   if (!world) throw new WorldError("World not found", "NOT_FOUND");
   return world;
