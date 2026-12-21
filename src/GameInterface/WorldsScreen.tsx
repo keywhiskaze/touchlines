@@ -137,6 +137,19 @@ export function WorldsScreen() {
 
   useEffect(() => { void load(); }, [load]);
 
+  useEffect(() => {
+    const sources = worlds
+      .filter((world) => world.status !== "archived")
+      .map((world) => {
+        const source = new EventSource(
+          `/api/worlds/${world.id}/events/stream?after=${world.revision}`,
+        );
+        source.addEventListener("world", () => { void load(); });
+        return source;
+      });
+    return () => sources.forEach((source) => source.close());
+  }, [worlds, load]);
+
   async function request<T>(url: string, method: string, body?: unknown): Promise<T> {
     const response = await fetch(url, {
       method,
