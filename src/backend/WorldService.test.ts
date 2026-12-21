@@ -18,6 +18,25 @@ import {
 
 const userIds = [randomUUID(), randomUUID(), randomUUID()];
 const worldIds: string[] = [];
+const saveIds: string[] = [];
+
+function createTestSave(userId: string): string {
+  const saveId = randomUUID();
+  saveIds.push(saveId);
+  db.prepare("INSERT INTO saves (save_id, user_id, created_at) VALUES (?, ?, ?)").run(
+    saveId, userId, Date.now(),
+  );
+  return saveId;
+}
+
+function createTestWorld(name: string, ownerUserId: string) {
+  return createWorld({
+    name,
+    ownerUserId,
+    startDate: "2026-07-01",
+    saveId: createTestSave(ownerUserId),
+  });
+}
 
 beforeAll(() => {
   const insert = db.prepare(
@@ -31,17 +50,26 @@ beforeAll(() => {
 afterAll(() => {
   const removeWorld = db.prepare("DELETE FROM worlds WHERE world_id = ?");
   worldIds.forEach((id) => removeWorld.run(id));
+  const removeSave = db.prepare("DELETE FROM saves WHERE save_id = ?");
+  saveIds.forEach((id) => removeSave.run(id));
   const removeUser = db.prepare("DELETE FROM users WHERE id = ?");
   userIds.forEach((id) => removeUser.run(id));
 });
 
 describe("shared world service", () => {
-  test("creates a private lobby owned by the creator", () => {
-    const world = createWorld({
-      name: "Test World",
+  test("cannot create a world from another user's save", () => {
+    const someoneElsesSave = createTestSave(userIds[1]!);
+    expect(() => createWorld({
+      name: "Unauthorized Save",
       ownerUserId: userIds[0]!,
       startDate: "2026-07-01",
-    });
+      saveId: someoneElsesSave,
+    })).toThrow(WorldError);
+  });
+
+
+  test("creates a private lobby owned by the creator", () => {
+    const world = createTestWorld("Test World", userIds[0]!);
     worldIds.push(world.id);
     expect(world.status).toBe("lobby");
     expect(world.revision).toBe(0);
@@ -56,15 +84,12 @@ describe("shared world service", () => {
       name: "Invalid Date",
       ownerUserId: userIds[0]!,
       startDate: "2026-02-31",
+      saveId: createTestSave(userIds[0]!),
     })).toThrow(WorldError);
   });
 
   test("invites a manager and does not consume a use for a repeated join", () => {
-    const world = createWorld({
-      name: "Invite Test",
-      ownerUserId: userIds[0]!,
-      startDate: "2026-07-01",
-    });
+    const world = createTestWorld("Invite Test", userIds[0]!);
     worldIds.push(world.id);
     const invite = createWorldInvite({
       worldId: world.id,
@@ -79,11 +104,7 @@ describe("shared world service", () => {
   });
 
   test("only one manager can control a club in the same world", () => {
-    const world = createWorld({
-      name: "Club Assignment",
-      ownerUserId: userIds[0]!,
-      startDate: "2026-07-01",
-    });
+    const world = createTestWorld("Club Assignment", userIds[0]!);
     worldIds.push(world.id);
     const invite = createWorldInvite({
       worldId: world.id,
@@ -105,11 +126,7 @@ describe("shared world service", () => {
   });
 
   test("uses revision checks and idempotency for world clock advances", () => {
-    const world = createWorld({
-      name: "Clock Test",
-      ownerUserId: userIds[0]!,
-      startDate: "2026-07-01",
-    });
+    const world = createTestWorld("Clock Test", userIds[0]!);
     worldIds.push(world.id);
     assignWorldClub({ worldId: world.id, userId: userIds[0]!, clubId: "clock-club" });
     const active = setWorldStatus({
@@ -153,11 +170,7 @@ describe("shared world service", () => {
   });
 
   test("non-owners cannot change shared world status", () => {
-    const world = createWorld({
-      name: "Permission Test",
-      ownerUserId: userIds[0]!,
-      startDate: "2026-07-01",
-    });
+    const world = createTestWorld("Permission Test", userIds[0]!);
     worldIds.push(world.id);
     const invite = createWorldInvite({
       worldId: world.id,
@@ -173,11 +186,7 @@ describe("shared world service", () => {
     })).toThrow(WorldError);
   });
   test("replays events by sequence and restricts snapshots to the owner", () => {
-    const world = createWorld({
-      name: "Replay Test",
-      ownerUserId: userIds[0]!,
-      startDate: "2026-07-01",
-    });
+    const world = createTestWorld("Replay Test", userIds[0]!);
     worldIds.push(world.id);
     const invite = createWorldInvite({
       worldId: world.id,
