@@ -1444,22 +1444,23 @@
     "dribble": {
       "won": [
         "{{attacker}}, {{defender}}'i geçti.",
-        "{{attacker}} rakibini çalımla ekarte etti.",
+        "{{attacker}}, {{defender}}'i çalımla ekarte etti.",
         "Harika ayaklar! {{attacker}}, {{defender}}'i geçti.",
-        "{{attacker}} bire bir mücadeleyi kazandı."
+        "{{attacker}}, {{defender}} karşısında bire bir mücadeleyi kazandı."
       ],
       "lost": [
-        "{{defender}} rakibine geçit vermedi.",
+        "{{defender}}, {{attacker}}'e geçit vermedi.",
         "{{defender}}, {{attacker}} karşısında mücadeleyi kazandı.",
-        "{{attacker}} rakibini geçemedi.",
+        "{{attacker}}, {{defender}}'i geçemedi.",
         "{{defender}} {{attacker}}'i durdurdu."
       ]
     },
     "offside": [
       "Ofsayt bayrağı kalktı! {{team}} oyuncusu {{name}} ileride yakalandı.",
-      "{{name}} erken hareketlendi, ofsayt.",
+      "{{name}}, {{team}} adına erken hareketlendi, ofsayt.",
       "Yardımcı hakemin bayrağı havada, {{name}} ofsaytta.",
       "{{team}} hücumunda {{name}} ofsayta düştü."
     ]
-  }
+  },
+  "scoreBar": {}
 }
