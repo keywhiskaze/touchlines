@@ -17,6 +17,8 @@ This document tracks the first implementation phases for the Keywhiskaze fork of
 - Shared-world event updates are streamed to connected clients with resumable Server-Sent Events; an in-process event hub avoids per-client database polling, while SQLite supplies durable reconnect catch-up.
 - A `data:coverage` script reports the current bundled inventory: 6 countries, 8 leagues, 156 clubs, and 5,176 player records. A separate policy documents source, license, attribution, and player/club rights checks.
 - The selectable database catalog was corrected to describe only the actual legacy sample and is explicitly marked `legacy_unverified`; CI checks its counts against the underlying data.
+- Database selection now resolves to a real data-pack directory. The legacy sample uses `src/example_data`; additional playable packs can live under `src/example_data/databases/<database-id>` with their own `leagueData.json`, `countries.json`, and `squads/`.
+- New-career country, league, and club lists are loaded from the selected pack; the save creator copies that pack's squads and creates calendars for every listed league, using country-specific schedule rules when configured and a deterministic season-date fallback for new competitions.
 - Each human manager's saved formation, lineup, and tactical style are passed into the headless match simulation for their club. The world dashboard can edit and save these per-manager tactics.
 - Each manager can independently set training intensity (light/normal/heavy) and minimum fitness required to train; the shared daily training pass applies those settings to the correct club.
 - A Turkish locale has been started for the main menu, settings, navigation, squad, leagues, transfers, and match labels.
