@@ -42,6 +42,9 @@ export function budgetTierFromBudget(budget: number): TransferBudgetTier {
   return "low";
 }
 
+// Backward-compatible name retained for existing callers and tests.
+export const budgetTierFromTransferBudget = budgetTierFromBudget;
+
 function playersInBand(squad: Squad, band: MainRole): RosterPlayer[] {
   return squad.players.filter((p) => getMainRole(p.positions[0] ?? "CM") === band);
 }
