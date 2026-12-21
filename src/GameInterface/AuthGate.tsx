@@ -1,32 +1,53 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
-/**
- * TouchLines local-first fork.
- * A local career does not require an account, email, or network connection.
- * The backend uses the matching local identity in auth/middleware.ts so
- * existing save ownership and API routes continue to work.
- */
 export interface CurrentUser {
   id: string;
   email: string;
   offline?: boolean;
 }
 
-const LOCAL_USER: CurrentUser = {
-  id: "touchlines-local-player",
-  email: "Yerel kariyer",
-  offline: true,
-};
+type GateState = "loading" | "ready";
 
 export function AuthGate({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<GateState>("loading");
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/auth/me")
+      .then((response) => {
+        if (cancelled) return;
+        if (response.ok) setState("ready");
+        else window.location.replace("/login");
+      })
+      .catch(() => {
+        if (!cancelled) window.location.replace("/login");
+      });
+    return () => { cancelled = true; };
+  }, []);
+
+  if (state !== "ready") return null;
   return <>{children}</>;
 }
 
 export async function fetchCurrentUser(): Promise<CurrentUser | null> {
-  return LOCAL_USER;
+  try {
+    const response = await fetch("/api/auth/me");
+    if (!response.ok) return null;
+    return await response.json() as CurrentUser;
+  } catch {
+    return null;
+  }
 }
 
 export async function logout(): Promise<void> {
-  // Offline mode has no account to sign out from. Return to the local save menu.
-  window.location.href = "/start";
+  const user = await fetchCurrentUser();
+  if (user?.offline) {
+    window.location.href = "/start";
+    return;
+  }
+  try {
+    await fetch("/api/auth/logout", { method: "POST" });
+  } finally {
+    window.location.href = "/login";
+  }
 }
