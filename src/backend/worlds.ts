@@ -17,6 +17,8 @@ import {
   saveWorldMemberTactics,
   getWorldMemberClub,
   getWorldSaveIdForMember,
+  getWorldMemberTraining,
+  saveWorldMemberTraining,
 } from "@/backend/WorldService";
 import type { TacticsSave } from "@/types/tacticsTypes";
 
@@ -334,6 +336,38 @@ export const worldRoutes = {
     } catch (error) {
       return worldError(error);
     }
+  },
+
+  "/api/worlds/:worldId/training": async (req: ParamsRequest) => {
+    const auth = onlineAuth(req);
+    if (auth instanceof Response) return auth;
+    if (req.method === "GET") {
+      try {
+        return Response.json(getWorldMemberTraining(req.params.worldId!, auth.userId));
+      } catch (error) {
+        return worldError(error);
+      }
+    }
+    if (req.method === "PUT") {
+      const body = await parseBody<{ intensity?: unknown; minEnergyToTrain?: unknown }>(req);
+      if (!body || typeof body.intensity !== "string" || !Number.isInteger(body.minEnergyToTrain)) {
+        return Response.json({ error: "intensity and minEnergyToTrain are required" }, { status: 400 });
+      }
+      try {
+        const settings = saveWorldMemberTraining({
+          worldId: req.params.worldId!,
+          userId: auth.userId,
+          settings: {
+            intensity: body.intensity as "light" | "normal" | "heavy",
+            minEnergyToTrain: body.minEnergyToTrain as number,
+          },
+        });
+        return Response.json(settings);
+      } catch (error) {
+        return worldError(error);
+      }
+    }
+    return Response.json({ error: "method not allowed" }, { status: 405 });
   },
 
   "/api/worlds/:worldId/invites": async (req: ParamsRequest) => {
