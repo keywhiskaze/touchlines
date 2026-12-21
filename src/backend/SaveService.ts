@@ -19,7 +19,7 @@ import type { InboxMessage } from "@/types/inboxTypes";
 import { squadFileStemFromClubParam } from "@/backend/squadIdResolve";
 import { resolveDatabaseDataDir } from "@/backend/DatabaseRegistry";
 
-const DATA_DIR = new URL("../Data", import.meta.url).pathname;
+const DATA_DIR = new URL("../example_data", import.meta.url).pathname;
 
 let leagueStandingsByLeague: Map<string, Array<{ squadId: string; slug?: string }>> | null = null;
 
