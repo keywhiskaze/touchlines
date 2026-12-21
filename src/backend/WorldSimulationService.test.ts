@@ -63,7 +63,7 @@ afterAll(async () => {
 
 describe("shared world daily simulation", () => {
   test("runs the existing daily pipeline once and safely replays the same request", async () => {
-    const world = createWorld({
+    const world = await createWorld({
       name: "Daily Simulation",
       ownerUserId: userId,
       startDate: "2026-07-01",
