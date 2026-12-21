@@ -90,16 +90,15 @@ Snapshot creation is internal to trusted server jobs; clients cannot submit arbi
 
 ## Next engineering steps
 
-1. Connect a world to a complete save/world-state snapshot and support multiple human-controlled clubs in that same save.
-2. Extend the shared daily simulation from the leagues in one career save to a validated world database with background simulation levels of detail.
+1. Clone the selected career into an independent world save so shared simulation cannot mutate the creator's original single-player career.
+2. Expand simulation beyond the leagues in one career save to a validated world database with background simulation levels of detail.
 3. Move long-running world advances into durable background jobs and add worker leases/heartbeats.
-5. Add independent world-save cloning so a shared career cannot mutate the user's original single-player save.
-6. Add per-world club read/write APIs for squad, fixtures, standings, finances, and inbox, enforcing each manager's club permissions.
-7. Store inbox messages, transfer requests, and other manager decisions per world member and club.
-8. Add WebSocket notifications for new event sequences; reconnect uses the event cursor.
-9. Add transfer, contract, and player-registration transaction permissions for multiple managers.
-10. Add world owner removal, invite revocation, moderation, and audit tools.
-11. Load-test concurrent managers, reconnects, event replay, and large worlds.
+4. Add per-world club read/write APIs for squad, finances, contracts, inbox, and training, enforcing each manager's club permissions.
+5. Store inbox messages, transfer requests, and other manager decisions per world member and club.
+6. Add WebSocket notifications for new event sequences; reconnect uses the event cursor.
+7. Add transfer, contract, and player-registration transaction permissions for multiple managers.
+8. Add world owner removal, invite revocation, moderation, and audit tools.
+9. Load-test concurrent managers, reconnects, event replay, and large worlds.
 
 ## Security and abuse prevention
 
