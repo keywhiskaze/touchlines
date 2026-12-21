@@ -131,6 +131,10 @@ export async function createWorld(input: {
     await saveService.deleteSave(worldSave.id);
     throw new WorldError("Career save changed while the world was being created; retry", "CONFLICT");
   }
+  if (!worldSave.clubId || !(await saveService.resolveSquadId(worldSave.id, worldSave.clubId))) {
+    await saveService.deleteSave(worldSave.id);
+    throw new WorldError("The selected career save has no valid managed club", "CONFLICT");
+  }
   const id = randomUUID();
   const now = Date.now();
   try {
