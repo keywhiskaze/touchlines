@@ -9,6 +9,9 @@ import {
   assignWorldClub,
   setWorldStatus,
   advanceWorldDate,
+  listWorldEvents,
+  createWorldSnapshot,
+  getLatestWorldSnapshot,
 } from "@/backend/WorldService";
 
 type ParamsRequest = Request & { params: Record<string, string> };
@@ -91,6 +94,58 @@ export const worldRoutes = {
     return world
       ? Response.json(world)
       : Response.json({ error: "world not found" }, { status: 404 });
+  },
+
+  "/api/worlds/:worldId/events": async (req: ParamsRequest) => {
+    if (req.method !== "GET") return Response.json({ error: "method not allowed" }, { status: 405 });
+    const auth = onlineAuth(req);
+    if (auth instanceof Response) return auth;
+    const url = new URL(req.url);
+    const after = Number(url.searchParams.get("after") ?? 0);
+    const limit = Number(url.searchParams.get("limit") ?? 100);
+    if (!Number.isInteger(after) || after < 0 || !Number.isInteger(limit)) {
+      return Response.json({ error: "invalid event cursor" }, { status: 400 });
+    }
+    try {
+      const events = listWorldEvents({
+        worldId: req.params.worldId!,
+        userId: auth.userId,
+        afterSequence: after,
+        limit,
+      });
+      return Response.json({ events, nextAfter: events.at(-1)?.sequence ?? after });
+    } catch (error) {
+      return worldError(error);
+    }
+  },
+
+  "/api/worlds/:worldId/snapshot": async (req: ParamsRequest) => {
+    const auth = onlineAuth(req);
+    if (auth instanceof Response) return auth;
+    if (req.method === "GET") {
+      try {
+        return Response.json(getLatestWorldSnapshot(req.params.worldId!, auth.userId));
+      } catch (error) {
+        return worldError(error);
+      }
+    }
+    if (req.method === "POST") {
+      const body = await parseBody<{ sequence?: unknown; snapshot?: unknown }>(req);
+      if (!body || !Number.isInteger(body.sequence) || body.snapshot === undefined) {
+        return Response.json({ error: "sequence and snapshot are required" }, { status: 400 });
+      }
+      try {
+        return Response.json(createWorldSnapshot({
+          worldId: req.params.worldId!,
+          actorUserId: auth.userId,
+          sequence: body.sequence as number,
+          snapshot: body.snapshot,
+        }), { status: 201 });
+      } catch (error) {
+        return worldError(error);
+      }
+    }
+    return Response.json({ error: "method not allowed" }, { status: 405 });
   },
 
   "/api/worlds/:worldId/invites": async (req: ParamsRequest) => {
