@@ -618,6 +618,15 @@ export function getWorldTacticsByClub(worldId: string): Record<string, TacticsSa
   );
 }
 
+/** Return all clubs controlled by human managers in this world. */
+export function getWorldManagedClubIds(worldId: string): string[] {
+  const rows = db.prepare(
+    `SELECT club_id AS clubId FROM world_members
+     WHERE world_id = ? AND role IN ('owner', 'manager') AND club_id IS NOT NULL`,
+  ).all(worldId) as Array<{ clubId: string }>;
+  return rows.map((row) => row.clubId);
+}
+
 /** Member-scoped club assignment and save reference for world dashboard reads. */
 export function getWorldMemberClub(worldId: string, userId: string): {
   saveId: string;
