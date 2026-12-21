@@ -1539,9 +1539,9 @@
     "trainingSaved": "Configurações de treino salvas.",
     "cash": "Saldo em caixa",
     "budget": "Orçamento de transferências",
-    "annualRevenue": "Receita anual",
     "broadcasting": "Direitos de transmissão",
     "commercial": "Receita comercial",
-    "followers": "Seguidores"
+    "followers": "Seguidores",
+    "totalRevenue": "Receita total"
   }
 }
