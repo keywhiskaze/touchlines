@@ -136,6 +136,18 @@ export const worldRoutes = {
         return Response.json({ error: "formation, tactical_style, and lineup are required" }, { status: 400 });
       }
       try {
+        const member = getWorldMemberClub(req.params.worldId!, auth.userId);
+        if (!member || !member.clubId) {
+          return Response.json({ error: "select a club before saving tactics" }, { status: 409 });
+        }
+        const resolved = await saveService.resolveSquadId(member.saveId, member.clubId);
+        if (!resolved) return Response.json({ error: "club not found in this world" }, { status: 404 });
+        const squad = await saveService.getSquad(member.saveId, resolved.leagueSlug, resolved.clubSlug);
+        if (!squad) return Response.json({ error: "club data not found" }, { status: 404 });
+        const rosterIds = new Set(squad.players.map((player) => String(player.id)));
+        if (body.lineup.some((id) => typeof id !== "string" || !rosterIds.has(id))) {
+          return Response.json({ error: "starting XI contains a player outside your club squad" }, { status: 400 });
+        }
         return Response.json(saveWorldMemberTactics({
           worldId: req.params.worldId!,
           userId: auth.userId,
