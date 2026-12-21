@@ -536,7 +536,7 @@ export function WorldsScreen() {
                                 <div className="font-bold tabular-nums">{formatMoney(worldDetails[world.id]!.club.finances?.budget)}</div>
                               </div>
                               <div className="rounded-lg border border-border p-2">
-                                <div className="text-muted-foreground">{t("worlds.annualRevenue")}</div>
+                                <div className="text-muted-foreground">{t("worlds.totalRevenue")}</div>
                                 <div className="font-bold tabular-nums">{formatMoney(worldDetails[world.id]!.club.finances?.total)}</div>
                               </div>
                               <div className="rounded-lg border border-border p-2">
