@@ -126,6 +126,10 @@ export async function createWorld(input: {
   // The cloned save is intentionally not added to the user's personal saves list;
   // world members access it only through membership-scoped world routes.
   const worldSave = await saveService.cloneSave(input.saveId, `${name} (Shared World)`);
+  if (worldSave.currentDate !== startDate) {
+    await saveService.deleteSave(worldSave.id);
+    throw new WorldError("Career save changed while the world was being created; retry", "CONFLICT");
+  }
   const id = randomUUID();
   const now = Date.now();
   try {
