@@ -1460,5 +1460,52 @@
     "screen": {
       "database": "Database"
     }
+  },
+  "worlds": {
+    "title": "Shared Online Worlds",
+    "subtitle": "Create a shared career, invite other managers, and choose your club.",
+    "refresh": "Refresh",
+    "phaseNotice": "Online lobby foundation: world membership and invitations are available. Full shared match, transfer, and daily world simulation are still under development.",
+    "accountRequired": "An online account is required",
+    "accountRequiredDescription": "Local offline careers stay available. Sign in with an online account to create or join a shared world.",
+    "createTitle": "Create a world",
+    "worldName": "World name",
+    "worldNamePlaceholder": "My football world",
+    "startDate": "Starting date",
+    "createWorld": "Create world",
+    "joinTitle": "Join a world",
+    "inviteToken": "Invitation token",
+    "invitePlaceholder": "Paste the invitation token you received",
+    "joinWorld": "Join world",
+    "yourWorlds": "Your worlds",
+    "loading": "Loading worlds…",
+    "loadFailed": "Could not load worlds.",
+    "requestFailed": "The request could not be completed.",
+    "created": "World created.",
+    "joined": "You joined the world.",
+    "inviteCreated": "Manager invitation created.",
+    "clubSelected": "Club selection saved.",
+    "inviteCopied": "Invitation token copied.",
+    "copyFailed": "Could not copy the token. Select and copy it manually.",
+    "back": "Back to start",
+    "empty": "You have not joined a shared world yet.",
+    "date": "World date",
+    "members": "Members",
+    "chooseClub": "Your club",
+    "chooseClubPlaceholder": "Choose a club",
+    "inviteManager": "Invite a manager",
+    "inviteTokenCreated": "Share this one-time invitation token",
+    "copyInvite": "Copy invitation token",
+    "roles": {
+      "owner": "World owner",
+      "manager": "Manager",
+      "observer": "Observer"
+    },
+    "status": {
+      "lobby": "Lobby",
+      "active": "Active",
+      "paused": "Paused",
+      "archived": "Archived"
+    }
   }
 }
