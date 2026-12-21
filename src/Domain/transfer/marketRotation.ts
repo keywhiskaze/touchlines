@@ -68,6 +68,8 @@ export interface DailyMarketTickResult {
 export interface DailyMarketTickOptions {
   /** Human-controlled club: excluded from AI needs refresh, buying, and selling in this tick. */
   excludePlayerSquadId?: string | null;
+  /** All human-controlled clubs in a shared world; none may trade autonomously. */
+  excludeManagedSquadIds?: string[];
   /** Human-managed sell list. When provided, a daily 10% roll can trigger an AI club to match against it. */
   playerSellList?: SellCandidate[];
   /** Squad object for the human's club (needed for sell-list matching). */
@@ -108,7 +110,7 @@ function tryMatchPlayerSellList(
   playerSquad: Squad,
   squads: Map<string, Squad>,
   profiles: Record<string, SquadMarketProfile>,
-  excludePlayerSquadId: string | null,
+  excludedSquadIds: Set<string>,
   rng: () => number,
 ): CompletedAITransfer | null {
   if (playerSellList.length === 0) return null;
@@ -124,7 +126,7 @@ function tryMatchPlayerSellList(
   // Find an AI buyer whose needs include this player's position
   const buyerIds = Object.entries(profiles)
     .filter(([id, profile]) => {
-      if (id === excludePlayerSquadId) return false;
+      if (excludedSquadIds.has(id)) return false;
       return profile.needs?.some((n) => playerMatchesBand(listedPlayer, n.position));
     })
     .map(([id]) => id);
@@ -183,6 +185,10 @@ export function dailyMarketTick(
   options?: DailyMarketTickOptions,
 ): DailyMarketTickResult {
   const excludePlayerSquadId = options?.excludePlayerSquadId ?? null;
+  const excludedSquadIds = new Set([
+    ...(excludePlayerSquadId ? [excludePlayerSquadId] : []),
+    ...(options?.excludeManagedSquadIds ?? []),
+  ]);
   const squadById = new Map(allSquads.map((s) => [s.id, s] as const));
   let shuffledTeamIds = [...market.shuffledTeamIds];
   let rotationIndex = market.rotationIndex;
@@ -201,7 +207,7 @@ export function dailyMarketTick(
       const candidate = shuffledTeamIds[rotationIndex]!;
       rotationIndex++;
       guard++;
-      if (excludePlayerSquadId && candidate === excludePlayerSquadId) continue;
+      if (excludedSquadIds.has(candidate)) continue;
       id = candidate;
       break;
     }
@@ -226,7 +232,7 @@ export function dailyMarketTick(
     .filter(
       (id) =>
         (profiles[id]?.needs?.length ?? 0) > 0 &&
-        (!excludePlayerSquadId || id !== excludePlayerSquadId),
+        !excludedSquadIds.has(id),
     );
   const pickIdx = sampleIndices(poolIds.length, TEAMS_PER_DAY_ATTEMPTS, rng);
 
@@ -245,7 +251,7 @@ export function dailyMarketTick(
       profile,
       latestList,
       rng,
-      excludePlayerSquadId,
+      excludedSquadIds,
       sellerSellLists,
     );
     if (!attempt) continue;
