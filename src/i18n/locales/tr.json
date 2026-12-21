@@ -1532,6 +1532,13 @@
     "formation": "Diziliş",
     "tacticalStyle": "Oyun anlayışı",
     "saveTactics": "Taktikleri kaydet",
-    "tacticsSaved": "Taktikler kaydedildi."
+    "tacticsSaved": "Taktikler kaydedildi.",
+    "trainingIntensity": "Antrenman yoğunluğu",
+    "minFitness": "Antrenman için minimum kondisyon",
+    "trainingLight": "Hafif",
+    "trainingNormal": "Normal",
+    "trainingHeavy": "Ağır",
+    "saveTraining": "Antrenman ayarlarını kaydet",
+    "trainingSaved": "Antrenman ayarları kaydedildi."
   }
 }
