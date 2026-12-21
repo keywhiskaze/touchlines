@@ -111,6 +111,7 @@ describe("shared world service", () => {
       startDate: "2026-07-01",
     });
     worldIds.push(world.id);
+    assignWorldClub({ worldId: world.id, userId: userIds[0]!, clubId: "clock-club" });
     const active = setWorldStatus({
       worldId: world.id,
       actorUserId: userIds[0]!,
@@ -184,6 +185,7 @@ describe("shared world service", () => {
       role: "observer",
     });
     joinWorldWithInvite(invite.token, userIds[1]!);
+    assignWorldClub({ worldId: world.id, userId: userIds[0]!, clubId: "replay-club" });
     setWorldStatus({
       worldId: world.id,
       actorUserId: userIds[0]!,
