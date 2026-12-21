@@ -1529,6 +1529,13 @@
     "formation": "Formação",
     "tacticalStyle": "Estilo tático",
     "saveTactics": "Salvar táticas",
-    "tacticsSaved": "Táticas salvas."
+    "tacticsSaved": "Táticas salvas.",
+    "trainingIntensity": "Intensidade do treino",
+    "minFitness": "Condicionamento mínimo para treinar",
+    "trainingLight": "Leve",
+    "trainingNormal": "Normal",
+    "trainingHeavy": "Pesado",
+    "saveTraining": "Salvar configurações de treino",
+    "trainingSaved": "Configurações de treino salvas."
   }
 }
