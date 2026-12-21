@@ -7,6 +7,7 @@ import {
   createWorld,
   assignWorldClub,
   setWorldStatus,
+  getWorldSaveIdForMember,
 } from "@/backend/WorldService";
 import { advanceSharedWorldDay } from "@/backend/WorldSimulationService";
 import type { Squad } from "@/types/playerTypes";
@@ -14,6 +15,7 @@ import type { Squad } from "@/types/playerTypes";
 const userId = randomUUID();
 const saveId = randomUUID();
 const worldIds: string[] = [];
+const worldSaveIds: string[] = [];
 const dal = new FileSystemDAL();
 const service = new SaveService(dal);
 
@@ -53,6 +55,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   for (const id of worldIds) db.prepare("DELETE FROM worlds WHERE world_id = ?").run(id);
+  for (const id of worldSaveIds) await dal.deleteSave(id);
   await dal.deleteSave(saveId);
   db.prepare("DELETE FROM saves WHERE save_id = ?").run(saveId);
   db.prepare("DELETE FROM users WHERE id = ?").run(userId);
@@ -67,6 +70,8 @@ describe("shared world daily simulation", () => {
       saveId,
     });
     worldIds.push(world.id);
+    const worldSaveId = getWorldSaveIdForMember(world.id, userId)!;
+    worldSaveIds.push(worldSaveId);
     await assignWorldClub({ worldId: world.id, userId, clubId: "club-alpha" });
     setWorldStatus({
       worldId: world.id,
@@ -96,7 +101,9 @@ describe("shared world daily simulation", () => {
     expect(replay.revision).toBe(2);
     expect(replay.replayed).toBe(true);
 
-    const persisted = await service.getMeta(saveId);
+    const original = await service.getMeta(saveId);
+    const persisted = await service.getMeta(worldSaveId);
+    expect(original?.currentDate).toBe("2026-07-01");
     expect(persisted?.currentDate).toBe("2026-07-02");
     const events = db.prepare(
       "SELECT event_type AS type FROM world_events WHERE world_id = ?",
