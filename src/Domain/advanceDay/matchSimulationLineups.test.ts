@@ -46,6 +46,8 @@ describe("shared-world match lineups", () => {
 
     expect(result.homeFormation).toEqual(formationForSimId("4-4-2"));
     expect(result.awayFormation).toEqual(formationForSimId("3-5-2"));
+    expect(result.homeTacticalStyle).toBe("possession");
+    expect(result.awayTacticalStyle).toBe("counter_attack");
     expect(result.homeLineup).toHaveLength(11);
     expect(result.awayLineup).toHaveLength(11);
   });
@@ -60,6 +62,8 @@ describe("shared-world match lineups", () => {
     );
     expect(result.homeFormation).toEqual(formationForSimId(DEFAULT_SIM_FORMATION_ID));
     expect(result.awayFormation).toEqual(formationForSimId(DEFAULT_SIM_FORMATION_ID));
+    expect(result.homeTacticalStyle).toBe("balanced");
+    expect(result.awayTacticalStyle).toBe("balanced");
   });
 
   test("keeps the offline career manager's saved tactics", () => {
