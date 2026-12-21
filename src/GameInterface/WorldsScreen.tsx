@@ -439,7 +439,7 @@ export function WorldsScreen() {
                         <div className="mb-4">
                           <label className="block text-sm text-muted-foreground mb-1" htmlFor={`club-${world.id}`}>{t("worlds.chooseClub")}</label>
                           <select id={`club-${world.id}`} value={world.clubId ?? ""}
-                            onChange={(e) => void selectClub(world, e.target.value)} disabled={busy}
+                            onChange={(e) => void selectClub(world, e.target.value)} disabled={busy || world.role === "owner"}
                             className="w-full rounded-lg border border-border bg-background px-3 py-2">
                             <option value="">{t("worlds.chooseClubPlaceholder")}</option>
                             {clubs.map((club) => (
