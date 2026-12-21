@@ -1465,7 +1465,7 @@
     "title": "Mundos online compartilhados",
     "subtitle": "Crie uma carreira compartilhada, convide outros treinadores e escolha seu clube.",
     "refresh": "Atualizar",
-    "phaseNotice": "Base do lobby online: membros e convites estão disponíveis. A simulação compartilhada de partidas, transferências e calendário ainda está em desenvolvimento.",
+    "phaseNotice": "A simulação diária compartilhada está conectada às ligas do save selecionado. A cobertura global de ligas, as atualizações ao vivo e a interface completa de gerenciamento multiplayer ainda estão em desenvolvimento.",
     "accountRequired": "É necessária uma conta online",
     "accountRequiredDescription": "As carreiras locais offline continuam disponíveis. Entre com uma conta online para criar ou participar de um mundo compartilhado.",
     "createTitle": "Criar mundo",
