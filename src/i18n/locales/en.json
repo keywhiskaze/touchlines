@@ -1516,6 +1516,15 @@
     "resumeWorld": "Resume world",
     "worldStarted": "Shared world started.",
     "worldPaused": "Shared world paused.",
-    "dayAdvanced": "World advanced to {{date}}. Matches simulated: {{matches}}."
+    "dayAdvanced": "World advanced to {{date}}. Matches simulated: {{matches}}.",
+    "openDashboard": "Open club dashboard",
+    "closeDashboard": "Close dashboard",
+    "squad": "Squad",
+    "player": "Player",
+    "position": "Position",
+    "age": "Age",
+    "standings": "League table",
+    "club": "Club",
+    "fixtures": "Fixtures"
   }
 }
