@@ -82,12 +82,12 @@ Snapshot creation is internal to trusted server jobs; clients cannot submit arbi
 ## World clock rules
 
 1. A newly created world starts in lobby state.
-2. Only the owner can activate, pause, or archive the world. An owner or manager can request the next simulated day.
+2. Only the owner can activate or archive the world. Any owner or manager can request the next simulated day.
 3. Date advancement must be strictly forward.
 4. Revision must match the latest world revision.
 5. Status and date changes are written to the event log in the same database transaction as the world update. The daily career save is buffered and flushed before the world date is committed; if the process stops after the save checkpoint but before the event commit, the next request reconciles that completed day rather than simulating it twice.
 6. Repeated idempotency keys do not apply the same advance twice.
-7. A user's personal pause is a client display preference, not a shared world pause.
+7. Shared worlds are asynchronous: the server advances only when an owner or manager requests the next simulated day. Closing the app or leaving the session does not stop another manager from advancing the world. There is no player-facing global pause button.
 8. The daily simulation currently reuses the existing single-career engine for the active leagues present in the linked save. It is not yet a complete world-wide simulation, and it does not yet process every proposed injury, media, governance, or global-economy system.
 
 ## Next engineering steps
