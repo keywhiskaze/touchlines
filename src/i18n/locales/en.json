@@ -1529,6 +1529,13 @@
     "formation": "Formation",
     "tacticalStyle": "Tactical style",
     "saveTactics": "Save tactics",
-    "tacticsSaved": "Tactics saved."
+    "tacticsSaved": "Tactics saved.",
+    "trainingIntensity": "Training intensity",
+    "minFitness": "Minimum fitness to train",
+    "trainingLight": "Light",
+    "trainingNormal": "Normal",
+    "trainingHeavy": "Heavy",
+    "saveTraining": "Save training settings",
+    "trainingSaved": "Training settings saved."
   }
 }
