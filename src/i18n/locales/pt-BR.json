@@ -1516,6 +1516,15 @@
     "resumeWorld": "Retomar mundo",
     "worldStarted": "Mundo compartilhado iniciado.",
     "worldPaused": "Mundo compartilhado pausado.",
-    "dayAdvanced": "O mundo avançou para {{date}}. Partidas simuladas: {{matches}}."
+    "dayAdvanced": "O mundo avançou para {{date}}. Partidas simuladas: {{matches}}.",
+    "openDashboard": "Abrir painel do clube",
+    "closeDashboard": "Fechar painel",
+    "squad": "Elenco",
+    "player": "Jogador",
+    "position": "Posição",
+    "age": "Idade",
+    "standings": "Classificação",
+    "club": "Clube",
+    "fixtures": "Jogos"
   }
 }
