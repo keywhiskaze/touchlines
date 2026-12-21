@@ -145,6 +145,75 @@ export const worldRoutes = {
     return Response.json({ error: "method not allowed" }, { status: 405 });
   },
 
+  "/api/worlds/:worldId/events/stream": async (req: ParamsRequest) => {
+    if (req.method !== "GET") return Response.json({ error: "method not allowed" }, { status: 405 });
+    const auth = onlineAuth(req);
+    if (auth instanceof Response) return auth;
+    const worldId = req.params.worldId!;
+    if (!getWorldForMember(worldId, auth.userId)) {
+      return Response.json({ error: "world not found" }, { status: 404 });
+    }
+
+    const headerCursor = Number(req.headers.get("last-event-id") ?? 0);
+    const urlCursor = Number(new URL(req.url).searchParams.get("after") ?? 0);
+    let cursor = Number.isInteger(headerCursor) && headerCursor > 0
+      ? headerCursor
+      : Number.isInteger(urlCursor) && urlCursor > 0 ? urlCursor : 0;
+
+    const encoder = new TextEncoder();
+    let interval: ReturnType<typeof setInterval> | undefined;
+    let closed = false;
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        const close = () => {
+          if (closed) return;
+          closed = true;
+          if (interval) clearInterval(interval);
+          try { controller.close(); } catch { /* stream already closed */ }
+        };
+
+        const publish = () => {
+          if (closed) return;
+          try {
+            const events = listWorldEvents({
+              worldId,
+              userId: auth.userId,
+              afterSequence: cursor,
+              limit: 100,
+            });
+            for (const event of events) {
+              controller.enqueue(encoder.encode(
+                `id: ${event.sequence}\nevent: world\ndata: ${JSON.stringify(event)}\n\n`,
+              ));
+              cursor = event.sequence;
+            }
+            if (events.length === 0) controller.enqueue(encoder.encode(": keep-alive\n\n"));
+          } catch {
+            close();
+          }
+        };
+
+        controller.enqueue(encoder.encode("retry: 2000\n\n"));
+        publish();
+        interval = setInterval(publish, 1500);
+        req.signal.addEventListener("abort", close, { once: true });
+      },
+      cancel() {
+        closed = true;
+        if (interval) clearInterval(interval);
+      },
+    });
+
+    return new Response(stream, {
+      headers: {
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform",
+        "Connection": "keep-alive",
+        "X-Accel-Buffering": "no",
+      },
+    });
+  },
+
   "/api/worlds/:worldId/events": async (req: ParamsRequest) => {
     if (req.method !== "GET") return Response.json({ error: "method not allowed" }, { status: 405 });
     const auth = onlineAuth(req);
