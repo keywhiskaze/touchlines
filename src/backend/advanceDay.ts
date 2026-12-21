@@ -144,7 +144,10 @@ export async function advanceOneDay(
   saveService: SaveService,
   saveId: string,
   playedMatchOverride: PlayedMatchRecording | null = null,
-  options: { preserveCalendarDate?: boolean } = {},
+  options: {
+    preserveCalendarDate?: boolean;
+    managerTacticsByClub?: Record<string, import("@/types/tacticsTypes").TacticsSave>;
+  } = {},
 ): Promise<AdvanceDayOutcome> {
     // ── Load core state ──────────────────────────────────────────────────────
     const meta = await saveService.getMeta(saveId);
@@ -220,7 +223,14 @@ export async function advanceOneDay(
             if (idx !== -1) updatedFixtures[idx] = { ...updatedFixtures[idx]!, played: true, result: r.event.score };
             playedMatchOverride = null;
           } else {
-            const sim = computeMatchSimulationLineups(fixture, homeSquad, awaySquad, playerSquadId, tactics);
+            const sim = computeMatchSimulationLineups(
+              fixture,
+              homeSquad,
+              awaySquad,
+              playerSquadId,
+              tactics,
+              options.managerTacticsByClub,
+            );
             const r = buildMatchEvent(fixture, homeSquad, awaySquad, sim);
             dayEvents.push(r.event);
             squadWrites.push({ league: leagueSlug, club: homeClub, squad: r.updatedHome });
