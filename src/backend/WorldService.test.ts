@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { db } from "@/backend/db";
 import { FileSystemDAL } from "@/backend/dal/FileSystemDAL";
 import type { Squad } from "@/types/playerTypes";
+import type { SaveMeta } from "@/backend/SaveService";
 import {
   WorldError,
   createWorld,
@@ -24,6 +25,7 @@ import {
 const userIds = [randomUUID(), randomUUID(), randomUUID()];
 const worldIds: string[] = [];
 const saveIds: string[] = [];
+const worldSaveIds: string[] = [];
 
 const testDal = new FileSystemDAL();
 
@@ -33,6 +35,19 @@ async function createTestSave(userId: string): Promise<string> {
   db.prepare("INSERT INTO saves (save_id, user_id, created_at) VALUES (?, ?, ?)").run(
     saveId, userId, Date.now(),
   );
+  const meta: SaveMeta = {
+    id: saveId,
+    name: "Test career",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    leagueSlug: "test_league",
+    leagueName: "Test League",
+    clubId: "club-alpha",
+    clubName: "Club Alpha",
+    clubColors: ["#111111", "#eeeeee"],
+    currentDate: "2026-07-01",
+  };
+  await testDal.writeMeta(meta);
   await Promise.all([
     testDal.writeSquad(saveId, "test_league", "club-alpha", {
       id: "club-alpha", slug: "club-alpha", name: "Club Alpha", players: [],
@@ -45,12 +60,15 @@ async function createTestSave(userId: string): Promise<string> {
 }
 
 async function createTestWorld(name: string, ownerUserId: string) {
-  return createWorld({
+  const world = await createWorld({
     name,
     ownerUserId,
     startDate: "2026-07-01",
     saveId: await createTestSave(ownerUserId),
   });
+  const worldSaveId = getWorldSaveIdForMember(world.id, ownerUserId);
+  if (worldSaveId) worldSaveIds.push(worldSaveId);
+  return world;
 }
 
 beforeAll(() => {
@@ -66,7 +84,7 @@ afterAll(async () => {
   const removeWorld = db.prepare("DELETE FROM worlds WHERE world_id = ?");
   worldIds.forEach((id) => removeWorld.run(id));
   const removeSave = db.prepare("DELETE FROM saves WHERE save_id = ?");
-  for (const id of saveIds) {
+  for (const id of [...saveIds, ...worldSaveIds]) {
     await testDal.deleteSave(id);
     removeSave.run(id);
   }
@@ -137,12 +155,12 @@ describe("shared world service", () => {
 
   test("cannot create a world from another user's save", async () => {
     const someoneElsesSave = await createTestSave(userIds[1]!);
-    expect(() => createWorld({
+    await expect(createWorld({
       name: "Unauthorized Save",
       ownerUserId: userIds[0]!,
       startDate: "2026-07-01",
       saveId: someoneElsesSave,
-    })).toThrow(WorldError);
+    })).rejects.toThrow(WorldError);
   });
 
 
