@@ -171,18 +171,29 @@ describe("shared world service", () => {
     expect(world.revision).toBe(0);
     expect(world.role).toBe("owner");
     expect(world.memberCount).toBe(1);
+    expect(world.clubId).toBe("club-alpha");
     expect(listWorldsForUser(userIds[0]!).map((item) => item.id)).toContain(world.id);
     expect(getWorldForMember(world.id, userIds[1]!)).toBeNull();
   });
 
+  test("keeps the world owner on the source career club", async () => {
+    const world = await createTestWorld("Owner Club Rule", userIds[0]!);
+    worldIds.push(world.id);
+    await expect(assignWorldClub({
+      worldId: world.id,
+      userId: userIds[0]!,
+      clubId: "club-beta",
+    })).rejects.toThrow(WorldError);
+  });
+
   test("rejects impossible calendar dates", async () => {
     const saveId = await createTestSave(userIds[0]!);
-    expect(() => createWorld({
+    await expect(createWorld({
       name: "Invalid Date",
       ownerUserId: userIds[0]!,
       startDate: "2026-02-31",
       saveId,
-    })).toThrow(WorldError);
+    })).rejects.toThrow(WorldError);
   });
 
   test("invites a manager and does not consume a use for a repeated join", async () => {
