@@ -140,9 +140,9 @@ export async function createWorld(input: {
          VALUES (?, ?, ?, ?, 'lobby', ?, 0, ?, ?)`,
       ).run(id, name, input.ownerUserId, worldSave.id, startDate, now, now);
       db.prepare(
-        `INSERT INTO world_members (world_id, user_id, role, joined_at)
-         VALUES (?, ?, 'owner', ?)`,
-      ).run(id, input.ownerUserId, now);
+        `INSERT INTO world_members (world_id, user_id, role, club_id, joined_at)
+         VALUES (?, ?, 'owner', ?, ?)`,
+      ).run(id, input.ownerUserId, worldSave.clubId, now);
     });
     create();
   } catch (error) {
@@ -260,6 +260,16 @@ export async function assignWorldClub(input: {
   if (!clubId || clubId.length > 128) throw new WorldError("Invalid club", "INVALID_INPUT");
   const saveId = getWorldSaveIdForMember(input.worldId, input.userId);
   if (!saveId) throw new WorldError("World not found", "NOT_FOUND");
+  const member = db.prepare(
+    "SELECT role FROM world_members WHERE world_id = ? AND user_id = ?",
+  ).get(input.worldId, input.userId) as { role: WorldRole } | null;
+  if (!member) throw new WorldError("World not found", "NOT_FOUND");
+  if (member.role === "owner") {
+    const meta = await saveService.getMeta(saveId);
+    if (meta?.clubId !== clubId) {
+      throw new WorldError("The world owner continues with the club from the selected career save", "FORBIDDEN");
+    }
+  }
   const savedSquads = await saveService.getAllSquads(saveId);
   if (!savedSquads.some((squad) => String(squad.id) === clubId)) {
     throw new WorldError("Club does not exist in this world's career save", "INVALID_INPUT");
