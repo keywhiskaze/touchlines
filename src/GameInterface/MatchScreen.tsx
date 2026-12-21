@@ -464,14 +464,21 @@ export function MatchScreen() {
               {paused ? t("match.play") : t("match.pause")}
             </button>
             <button
-              onClick={() => setGameSpeed((s) => (s === 1 ? 2 : 1))}
+              type="button"
+              onClick={() => setGameSpeed((speed) => {
+                const speeds = [0.5, 1, 2, 4, 8];
+                const current = speeds.indexOf(speed);
+                return speeds[(current + 1) % speeds.length];
+              })}
+              aria-label={`Match speed ${gameSpeed} times`}
+              title="Change match speed"
               className={`flex items-center gap-1.5 px-4 py-2 rounded-lg border transition-all font-semibold text-sm cursor-pointer ${
-                gameSpeed === 2
+                gameSpeed !== 1
                   ? "bg-primary/20 text-primary border-primary/50"
                   : "bg-secondary/50 border-border hover:border-primary/50 text-foreground"
               }`}
             >
-              2×
+              {gameSpeed}×
             </button>
             <button
               onClick={handleOpenSubPanel}
