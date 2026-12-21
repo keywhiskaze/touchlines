@@ -78,6 +78,14 @@ db.exec(`
     ON world_members(world_id, club_id)
     WHERE club_id IS NOT NULL AND role IN ('owner', 'manager');
 
+  CREATE TABLE IF NOT EXISTS world_member_training (
+    world_id      TEXT NOT NULL REFERENCES worlds(world_id) ON DELETE CASCADE,
+    user_id       TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    training_json TEXT NOT NULL,
+    updated_at    INTEGER NOT NULL,
+    PRIMARY KEY (world_id, user_id)
+  );
+
   CREATE TABLE IF NOT EXISTS world_invites (
     invite_id     TEXT PRIMARY KEY,
     world_id      TEXT NOT NULL REFERENCES worlds(world_id) ON DELETE CASCADE,
