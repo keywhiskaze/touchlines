@@ -482,10 +482,11 @@ export function getWorldSaveIdForMember(worldId: string, userId: string): string
 
 export function getWorldMemberTactics(worldId: string, userId: string): TacticsSave | null {
   const member = db.prepare(
-    "SELECT role FROM world_members WHERE world_id = ? AND user_id = ?",
-  ).get(worldId, userId) as { role: WorldRole } | null;
+    "SELECT role, club_id AS clubId FROM world_members WHERE world_id = ? AND user_id = ?",
+  ).get(worldId, userId) as { role: WorldRole; clubId: string | null } | null;
   if (!member) throw new WorldError("World not found", "NOT_FOUND");
   if (member.role === "observer") throw new WorldError("Observers cannot edit or read club tactics", "FORBIDDEN");
+  if (!member.clubId) throw new WorldError("Select a club before managing tactics", "CONFLICT");
 
   const row = db.prepare(
     `SELECT tactics_json AS tacticsJson FROM world_member_tactics
@@ -500,10 +501,11 @@ export function saveWorldMemberTactics(input: {
   tactics: TacticsSave;
 }): TacticsSave {
   const member = db.prepare(
-    "SELECT role FROM world_members WHERE world_id = ? AND user_id = ?",
-  ).get(input.worldId, input.userId) as { role: WorldRole } | null;
+    "SELECT role, club_id AS clubId FROM world_members WHERE world_id = ? AND user_id = ?",
+  ).get(input.worldId, input.userId) as { role: WorldRole; clubId: string | null } | null;
   if (!member) throw new WorldError("World not found", "NOT_FOUND");
   if (member.role === "observer") throw new WorldError("Observers cannot edit club tactics", "FORBIDDEN");
+  if (!member.clubId) throw new WorldError("Select a club before managing tactics", "CONFLICT");
 
   const { formation, tactical_style, lineup } = input.tactics ?? ({} as TacticsSave);
   if (typeof formation !== "string" || formation.length < 1 || formation.length > 32) {
