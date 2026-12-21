@@ -1549,8 +1549,10 @@
     "startingXI": "İlk 11",
     "startingXIHelp": "En fazla 11 oyuncu seç. Boş kalan yerleri maç motoru otomatik doldurur.",
     "inboxTitle": "Gelen kutusu",
-    "inboxEmpty": "Henüz bildirim yok.",
+    "inboxEmpty": "Henüz mesaj yok.",
     "unreadCount": "Okunmamış: {{count}}",
-    "markRead": "Okundu"
+    "markRead": "Okundu işaretle",
+    "inbox": "Dünya gelen kutusu",
+    "unread": "okunmamış"
   }
 }
