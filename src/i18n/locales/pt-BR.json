@@ -1509,6 +1509,13 @@
     },
     "selectCareer": "Carreira salva",
     "selectCareerPlaceholder": "Escolha uma carreira salva",
-    "noCareer": "Primeiro crie uma carreira individual. Depois transforme esse save em um mundo compartilhado."
+    "noCareer": "Primeiro crie uma carreira individual. Depois transforme esse save em um mundo compartilhado.",
+    "startWorld": "Iniciar mundo",
+    "advanceDay": "Simular próximo dia",
+    "pauseWorld": "Pausar mundo",
+    "resumeWorld": "Retomar mundo",
+    "worldStarted": "Mundo compartilhado iniciado.",
+    "worldPaused": "Mundo compartilhado pausado.",
+    "dayAdvanced": "O mundo avançou para {{date}}. Partidas simuladas: {{matches}}."
   }
 }
