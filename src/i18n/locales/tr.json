@@ -221,7 +221,8 @@
     "subs": "Değişiklikler",
     "debug": "Hata ayıklama",
     "loadError": "Maç sonucu yüklenemedi.",
-    "noMatchOnDate": "Bu tarihte maç planlanmamış."
+    "noMatchOnDate": "Bu tarihte maç planlanmamış.",
+    "speed": "Hız"
   },
   "leagues": {
     "title": "Ligler",
