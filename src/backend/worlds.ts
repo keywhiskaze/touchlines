@@ -20,6 +20,7 @@ import {
   getWorldMemberTraining,
   saveWorldMemberTraining,
   listWorldInbox,
+  countUnreadWorldInbox,
   markWorldInboxMessageRead,
 } from "@/backend/WorldService";
 import type { TacticsSave } from "@/types/tacticsTypes";
@@ -287,7 +288,7 @@ export const worldRoutes = {
         unreadOnly: url.searchParams.get("unread") === "true",
         limit,
       });
-      return Response.json({ messages, unreadCount: messages.filter((message) => !message.read).length });
+      return Response.json({ messages, unreadCount: countUnreadWorldInbox(req.params.worldId!, auth.userId) });
     } catch (error) {
       return worldError(error);
     }
