@@ -20,7 +20,7 @@ The first backend foundation now includes:
 - A responsive lobby screen supports creating worlds, joining by invitation token, selecting a club, and issuing manager invitations.
 - Offline anonymous identity is explicitly rejected by shared-world endpoints.
 
-The first shared daily simulation path is now connected to the existing career engine. It advances one calendar day for the leagues included in the linked career save, simulates that day's fixtures, updates match results and standings, runs the existing training/rest and transfer-market pipeline, records day events, and handles the existing season rollover logic. Each human manager's saved formation, lineup, and tactical style are supplied to their club's headless match simulation. Both teams' engine tactic configurations are reset explicitly before each headless fixture so a match cannot inherit the previous fixture's settings.
+The first shared daily simulation path is now connected to the existing career engine. It advances one calendar day for the leagues included in the linked career save, simulates that day's fixtures, updates match results and standings, runs the existing training/rest and transfer-market pipeline, records day events, and handles the existing season rollover logic. Each human manager's saved formation, lineup, tactical style, training intensity, and minimum fitness threshold are supplied to their club's headless match simulation. Both teams' engine tactic configurations are reset explicitly before each headless fixture so a match cannot inherit the previous fixture's settings.
 
 This is an initial playable simulation slice, not the finished global multiplayer game. It does not yet provide live push updates, a full world-wide database, independent world-save cloning, per-manager transfer/finance permissions, or the complete management UI. Finance processing is limited to what the existing single-career daily pipeline already supports.
 
@@ -132,5 +132,6 @@ Snapshot creation is internal to trusted server jobs; clients cannot submit arbi
 - Retried idempotent advances do not increment the world date twice.
 - One shared day advance runs the daily career pipeline and writes exactly one day-simulated event.
 - Two managers cannot concurrently claim the same world-day simulation lock.
-- Each managed club's own formation and lineup are selected for its fixtures.
+- Each managed club's own formation, lineup, and tactical style are selected for its fixtures.
+- Each manager's own training intensity and minimum-fitness threshold are applied to their club's training.
 - Status and date changes appear in the event log in revision order.
