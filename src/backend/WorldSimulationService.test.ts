@@ -8,6 +8,7 @@ import {
   assignWorldClub,
   setWorldStatus,
   getWorldSaveIdForMember,
+  listWorldInbox,
 } from "@/backend/WorldService";
 import { advanceSharedWorldDay } from "@/backend/WorldSimulationService";
 import type { Squad } from "@/types/playerTypes";
@@ -90,6 +91,14 @@ describe("shared world daily simulation", () => {
     expect(first.currentDate).toBe("2026-07-02");
     expect(first.revision).toBe(2);
     expect(first.replayed).toBe(false);
+    const inboxAfterAdvance = listWorldInbox({ worldId: world.id, userId });
+    expect(inboxAfterAdvance).toHaveLength(1);
+    expect(inboxAfterAdvance[0]).toMatchObject({
+      category: "world_update",
+      subject: "Dünya günü tamamlandı",
+      read: false,
+      payload: { previousDate: "2026-07-01", currentDate: "2026-07-02", revision: 2 },
+    });
 
     const replay = await advanceSharedWorldDay({
       worldId: world.id,
@@ -100,6 +109,7 @@ describe("shared world daily simulation", () => {
     expect(replay.currentDate).toBe("2026-07-02");
     expect(replay.revision).toBe(2);
     expect(replay.replayed).toBe(true);
+    expect(listWorldInbox({ worldId: world.id, userId })).toHaveLength(1);
 
     const original = await service.getMeta(saveId);
     const persisted = await service.getMeta(worldSaveId);
