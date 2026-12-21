@@ -227,6 +227,12 @@ export function WorldsScreen() {
         date: result.currentDate,
         matches: result.matchCount,
       }));
+      setWorldDetails((previous) => {
+        const next = { ...previous };
+        delete next[world.id];
+        return next;
+      });
+      setExpandedWorldId(null);
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : t("worlds.requestFailed"));
@@ -473,11 +479,11 @@ export function WorldsScreen() {
                               {[...worldDetails[world.id]!.fixtures].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 12).map((fixture) => (
                                 <div key={fixture.id} className="flex items-center justify-between gap-3 p-2 text-xs">
                                   <span className="text-muted-foreground shrink-0">{fixture.date}</span>
-                                  <span className="min-w-0 flex-1 text-right truncate">{fixture.home}</span>
+                                  <span className="min-w-0 flex-1 text-right truncate">{worldDetails[world.id]!.standings.find((row) => row.squadId === fixture.home)?.name ?? fixture.home}</span>
                                   <strong className="shrink-0 tabular-nums">
                                     {fixture.played && fixture.result ? `${fixture.result.home} - ${fixture.result.away}` : "vs"}
                                   </strong>
-                                  <span className="min-w-0 flex-1 truncate">{fixture.away}</span>
+                                  <span className="min-w-0 flex-1 truncate">{worldDetails[world.id]!.standings.find((row) => row.squadId === fixture.away)?.name ?? fixture.away}</span>
                                 </div>
                               ))}
                             </div>
