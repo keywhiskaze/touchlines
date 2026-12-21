@@ -49,7 +49,7 @@ The current bundled sample is not a worldwide database. It includes a limited se
 
 ## Workstream D — Two-manager multiplayer
 
-This is not implemented yet. It needs a server-authoritative design rather than a fake second-player toggle.
+The server-authoritative shared-world foundation and first daily simulation slice are implemented. The remaining work below extends it toward a complete two-manager experience.
 
 ### Target experience
 - Two human managers can control different clubs in the same competition/world.
