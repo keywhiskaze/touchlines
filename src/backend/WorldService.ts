@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { db } from "@/backend/db";
+import { saveService } from "@/backend/SaveService";
 
 export type WorldRole = "owner" | "manager" | "observer";
 export type WorldStatus = "lobby" | "active" | "paused" | "archived";
@@ -226,13 +227,19 @@ export function joinWorldWithInvite(token: string, userId: string): WorldSummary
   return world;
 }
 
-export function assignWorldClub(input: {
+export async function assignWorldClub(input: {
   worldId: string;
   userId: string;
   clubId: string;
-}): WorldSummary {
+}): Promise<WorldSummary> {
   const clubId = input.clubId.trim();
   if (!clubId || clubId.length > 128) throw new WorldError("Invalid club", "INVALID_INPUT");
+  const saveId = getWorldSaveIdForMember(input.worldId, input.userId);
+  if (!saveId) throw new WorldError("World not found", "NOT_FOUND");
+  const savedSquads = await saveService.getAllSquads(saveId);
+  if (!savedSquads.some((squad) => String(squad.id) === clubId)) {
+    throw new WorldError("Club does not exist in this world's career save", "INVALID_INPUT");
+  }
   const update = db.prepare(
     `UPDATE world_members SET club_id = ?
      WHERE world_id = ? AND user_id = ? AND role IN ('owner', 'manager')`,
