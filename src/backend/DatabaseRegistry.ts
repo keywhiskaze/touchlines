@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import { readdir } from "node:fs/promises";
 
-export const DATA_DIR = new URL("../Data", import.meta.url).pathname;
+export const DATA_DIR = new URL("../example_data", import.meta.url).pathname;
 export const DEFAULT_DATABASE_ID = "touchlines-legacy-sample";
 
 export interface DatabaseCatalogEntry {
