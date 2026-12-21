@@ -1544,6 +1544,10 @@
     "followers": "Seguidores",
     "totalRevenue": "Receita total",
     "startingXI": "Time titular",
-    "startingXIHelp": "Escolha até 11 titulares. As vagas restantes serão preenchidas automaticamente pelo motor da partida."
+    "startingXIHelp": "Escolha até 11 titulares. As vagas restantes serão preenchidas automaticamente pelo motor da partida.",
+    "inboxTitle": "Caixa de entrada",
+    "inboxEmpty": "Ainda não há notificações.",
+    "unreadCount": "Não lidas: {{count}}",
+    "markRead": "Marcar como lida"
   }
 }
