@@ -8,6 +8,16 @@ type Squad = { id: string; slug: string; name: string; country: string; logo: st
 const root = resolve(import.meta.dir, "../src/example_data");
 const leagues = await Bun.file(resolve(root, "leagueData.json")).json() as League[];
 const countries = await Bun.file(resolve(root, "countries.json")).json() as Record<string, unknown>;
+const databaseCatalog = await Bun.file(resolve(root, "databases.json")).json() as Array<{
+  id: string;
+  playable: boolean;
+  countries: number;
+  playableCountries: number;
+  leagues: number;
+  playableLeagues: number;
+  players: number;
+  dataStatus?: string;
+}>;
 const sourceManifest = await Bun.file(resolve(root, "data_sources.json")).json() as {
   version: number;
   status: string;
@@ -130,6 +140,27 @@ for (const league of leagues) {
 
 for (const league of leagues) {
   if (!countries[league.country]) errors.push(`${league.slug}: country ${league.country} missing from countries.json`);
+}
+
+const playableDatabase = databaseCatalog.find((database) => database.playable);
+if (!playableDatabase) {
+  errors.push("databases.json: no playable database is configured");
+} else {
+  if (playableDatabase.countries !== Object.keys(countries).length) {
+    errors.push(`databases.json: countries count ${playableDatabase.countries} does not match ${Object.keys(countries).length}`);
+  }
+  if (playableDatabase.playableCountries !== Object.keys(countries).length) {
+    errors.push("databases.json: playableCountries does not match the bundled country list");
+  }
+  if (playableDatabase.leagues !== leagues.length || playableDatabase.playableLeagues !== leagues.length) {
+    errors.push("databases.json: league counts do not match leagueData.json");
+  }
+  if (playableDatabase.players !== playerCount) {
+    errors.push(`databases.json: player count ${playableDatabase.players} does not match ${playerCount}`);
+  }
+  if (playableDatabase.dataStatus !== "legacy_unverified") {
+    errors.push("databases.json: legacy sample must remain explicitly marked legacy_unverified until its rights audit is complete");
+  }
 }
 
 console.log(`World data inventory: ${Object.keys(countries).length} countries, ${leagues.length} leagues, ${clubCount} clubs, ${playerCount} player records.`);
