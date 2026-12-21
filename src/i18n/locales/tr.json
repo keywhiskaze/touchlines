@@ -1545,6 +1545,8 @@
     "broadcasting": "Yayın geliri",
     "commercial": "Ticari gelir",
     "followers": "Takipçi",
-    "totalRevenue": "Toplam gelir"
+    "totalRevenue": "Toplam gelir",
+    "startingXI": "İlk 11",
+    "startingXIHelp": "En fazla 11 oyuncu seç. Boş kalan yerleri maç motoru otomatik doldurur."
   }
 }
