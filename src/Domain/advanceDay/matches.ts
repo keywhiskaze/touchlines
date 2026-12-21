@@ -206,6 +206,8 @@ export function buildMatchEvent(
     homeLineup: string[];
     awayFormation: Formation;
     awayLineup: string[];
+    homeTacticalStyle?: import("@/types/tacticsTypes").TacticalStyle;
+    awayTacticalStyle?: import("@/types/tacticsTypes").TacticalStyle;
   },
 ): MatchSimResult {
   const result = simulateMatch(
@@ -215,6 +217,8 @@ export function buildMatchEvent(
     sim.awayFormation,
     sim.homeLineup,
     sim.awayLineup,
+    sim.homeTacticalStyle ?? "balanced",
+    sim.awayTacticalStyle ?? "balanced",
   );
 
   const nameToRosterId = new Map<string, string>();
