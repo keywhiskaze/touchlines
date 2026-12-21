@@ -259,6 +259,15 @@ export function setWorldStatus(input: {
     if (current.revision !== input.expectedRevision || current.status === "archived") {
       throw new WorldError("World changed; refresh and try again", "CONFLICT");
     }
+    if (input.status === "active") {
+      const assigned = db.prepare(
+        `SELECT COUNT(*) AS count FROM world_members
+         WHERE world_id = ? AND role IN ('owner', 'manager') AND club_id IS NOT NULL`,
+      ).get(input.worldId) as { count: number };
+      if (assigned.count === 0) {
+        throw new WorldError("At least one manager must select a club before the world starts", "CONFLICT");
+      }
+    }
     const now = Date.now();
     const nextRevision = current.revision + 1;
     const update = db.prepare(
