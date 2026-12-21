@@ -7,6 +7,8 @@ import { advanceOneDay } from "@/backend/advanceDay";
 import { addOneDay } from "@/Domain/advanceDay/date";
 import { WorldError, getWorldTacticsByClub, getWorldTrainingByClub, getWorldManagedClubIds } from "@/backend/WorldService";
 import { publishWorldEvent } from "@/backend/WorldEventHub";
+import type { PlayedMatchRecording } from "@/Domain/advanceDay/matches";
+import { getWorldMemberClub } from "@/backend/WorldService";
 
 interface WorldAdvanceRow {
   saveId: string | null;
@@ -188,6 +190,7 @@ export async function advanceSharedWorldDay(input: {
   userId: string;
   expectedRevision: number;
   idempotencyKey: string;
+  playedMatch?: PlayedMatchRecording;
 }): Promise<SharedWorldDayResult> {
   if (!input.idempotencyKey || input.idempotencyKey.length > 128) {
     throw new WorldError("A valid idempotency key is required", "INVALID_INPUT");
@@ -247,9 +250,26 @@ export async function advanceSharedWorldDay(input: {
       );
     }
 
+    if (input.playedMatch) {
+      const member = getWorldMemberClub(input.worldId, input.userId);
+      if (!member?.clubId) {
+        throw new WorldError("Select your club before submitting a live match", "CONFLICT");
+      }
+      const todayFixtures = await readService.getFixturesForDate(current.saveId!, current.currentDate);
+      const targetFixture = todayFixtures.find(
+        (fixture) => fixture.id === input.playedMatch!.fixtureId && !fixture.played,
+      );
+      if (
+        !targetFixture ||
+        (targetFixture.home !== member.clubId && targetFixture.away !== member.clubId)
+      ) {
+        throw new WorldError("The live match does not belong to your club on the current world date", "FORBIDDEN");
+      }
+    }
+
     const buffer = new BufferingSaveDAL(inner);
     const bufferedService = new SaveService(buffer);
-    const outcome = await advanceOneDay(bufferedService, current.saveId!, null, {
+    const outcome = await advanceOneDay(bufferedService, current.saveId!, input.playedMatch ?? null, {
       preserveCalendarDate: true,
       managerTacticsByClub: getWorldTacticsByClub(input.worldId),
       managerTrainingByClub: getWorldTrainingByClub(input.worldId),
