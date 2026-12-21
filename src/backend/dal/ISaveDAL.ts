@@ -13,6 +13,7 @@ export interface ISaveDAL {
   readMeta(saveId: string): Promise<SaveMeta | null>;
   writeMeta(meta: SaveMeta): Promise<void>;
   deleteSave(saveId: string): Promise<void>;
+  cloneSave?(sourceSaveId: string, targetSaveId: string, name?: string): Promise<SaveMeta>;
 
   // ── Season ────────────────────────────────────────────────────────────────
   readSeason(saveId: string): Promise<SeasonData | null>;

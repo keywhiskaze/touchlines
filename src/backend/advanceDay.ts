@@ -144,6 +144,15 @@ export async function advanceOneDay(
   saveService: SaveService,
   saveId: string,
   playedMatchOverride: PlayedMatchRecording | null = null,
+  options: {
+    preserveCalendarDate?: boolean;
+    managerTacticsByClub?: Record<string, import("@/types/tacticsTypes").TacticsSave>;
+    managerTrainingByClub?: Record<string, {
+      intensity: import("@/types/developmentTypes").TrainingIntensity;
+      minEnergyToTrain: number;
+    }>;
+    excludeManagedSquadIds?: string[];
+  } = {},
 ): Promise<AdvanceDayOutcome> {
     // ── Load core state ──────────────────────────────────────────────────────
     const meta = await saveService.getMeta(saveId);
@@ -219,7 +228,14 @@ export async function advanceOneDay(
             if (idx !== -1) updatedFixtures[idx] = { ...updatedFixtures[idx]!, played: true, result: r.event.score };
             playedMatchOverride = null;
           } else {
-            const sim = computeMatchSimulationLineups(fixture, homeSquad, awaySquad, playerSquadId, tactics);
+            const sim = computeMatchSimulationLineups(
+              fixture,
+              homeSquad,
+              awaySquad,
+              playerSquadId,
+              tactics,
+              options.managerTacticsByClub,
+            );
             const r = buildMatchEvent(fixture, homeSquad, awaySquad, sim);
             dayEvents.push(r.event);
             squadWrites.push({ league: leagueSlug, club: homeClub, squad: r.updatedHome });
@@ -321,7 +337,10 @@ export async function advanceOneDay(
           dayEvents.push(event);
           squadWrites.push({ league: leagueState.leagueSlug, club, squad: updatedSquad });
         } else {
-          const policy = resolveTrainingPolicy(meta, club, row.squadId);
+          const managerPolicy = options.managerTrainingByClub?.[row.squadId];
+          const policy = managerPolicy
+            ? { minEnergyToTrain: managerPolicy.minEnergyToTrain, intensity: managerPolicy.intensity }
+            : resolveTrainingPolicy(meta, club, row.squadId);
           const { event, updatedSquad } = buildTrainingEvent(row.squadId, squad, policy);
           dayEvents.push(event);
           squadWrites.push({ league: leagueState.leagueSlug, club, squad: updatedSquad });
@@ -346,7 +365,10 @@ export async function advanceOneDay(
             dayEvents.push(event);
             squadWrites.push({ league: meta.leagueSlug, club, squad: updatedSquad });
           } else {
-            const policy = resolveTrainingPolicy(meta, club, row.squadId);
+            const managerPolicy = options.managerTrainingByClub?.[row.squadId];
+            const policy = managerPolicy
+              ? { minEnergyToTrain: managerPolicy.minEnergyToTrain, intensity: managerPolicy.intensity }
+              : resolveTrainingPolicy(meta, club, row.squadId);
             const { event, updatedSquad } = buildTrainingEvent(row.squadId, squad, policy);
             dayEvents.push(event);
             squadWrites.push({ league: meta.leagueSlug, club, squad: updatedSquad });
@@ -427,6 +449,7 @@ export async function advanceOneDay(
       defaultRng,
       {
         excludePlayerSquadId: resolvedPlayerSquadId,
+        excludeManagedSquadIds: options.excludeManagedSquadIds,
         playerSellList: marketForTick.playerSellList,
         playerSquad: playerSquadForMarket,
       },
@@ -703,7 +726,12 @@ export async function advanceOneDay(
 
     // ── Determine next currentDate ─────────────────────────────────────────────
     const playerLeagueNewState = updatedActiveLeagues.find((l) => l.leagueSlug === meta.leagueSlug);
-    const newCurrentDate = seasonEnded ? (playerLeagueNewState?.start ?? nextDate) : nextDate;
+    // A shared world has one global calendar. Season rollover must not jump over
+    // dates while other leagues are still playing; their new season begins on its
+    // own configured date as the shared calendar continues day by day.
+    const newCurrentDate = options.preserveCalendarDate
+      ? nextDate
+      : seasonEnded ? (playerLeagueNewState?.start ?? nextDate) : nextDate;
 
     const updatedMeta = await saveService.updateMeta(saveId, {
       currentDate: newCurrentDate,

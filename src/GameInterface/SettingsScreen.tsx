@@ -9,7 +9,6 @@ import { fetchCurrentUser, logout, type CurrentUser } from "@/GameInterface/Auth
 interface SettingsOverlayProps {
   open: boolean;
   onClose: () => void;
-  /** When provided, shows a "Main Menu" action that returns to the save-selection screen. */
   onExitToMenu?: () => void;
 }
 
@@ -82,7 +81,16 @@ export function SettingsOverlay({ open, onClose, onExitToMenu }: SettingsOverlay
           </div>
         )}
 
-        {user && (
+        {user?.offline && (
+          <div className="mt-10 pt-6 border-t border-border text-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-emerald-400">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+              {t("settings.offlineMode")}
+            </span>
+          </div>
+        )}
+
+        {user && !user.offline && (
           <div className="mt-10 pt-6 border-t border-border flex items-center justify-between gap-4">
             <div className="min-w-0">
               <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{t("common.signedInAs")}</div>

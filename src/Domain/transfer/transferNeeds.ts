@@ -42,6 +42,11 @@ export function budgetTierFromBudget(budget: number): TransferBudgetTier {
   return "low";
 }
 
+/** Backward-compatible public name used by existing callers and tests. */
+export function budgetTierFromTransferBudget(budget: number): TransferBudgetTier {
+  return budgetTierFromBudget(budget);
+}
+
 function playersInBand(squad: Squad, band: MainRole): RosterPlayer[] {
   return squad.players.filter((p) => getMainRole(p.positions[0] ?? "CM") === band);
 }
@@ -201,14 +206,16 @@ export function findCandidates(
   need: TransferNeed,
   allSquads: Squad[],
   buyerSquadId: string,
-  excludeSellerSquadId?: string | null,
+  excludeSellerSquadId?: string | string[] | null,
 ): RosterPlayer[] {
   const cap = priceCapForTier(need.budgetTier);
   const out: RosterPlayer[] = [];
 
   for (const squad of allSquads) {
     if (squad.id === buyerSquadId) continue;
-    if (excludeSellerSquadId && squad.id === excludeSellerSquadId) continue;
+    if (Array.isArray(excludeSellerSquadId)
+      ? excludeSellerSquadId.includes(squad.id)
+      : excludeSellerSquadId && squad.id === excludeSellerSquadId) continue;
     for (const player of squad.players) {
       if (!playerMatchesBand(player, need.position)) continue;
       const rating = playerOverallRating(player);

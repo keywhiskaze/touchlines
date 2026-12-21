@@ -71,7 +71,7 @@ export const authRoutes = {
   "/api/auth/me": async (req: Request) => {
     const auth = getAuth(req);
     if (!auth) return Response.json({ error: "unauthorized" }, { status: 401 });
-    return Response.json({ id: auth.userId, email: auth.email });
+    return Response.json({ id: auth.userId, email: auth.email, offline: auth.offline ?? false });
   },
 
   "/api/auth/logout": async (req: Request) => {

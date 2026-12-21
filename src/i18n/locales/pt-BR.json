@@ -189,7 +189,7 @@
     "back": "Voltar"
   },
   "newGame": {
-    "startDate": "Data Inicial",
+    "startDate": "Data de Início",
     "creator": "Criador",
     "lastUpdated": "Última atualização",
     "official": "Oficial",
@@ -249,27 +249,47 @@
       "former-player": {
         "name": "Ex-jogador",
         "description": "Uma carreira premiada nos gramados te deu visão tática e respeito dos jogadores. Você conhece o jogo por dentro.",
-        "bonuses": ["Reputação inicial alta", "Melhor relação com jogadores", "Conhecimento tático"]
+        "bonuses": [
+          "Reputação inicial alta",
+          "Melhor relação com jogadores",
+          "Conhecimento tático"
+        ]
       },
       "young-prodigy": {
         "name": "Jovem Promessa",
         "description": "Recém-saído da escola de treinadores, cheio de ideias modernas e táticas inovadoras. Você tem tudo a provar.",
-        "bonuses": ["Métodos modernos de treino", "Bônus de desenvolvimento de jovens", "Aprendizado mais rápido"]
+        "bonuses": [
+          "Métodos modernos de treino",
+          "Bônus de desenvolvimento de jovens",
+          "Aprendizado mais rápido"
+        ]
       },
       "journeyman": {
         "name": "Treinador Veterano",
         "description": "Anos de experiência em vários clubes e divisões. Você já viu de tudo e se adaptou a cada situação.",
-        "bonuses": ["Táticas versáteis", "Experiência em adversidade", "Gestão financeira"]
+        "bonuses": [
+          "Táticas versáteis",
+          "Experiência em adversidade",
+          "Gestão financeira"
+        ]
       },
       "club-legend": {
         "name": "Lenda do Clube",
         "description": "Você subiu degrau por degrau no clube do coração, do time de base ao profissional. Esse é o seu destino.",
-        "bonuses": ["Confiança máxima da diretoria", "Apoio da torcida", "Conhecimento do clube"]
+        "bonuses": [
+          "Confiança máxima da diretoria",
+          "Apoio da torcida",
+          "Conhecimento do clube"
+        ]
       },
       "analyst": {
         "name": "Analista de Dados",
         "description": "Os números não mentem. Sua abordagem analítica revolucionou como você monta e gerencia equipes.",
-        "bonuses": ["Olheiros avançados", "Insights estatísticos", "Vantagem no mercado de transferências"]
+        "bonuses": [
+          "Olheiros avançados",
+          "Insights estatísticos",
+          "Vantagem no mercado de transferências"
+        ]
       }
     },
     "nationalities": {
@@ -326,7 +346,6 @@
     "chooseTerritory": "Escolha Seu Território",
     "territoryDescription": "Defina a base de sua dinastia. Selecione uma nação para desbloquear divisões profissionais locais e comece sua ascensão tática.",
     "searchTerritory": "Buscar território...",
-    "territoryProfile": "Perfil do Território",
     "teams": "Clubes",
     "divisions": "Divisões",
     "theSpirit": "O Espírito",
@@ -356,7 +375,6 @@
     "reviewSelection": "Revise suas seleções antes de iniciar sua jornada como técnico.",
     "database": "Banco de Dados",
     "manager": "Técnico",
-    "startDate": "Data de Início",
     "leagueSeason": "Temporada da Liga",
     "currently": "Selecionando Atualmente",
     "readyToBegin": "Pronto para",
@@ -458,7 +476,8 @@
     "english": "English",
     "portugueseBrazil": "Português (Brasil)",
     "mainMenu": "Menu Principal",
-    "mainMenuDescription": "Volte ao menu para carregar outro jogo salvo."
+    "mainMenuDescription": "Volte ao menu para carregar outro jogo salvo.",
+    "offlineMode": "Modo offline ativo"
   },
   "status": {
     "budget": "Orçamento",
@@ -730,7 +749,8 @@
     "subs": "Substituições",
     "debug": "Debug",
     "loadError": "Falha ao carregar resultado da partida.",
-    "noMatchOnDate": "Nenhuma partida agendada para esta data."
+    "noMatchOnDate": "Nenhuma partida agendada para esta data.",
+    "speed": "Velocidade"
   },
   "broadcast": {
     "teamLabel": "Time {{team}}",
@@ -1440,5 +1460,96 @@
     "screen": {
       "database": "Banco de Dados"
     }
+  },
+  "worlds": {
+    "title": "Mundos online compartilhados",
+    "subtitle": "Crie uma carreira compartilhada, convide outros treinadores e escolha seu clube.",
+    "refresh": "Atualizar",
+    "phaseNotice": "A simulação diária compartilhada está conectada às ligas do save selecionado. A cobertura global de ligas, as atualizações ao vivo e a interface completa de gerenciamento multiplayer ainda estão em desenvolvimento.",
+    "accountRequired": "É necessária uma conta online",
+    "accountRequiredDescription": "As carreiras locais offline continuam disponíveis. Entre com uma conta online para criar ou participar de um mundo compartilhado.",
+    "createTitle": "Criar mundo",
+    "worldName": "Nome do mundo",
+    "worldNamePlaceholder": "Meu mundo de futebol",
+    "startDate": "Data inicial",
+    "createWorld": "Criar mundo",
+    "joinTitle": "Entrar em um mundo",
+    "inviteToken": "Código de convite",
+    "invitePlaceholder": "Cole o código de convite recebido",
+    "joinWorld": "Entrar no mundo",
+    "yourWorlds": "Seus mundos",
+    "loading": "Carregando mundos…",
+    "loadFailed": "Não foi possível carregar os mundos.",
+    "requestFailed": "Não foi possível concluir a solicitação.",
+    "created": "Mundo criado.",
+    "joined": "Você entrou no mundo.",
+    "inviteCreated": "Convite para treinador criado.",
+    "clubSelected": "Clube selecionado.",
+    "inviteCopied": "Código de convite copiado.",
+    "copyFailed": "Não foi possível copiar o código. Selecione e copie manualmente.",
+    "back": "Voltar ao início",
+    "empty": "Você ainda não entrou em um mundo compartilhado.",
+    "date": "Data do mundo",
+    "members": "Membros",
+    "chooseClub": "Seu clube",
+    "chooseClubPlaceholder": "Escolha um clube",
+    "inviteManager": "Convidar treinador",
+    "inviteTokenCreated": "Compartilhe este código de convite de uso único",
+    "copyInvite": "Copiar convite",
+    "roles": {
+      "owner": "Proprietário do mundo",
+      "manager": "Treinador",
+      "observer": "Observador"
+    },
+    "status": {
+      "lobby": "Lobby",
+      "active": "Ativo",
+      "paused": "Pausado",
+      "archived": "Arquivado"
+    },
+    "selectCareer": "Carreira salva",
+    "selectCareerPlaceholder": "Escolha uma carreira salva",
+    "noCareer": "Primeiro crie uma carreira individual. Depois transforme esse save em um mundo compartilhado.",
+    "startWorld": "Iniciar mundo",
+    "advanceDay": "Simular próximo dia",
+    "pauseWorld": "Pausar mundo",
+    "resumeWorld": "Retomar mundo",
+    "worldStarted": "Mundo compartilhado iniciado.",
+    "worldPaused": "Mundo compartilhado pausado.",
+    "dayAdvanced": "O mundo avançou para {{date}}. Partidas simuladas: {{matches}}.",
+    "openDashboard": "Abrir painel do clube",
+    "closeDashboard": "Fechar painel",
+    "squad": "Elenco",
+    "player": "Jogador",
+    "position": "Posição",
+    "age": "Idade",
+    "standings": "Classificação",
+    "club": "Clube",
+    "fixtures": "Jogos",
+    "formation": "Formação",
+    "tacticalStyle": "Estilo tático",
+    "saveTactics": "Salvar táticas",
+    "tacticsSaved": "Táticas salvas.",
+    "trainingIntensity": "Intensidade do treino",
+    "minFitness": "Condicionamento mínimo para treinar",
+    "trainingLight": "Leve",
+    "trainingNormal": "Normal",
+    "trainingHeavy": "Pesado",
+    "saveTraining": "Salvar configurações de treino",
+    "trainingSaved": "Configurações de treino salvas.",
+    "cash": "Saldo em caixa",
+    "budget": "Orçamento de transferências",
+    "broadcasting": "Direitos de transmissão",
+    "commercial": "Receita comercial",
+    "followers": "Seguidores",
+    "totalRevenue": "Receita total",
+    "startingXI": "Time titular",
+    "startingXIHelp": "Escolha até 11 titulares. As vagas restantes serão preenchidas automaticamente pelo motor da partida.",
+    "inboxTitle": "Caixa de entrada",
+    "inboxEmpty": "Ainda não há mensagens.",
+    "unreadCount": "Não lidas: {{count}}",
+    "markRead": "Marcar como lida",
+    "inbox": "Caixa de entrada do mundo",
+    "unread": "não lidas"
   }
 }

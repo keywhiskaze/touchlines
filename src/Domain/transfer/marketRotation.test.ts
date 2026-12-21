@@ -119,6 +119,22 @@ describe("dailyMarketTick", () => {
     expect(JSON.stringify(a.updatedMarket)).toBe(JSON.stringify(b.updatedMarket));
   });
 
+  test("excludes every human-managed club from autonomous transfer needs", () => {
+    const squads = [
+      makeSquad("manager-one", [basePlayer({ id: "p0", name: "One" })]),
+      makeSquad("manager-two", [basePlayer({ id: "p1", name: "Two" })]),
+      makeSquad("ai", [basePlayer({ id: "p2", name: "AI" })]),
+    ];
+    const rng = () => 0;
+    const market = initMarketState(squads, rng);
+    const { updatedMarket } = dailyMarketTick(market, squads, "2025-01-01", rng, {
+      excludeManagedSquadIds: ["manager-one", "manager-two"],
+    });
+    expect(updatedMarket.profiles["manager-one"]).toBeUndefined();
+    expect(updatedMarket.profiles["manager-two"]).toBeUndefined();
+    expect(updatedMarket.profiles["ai"]).toBeDefined();
+  });
+
   test("excludes player squad from needs profiles and AI attempts", () => {
     const squads = [
       makeSquad("human", [basePlayer({ id: "p0", name: "H" })]),

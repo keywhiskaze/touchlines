@@ -149,6 +149,28 @@ describe("findCandidates", () => {
     expect(c.length).toBe(0);
   });
 
+  test("excludes multiple human-managed seller clubs", () => {
+    const playerOne = basePlayer({ id: "p-one", name: "One", positions: ["CM"] });
+    const playerTwo = basePlayer({ id: "p-two", name: "Two", positions: ["CM"] });
+    const sellerOne = makeSquad("manager-one", [playerOne]);
+    const sellerTwo = makeSquad("manager-two", [playerTwo]);
+    const need = {
+      position: "Midfielder" as const,
+      targetMin: 1,
+      targetMax: 20,
+      urgency: 1,
+      budgetTier: "high" as const,
+      intentType: "cover_need" as const,
+    };
+    const candidates = findCandidates(
+      need,
+      [sellerOne, sellerTwo, makeSquad("buyer", [])],
+      "buyer",
+      ["manager-one", "manager-two"],
+    );
+    expect(candidates).toHaveLength(0);
+  });
+
   test("excludes seller squad when excludeSellerSquadId is set", () => {
     const cm = basePlayer({ id: "cm", name: "CM", positions: ["CM"] });
     const seller = makeSquad("sell", [cm]);

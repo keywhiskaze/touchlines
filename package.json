@@ -1,11 +1,11 @@
 {
-  "name": "bun-react-template",
-  "version": "0.1.0",
+  "name": "keywhiskaze-football-manager",
+  "version": "0.2.0",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/brenosss/touchlines.git"
+    "url": "git+https://github.com/keywhiskaze/touchlines.git"
   },
   "type": "module",
   "scripts": {
@@ -19,7 +19,9 @@
     "lab": "bun --hot src/lab/server.ts",
     "mcp": "bun src/mcp/server.ts",
     "i18n:lint": "bun scripts/find-untranslated.ts",
-    "kits:generate": "bun scripts/generateStartKits.ts"
+    "kits:generate": "bun scripts/generateStartKits.ts",
+    "data:validate": "bun scripts/validate-world-data.ts",
+    "data:coverage": "bun scripts/report-world-data-coverage.ts"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.9",
@@ -45,5 +47,6 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "typescript": "^6.0.3"
-  }
+  },
+  "description": "Offline-first Turkish football management simulation based on TouchLines"
 }

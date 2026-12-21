@@ -16,9 +16,11 @@ import { clubSlugFromSquadId, squadIdToClubSlugMap } from "@/backend/squadIdReso
 import { authRoutes } from "@/backend/auth/routes";
 import { requireAuth, requireSaveOwner } from "@/backend/auth/middleware";
 import { listUserSaveIds } from "@/backend/auth/saveOwnership";
+import { worldRoutes } from "@/backend/worlds";
+import { resolveDatabaseDataDir } from "@/backend/DatabaseRegistry";
 
-const DATA_DIR       = new URL("../Data",            import.meta.url).pathname;
-const FORMATIONS_DIR = new URL("../Data/formations", import.meta.url).pathname;
+const DATA_DIR       = new URL("../example_data",            import.meta.url).pathname;
+const FORMATIONS_DIR = new URL("../example_data/formations", import.meta.url).pathname;
 
 export const apiRoutes = {
   ...authRoutes,
@@ -26,6 +28,7 @@ export const apiRoutes = {
   ...advanceDayRoutes,
   ...transferRoutes,
   ...inboxRoutes,
+  ...worldRoutes,
 
   // Public runtime config for the frontend. PostHog is only enabled when
   // POSTHOG_KEY is set — the project key is a public client token.
@@ -79,11 +82,27 @@ export const apiRoutes = {
     return new Response(file, { headers: { "content-type": "application/json" } });
   },
 
-  "/api/leagues": async () => {
-    const file = Bun.file(`${DATA_DIR}/leagueData.json`);
-    if (!(await file.exists()))
-      return new Response("[]", { headers: { "content-type": "application/json" } });
-    return new Response(file, { headers: { "content-type": "application/json" } });
+  "/api/leagues": async (req: Request) => {
+    try {
+      const databaseId = new URL(req.url).searchParams.get("databaseId") ?? undefined;
+      const dataDir = await resolveDatabaseDataDir(databaseId);
+      const file = Bun.file(`${dataDir}/leagueData.json`);
+      return new Response(file, { headers: { "content-type": "application/json" } });
+    } catch (error) {
+      return Response.json({ error: error instanceof Error ? error.message : "database not found" }, { status: 404 });
+    }
+  },
+
+  "/api/countries": async (req: Request) => {
+    try {
+      const databaseId = new URL(req.url).searchParams.get("databaseId") ?? undefined;
+      const dataDir = await resolveDatabaseDataDir(databaseId);
+      const file = Bun.file(`${dataDir}/countries.json`);
+      const countries = await file.json() as Record<string, unknown>;
+      return Response.json(Object.values(countries));
+    } catch (error) {
+      return Response.json({ error: error instanceof Error ? error.message : "database not found" }, { status: 404 });
+    }
   },
 
   "/api/squad/:league/:club": async () => {
@@ -100,10 +119,17 @@ export const apiRoutes = {
   ) => {
     const league = req.params.league!;
     let clubFile = req.params.club!;
+    let dataDir: string;
+    try {
+      const databaseId = new URL(req.url).searchParams.get("databaseId") ?? undefined;
+      dataDir = await resolveDatabaseDataDir(databaseId);
+    } catch (error) {
+      return Response.json({ error: error instanceof Error ? error.message : "database not found" }, { status: 404 });
+    }
 
     // Resolve numeric squadId to file slug
     if (/^\d+$/.test(clubFile)) {
-      const leagueFile = Bun.file(`${DATA_DIR}/leagueData.json`);
+      const leagueFile = Bun.file(`${dataDir}/leagueData.json`);
       if (await leagueFile.exists()) {
         const leagues = (await leagueFile.json()) as Array<{
           slug: string;
@@ -116,7 +142,7 @@ export const apiRoutes = {
       }
     }
 
-    const file = Bun.file(`${DATA_DIR}/squads/${league}/${clubFile}.json`);
+    const file = Bun.file(`${dataDir}/squads/${league}/${clubFile}.json`);
     if (!(await file.exists())) {
       return Response.json({ error: "club not found" }, { status: 404 });
     }

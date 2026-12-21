@@ -73,6 +73,10 @@ Build:
 bun run build
 ```
 
+## Keywhiskaze local-first fork
+
+This fork defaults to a local offline career: no email login is required. Saves are scoped to a local player identity on this device. Set `TOUCHLINES_OFFLINE_MODE=false` only if you intentionally configure the original authenticated online flow. Turkish (`tr`) is the default language; English and Brazilian Portuguese remain available. The project retains the upstream AGPL-3.0 license and notices.
+
 ## Configuration
 
 Bun auto-loads a `.env` file. Copy the template and fill in what you need:

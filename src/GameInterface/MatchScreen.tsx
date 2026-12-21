@@ -139,17 +139,22 @@ export function MatchScreen() {
     mySquadId: string;
     homeSquad: Squad;
     awaySquad: Squad;
+    worldId?: string;
+    worldRevision?: number;
   } | null>(null);
 
-  // Load match setup — team A requires saved tactics + 11-man lineup (see /api/match-setup?saveId=…)
+  // Load either a local career match or a fixture in a shared online world.
   useEffect(() => {
+    const worldId = new URLSearchParams(window.location.search).get("worldId");
     const session = loadSession();
-    if (!session?.saveId) {
+    if (!worldId && !session?.saveId) {
       setLoadError(t("match.noActiveSave"));
       return;
     }
 
-    const url = `/api/match-setup?saveId=${encodeURIComponent(session.saveId)}`;
+    const url = worldId
+      ? `/api/worlds/${encodeURIComponent(worldId)}/match-setup`
+      : `/api/match-setup?saveId=${encodeURIComponent(session!.saveId)}`;
 
     fetch(url)
       .then(async (r) => {
@@ -168,6 +173,8 @@ export function MatchScreen() {
           oppFormation: Formation;
           myLineup: string[];
           myTactics: TacticsSave;
+          opponentTactics?: TacticsSave | null;
+          world?: { id: string; revision: number };
         };
       })
       .then((data) => {
@@ -187,8 +194,9 @@ export function MatchScreen() {
         const tactics = data.myTactics;
         applyTeamTacticsConfig("A", tactics.tactical_style);
         applyTeamAttackConfig("A", tactics.tactical_style);
-        applyTeamTacticsConfig("B", DEFAULT_TACTICAL_STYLE);
-        applyTeamAttackConfig("B", DEFAULT_TACTICAL_STYLE);
+        const opponentStyle = data.opponentTactics?.tactical_style ?? DEFAULT_TACTICAL_STYLE;
+        applyTeamTacticsConfig("B", opponentStyle);
+        applyTeamAttackConfig("B", opponentStyle);
 
         const opponentPlayers = data.opponentSquad?.players ?? data.mySquad.players;
         const oppSlots = getFormationSlots(data.oppFormation as unknown as FormationShape, "attacking");
@@ -215,6 +223,8 @@ export function MatchScreen() {
           mySquadId: data.mySquadId,
           homeSquad,
           awaySquad,
+          worldId: data.world?.id,
+          worldRevision: data.world?.revision,
         };
 
         setTeamAMeta({
@@ -291,10 +301,46 @@ export function MatchScreen() {
 
       const session = loadSession();
       const saveId = session?.saveId;
-      const matchDate = session?.currentDate ?? "";
+      const matchContext = matchContextRef.current;
+      const matchDate = matchContext?.fixture.date ?? session?.currentDate ?? "";
 
       overlayTimerRef.current = setTimeout(() => {
         void (async () => {
+          if (matchContext?.worldId) {
+            try {
+              const gs = gameStateRef.current;
+              if (!gs || typeof matchContext.worldRevision !== "number") {
+                throw new Error("Shared-world match context is incomplete");
+              }
+              const playedMatch = buildPlayedMatchRecording(
+                gs,
+                matchContext.fixture,
+                matchContext.mySquadId,
+                matchContext.homeSquad,
+                matchContext.awaySquad,
+              );
+              const res = await fetch(`/api/worlds/${encodeURIComponent(matchContext.worldId)}/advance`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  expectedRevision: matchContext.worldRevision,
+                  idempotencyKey: `world-match:${matchContext.worldId}:${matchContext.fixture.id}`,
+                  playedMatch,
+                }),
+              });
+              if (!res.ok) {
+                const body = await res.json().catch(() => ({})) as { error?: string };
+                window.location.href = `/worlds?worldId=${encodeURIComponent(matchContext.worldId)}&error=${encodeURIComponent(body.error ?? "Match result could not be saved")}`;
+                return;
+              }
+              window.location.href = `/worlds?worldId=${encodeURIComponent(matchContext.worldId)}`;
+              return;
+            } catch (err) {
+              const message = err instanceof Error ? err.message : String(err);
+              window.location.href = `/worlds?worldId=${encodeURIComponent(matchContext.worldId)}&error=${encodeURIComponent(message)}`;
+              return;
+            }
+          }
           if (saveId) {
             try {
               const ctx = matchContextRef.current;
@@ -464,14 +510,21 @@ export function MatchScreen() {
               {paused ? t("match.play") : t("match.pause")}
             </button>
             <button
-              onClick={() => setGameSpeed((s) => (s === 1 ? 2 : 1))}
+              type="button"
+              onClick={() => setGameSpeed((speed) => {
+                const speeds: number[] = [0.5, 1, 2, 4, 8];
+                const current = speeds.indexOf(speed);
+                return speeds[(current + 1) % speeds.length] ?? 1;
+              })}
+              aria-label={`${t("match.speed")} ${gameSpeed}x`}
+              title={t("match.speed")}
               className={`flex items-center gap-1.5 px-4 py-2 rounded-lg border transition-all font-semibold text-sm cursor-pointer ${
-                gameSpeed === 2
+                gameSpeed !== 1
                   ? "bg-primary/20 text-primary border-primary/50"
                   : "bg-secondary/50 border-border hover:border-primary/50 text-foreground"
               }`}
             >
-              2×
+              {gameSpeed}×
             </button>
             <button
               onClick={handleOpenSubPanel}

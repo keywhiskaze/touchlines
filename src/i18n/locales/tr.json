@@ -1,0 +1,1558 @@
+{
+  "common": {
+    "continue": "Devam et",
+    "back": "Geri",
+    "save": "Kaydet",
+    "cancel": "İptal",
+    "close": "Kapat",
+    "loading": "Yükleniyor...",
+    "simulating": "Simüle ediliyor...",
+    "active": "Aktif",
+    "comingSoon": "Yakında",
+    "yes": "Evet",
+    "no": "Hayır",
+    "confirm": "Onayla",
+    "delete": "Sil",
+    "edit": "Düzenle",
+    "select": "Seç",
+    "search": "Ara",
+    "filter": "Filtrele",
+    "all": "Tümü",
+    "none": "Yok",
+    "total": "TOPLAM",
+    "today": "Bugün",
+    "yesterday": "Dün",
+    "tomorrow": "Yarın",
+    "minute_short": "dk",
+    "minute_apostrophe": "'",
+    "vs": "vs.",
+    "and": "ve",
+    "or": "veya",
+    "average": "Ort.",
+    "market": "Piyasa",
+    "min": "Min.",
+    "max": "Maks.",
+    "load": "Yükle",
+    "remove": "Kaldır",
+    "broadcast": "Yayın",
+    "team": "Takım",
+    "database": "Veri tabanı",
+    "manager": "Teknik direktör",
+    "territory": "Bölge",
+    "top": "Üst",
+    "season": "Sezon",
+    "club": "Kulüp",
+    "finances": "Finans",
+    "shots": "Şut",
+    "passes": "Pas",
+    "tackles": "Müdahale",
+    "interceptions": "Araya girme",
+    "noGoalsScored": "Gol atılmadı",
+    "noMatchResult": "Maç sonucu yok",
+    "cannotStartMatch": "Maç başlatılamıyor",
+    "loadingMatch": "Maç yükleniyor…",
+    "loadingMatchResult": "Maç sonucu yükleniyor…",
+    "redirectingToDashboard": "Ana ekrana yönlendiriliyor…",
+    "backToDashboard": "Ana ekrana dön",
+    "sizingPitch": "Saha hazırlanıyor…",
+    "waitingForAction": "Hamle bekleniyor…",
+    "saveLimitReached": "Kayıt sınırına ulaşıldı. Yeni kariyer açmak için eski bir kaydı sil.",
+    "signedInAs": "Oturum açan",
+    "signOut": "Çıkış yap",
+    "useADifferentEmail": "Başka e-posta kullan",
+    "version": "v0.1.0 ALPHA",
+    "loadingLeagues": "Ligler yükleniyor...",
+    "headlessEngine": "Arka plan motoru · görüntüleme yok · aynı kurallar",
+    "simulation": "Simülasyon",
+    "teamStats": "TAKIM İSTATİSTİKLERİ",
+    "topRatings": "EN YÜKSEK PUANLAR",
+    "scorers": "GOL KRALLIĞI",
+    "touchlines": "TOUCHLINES",
+    "sentTo": "Gönderilen",
+    "avgSkill": "Ortalama yetenek",
+    "heatmapMode": "Isı haritası modu",
+    "falloff": "Azalma",
+    "include": "Dahil et",
+    "nearAtk": "Hücum yakını",
+    "nearDef": "Savunma yakını",
+    "clickAnywhereOnPitch": "Değerlendirmek için sahada herhangi bir yere tıkla.",
+    "round": "Hafta",
+    "foot": "ayak",
+    "pts": "P",
+    "substitutedIn": "Oyuna girdi",
+    "removeFromSaleList": "Satış listesinden çıkar",
+    "ftMs": "MS",
+    "teamA": "A Takımı",
+    "teamB": "B Takımı",
+    "attack": "Hücum",
+    "defense": "Savunma",
+    "crowd": "Taraftar",
+    "linear": "Doğrusal",
+    "exp": "Üstel",
+    "radius": "Yarıçap",
+    "clear": "Temizle",
+    "milliseconds": "ms"
+  },
+  "landing": {
+    "navHome": "Ana sayfa",
+    "navPlay": "Oyna",
+    "navFeatures": "Özellikler",
+    "navFaq": "SSS",
+    "playNow": "Hemen oyna",
+    "heroBadge": "Futbol Menajerlik Oyunu",
+    "freeOpenSource": "Ücretsiz ve açık kaynak",
+    "starOnGithub": "GitHub'da yıldız ver",
+    "freeTagline": "Ücretsiz ve açık kaynak. AGPL-3.0 lisanslı.",
+    "heroHeadline1": "TouchLines",
+    "heroHeadline2": "Futbol Menajerliği",
+    "heroSubtitle": "Kulübünü seç, taktiğini belirle, transferlerini yap ve futbol dünyasında kendi hikâyeni yaz.",
+    "startYourLegacy": "Kariyerine başla",
+    "viewTrailer": "Tanıtım videosu",
+    "managersOnline": "Maç süresi",
+    "transferVolume": "Taktik tarzları",
+    "simEfficiency": "Dizilişler",
+    "matchSpeed": "Maç hızı",
+    "tacticaldominance": "Taktik kontrol",
+    "dominanceSubtitle": "Maçın gidişatını izle ve gerektiğinde taktiğine müdahale et.",
+    "tacticalDominance1": "Taktik",
+    "tacticalDominance2": "Kontrol",
+    "tacticalDescription": "Maç sırasında taktiğini değiştir. Takımının oyununa etkisini gör.",
+    "featureManage": "Kulübünü yönet",
+    "featureManageDesc": "Kulübünü başarıya taşımak için kararları sen ver.",
+    "featureManageTitle": "Taktiğini seç",
+    "featureManageDescription": "Pres, kontra atak, topa sahip olma ve dengeli oyun.",
+    "featureScout": "Yetenek keşfet",
+    "featureScoutDesc": "Genç oyuncuları bul, geliştir ve takımına kazandır.",
+    "featureScoutTitle": "Geleceğin yıldızını bul",
+    "featureScoutDescription": "Genç yetenekleri keşfet ve kariyerlerini yönet.",
+    "featureFinance": "Finansal yönetim",
+    "featureFinanceDesc": "Bütçeni yönet, transfer piyasasında doğru kararlar ver.",
+    "featureFinanceTitle": "Kulübünü büyüt",
+    "featureFinanceDescription": "Küçük bir kulübü zirveye taşı veya büyük kulübünü yönet.",
+    "featureArcade": "Maç simülasyonu",
+    "featureArcadeDesc": "Hızlı ve takip edilebilir maç simülasyonu.",
+    "featureArcadeTitle": "Maçın içinde ol",
+    "featureArcadeDescription": "Maçı izle, önemli anlarda müdahale et.",
+    "faqBase": "Bilgi merkezi",
+    "faqBaseSub": "Maç başlamadan önce bilmen gerekenler.",
+    "faqTitle1": "Sıkça",
+    "faqTitle2": "Sorulanlar",
+    "faqSubtitle": "Başlamadan önce kısa cevaplar.",
+    "faqQ1": "TouchLines nasıl bir oyun?",
+    "faqA1": "Kulüp yönetimi, taktik, transfer ve maç simülasyonuna odaklanan bir futbol menajerlik oyunudur.",
+    "faqQ2": "Bir maç ne kadar sürer?",
+    "faqA2": "Maçlar hızlandırılmış simülasyonla kısa sürede tamamlanır.",
+    "faqQ3": "Her şeyi tek tek yönetmem gerekir mi?",
+    "faqA3": "Hayır. İstersen bazı işleri ekibine devredebilirsin.",
+    "faqQ4": "Hangi kulübü yönetebilirim?",
+    "faqA4": "Veri tabanında bulunan oynanabilir kulüpler arasından seçim yapabilirsin.",
+    "faqQ5": "Oyuncular nasıl gelişir?",
+    "faqA5": "Antrenman, maç süresi, performans ve yaş gelişimi etkiler.",
+    "faqQ6": "Çok oyunculu mod var mı?",
+    "faqA6": "Mevcut temel sürüm tek oyunculu kariyere odaklanır.",
+    "readyKick": "Başlamaya hazır mısın?",
+    "readyKick1": "Kariyerine",
+    "readyKick2": "Başla",
+    "joinArcadeRevolution": "Kulübünü seç. Taktiğini belirle. Hikâyeni yaz.",
+    "readySubtitle": "Futbol dünyasında kendi yolunu çiz.",
+    "liveMatchEngine": "Canlı maç motoru",
+    "startPlayingFree": "Ücretsiz oynamaya başla",
+    "availableOn": "Şu platformlarda",
+    "soon": "Yakında",
+    "mobileComingSoon": "Mobil sürüm yakında",
+    "footerText": "Bağımsız futbol menajerlik simülasyonu",
+    "openSourceNote": "Açık kaynak proje",
+    "viewSource": "Kaynak kodunu gör",
+    "licensedUnder": "Lisans:",
+    "termsOfService": "Kullanım koşulları",
+    "privacyPolicy": "Gizlilik politikası",
+    "support": "Destek",
+    "pressKit": "Basın kiti"
+  },
+  "startScreen": {
+    "footballSimulation": "Futbol simülasyonu",
+    "newGame": "Yeni kariyer",
+    "loadGame": "Kariyer yükle",
+    "settings": "Ayarlar",
+    "savedGames": "Kayıtlı kariyerler",
+    "backButton": "Geri",
+    "noSavedGames": "Kayıtlı kariyer bulunamadı.",
+    "load": "Yükle",
+    "delete": "Sil",
+    "back": "Geri"
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "subtitle": "Oyun tercihlerini düzenle",
+    "language": "Dil",
+    "languageDescription": "Oyunda kullanılacak dili seç.",
+    "english": "İngilizce",
+    "portugueseBrazil": "Brezilya Portekizcesi",
+    "mainMenu": "Ana menü",
+    "mainMenuDescription": "Kayıt seçme ekranına dön.",
+    "offlineMode": "Çevrimdışı mod etkin"
+  },
+  "nav": {
+    "squad": "Kadro",
+    "tactics": "Taktikler",
+    "formation": "Diziliş",
+    "development": "Gelişim",
+    "finances": "Finans",
+    "staff": "Personel",
+    "leagues": "Ligler",
+    "transfers": "Transferler",
+    "scout": "Scout",
+    "stats": "İstatistikler",
+    "inbox": "Gelen kutusu",
+    "settings": "Ayarlar",
+    "training": "Antrenman",
+    "restDay": "Dinlenme günü",
+    "vsOpponent": "{{opponent}} ile karşılaşma"
+  },
+  "match": {
+    "lastMinuteSubs": "Son dakika değişiklikleri",
+    "shots": "Şutlar",
+    "tackles": "Müdahaleler",
+    "interceptions": "Araya girmeler",
+    "venue": "Stadyum",
+    "noActiveSave": "Açık kariyer kaydı yok.",
+    "play": "Başlat",
+    "pause": "Duraklat",
+    "subs": "Değişiklikler",
+    "debug": "Hata ayıklama",
+    "loadError": "Maç sonucu yüklenemedi.",
+    "noMatchOnDate": "Bu tarihte maç planlanmamış.",
+    "speed": "Hız"
+  },
+  "leagues": {
+    "title": "Ligler",
+    "table": "Puan durumu",
+    "fixtures": "Fikstür",
+    "results": "Sonuçlar",
+    "position": "Sıra",
+    "club": "Kulüp",
+    "played": "O",
+    "won": "G",
+    "drawn": "B",
+    "lost": "M",
+    "goalsFor": "AG",
+    "goalsAgainst": "YG",
+    "goalDifference": "AV",
+    "points": "P",
+    "rank": "#",
+    "matches": "Maç",
+    "lastFive": "Son 5",
+    "noFixtureData": "Bu lig için fikstür verisi yok.",
+    "matchday": "{{round}}. hafta",
+    "vs": "vs.",
+    "selectLeague": "Lig seç",
+    "searchLeaguesPlaceholder": "Lig ara…",
+    "loadingLeagues": "Ligler yükleniyor...",
+    "substitutions": "Oyuncu değişiklikleri",
+    "playerTable": {
+      "player": "Oyuncu",
+      "rating": "Puan",
+      "goals": "G",
+      "assists": "A",
+      "shots": "Şut",
+      "passAccuracy": "Pas %",
+      "tackles": "Müd.",
+      "interceptions": "Araya girme"
+    }
+  },
+  "squad": {
+    "title": "Kadro",
+    "fit": "Hazır",
+    "injured": "Sakat",
+    "suspended": "Cezalı",
+    "averageRating": "Ortalama puan",
+    "totalSalary": "Toplam maaş",
+    "totalValue": "Toplam değer"
+  },
+  "transfers": {
+    "title": "Transferler",
+    "incoming": "Gelen transferler",
+    "outgoing": "Giden transferler",
+    "makeOffer": "Teklif yap",
+    "yourPlayer": "Oyuncun",
+    "complete": "Tamamlandı",
+    "rejected": "Reddedildi",
+    "offerAccepted": "Teklif kabul edildi",
+    "offerRejected": "Teklif reddedildi",
+    "fee": "Bonservis",
+    "wage": "Maaş",
+    "contract": "Sözleşme",
+    "availableBudget": "Kullanılabilir bütçe",
+    "estValue": "Tahmini değer",
+    "insufficientBudget": "Teklif yapmak için yeterli bütçen yok.",
+    "sendOffer": "Teklif gönder",
+    "sending": "Gönderiliyor…",
+    "myTransfers": "Transferlerim",
+    "worldTransfers": "Dünya transferleri",
+    "forSale": "Satılık",
+    "loadingTransfers": "Transferler yükleniyor…",
+    "noTransfers": "Kulübünle ilgili transfer hareketi yok.",
+    "totalSpent": "Toplam harcama",
+    "totalEarned": "Toplam gelir",
+    "netBalance": "Net bakiye",
+    "worldTransfersCard": "Yapay zekâ ve diğer kulüpler",
+    "rejectReasons": {
+      "squadDepth": "Kadronun derinliği yetersiz.",
+      "playerImportant": "Oyuncu takım için çok önemli.",
+      "offerTooLow": "Teklif edilen bonservis bedeli düşük.",
+      "clubRejected": "Kulüp teklifi reddetti."
+    },
+    "acceptReasons": {
+      "strongOffer": "Teklif oldukça cazip.",
+      "willingToSell": "Kulüp oyuncuyu satmaya istekli.",
+      "financial": "Kulüp mali durumu nedeniyle teklifi kabul etti."
+    },
+    "acceptedSummary": "{{name}}, {{fee}} bedelle kadrona katıldı.",
+    "mySellList": {
+      "title": "Satış listem",
+      "listForSale": "Satış listesine ekle",
+      "listedForSale": "Satış listesinde",
+      "sellingPriority": "Satış önceliği",
+      "loadingError": "Satış listesi yüklenirken sorun oluştu.",
+      "updateError": "Liste güncellenemedi. Tekrar dene.",
+      "noSaveLoaded": "Yüklü kariyer yok.",
+      "loading": "Satış listen yükleniyor…",
+      "retry": "Tekrar dene",
+      "instructions": {
+        "part1": "Satış listesinde oyuncu yok. Ana ekrana git, kadrodan bir oyuncu seç ve",
+        "listForSale": "Satış listesine ekle",
+        "part2": "seçeneğini kullanarak buraya ekle."
+      }
+    }
+  },
+  "unsupportedScreen": {
+    "title": "Desteklenmeyen ekran",
+    "description": "Bu ekran henüz desteklenmiyor.",
+    "back": "Geri",
+    "home": "Ana sayfa",
+    "comingSoon": "Yakında",
+    "badge": "Ekran uyumsuzluğu",
+    "minimum": "Gerekli minimum",
+    "current": "Mevcut cihaz"
+  },
+  "status": {
+    "budget": "Bütçe",
+    "unread": "Okunmamış",
+    "players": "Oyuncular"
+  },
+  "seasonEnd": {
+    "seasonComplete": "Sezon tamamlandı",
+    "champions": "Şampiyon!",
+    "bestPlayer": "En iyi oyuncu",
+    "topScorer": "Gol kralı",
+    "mostAssists": "En çok asist",
+    "avgRating": "Ortalama puan",
+    "goals": "Goller",
+    "assists": "Asistler",
+    "yourSeasonSummary": "Sezon özeti",
+    "finalPosition": "Sezon sıralaması",
+    "matches": "Maçlar",
+    "wins": "Galibiyet",
+    "draws": "Beraberlik",
+    "losses": "Mağlubiyet",
+    "viewFullStandings": "Puan durumunun tamamı",
+    "continueNextSeason": "Sonraki sezona geç",
+    "2ndPlace": "İkinci",
+    "3rdPlace": "Üçüncü",
+    "champion": "Şampiyon",
+    "pts": "P"
+  },
+  "fired": {
+    "youveFired": "Görevine son verildi!",
+    "boardTerminated": "{{club}} yönetimi sözleşmeni feshetme kararı aldı.",
+    "boardTerminated2": "{{club}} yönetimi sözleşmeni feshetme kararı aldı.",
+    "chairmanQuote": "- Kulüp Başkanı",
+    "tenure": "Görev süresi",
+    "matches": "Maçlar",
+    "winRate": "Galibiyet oranı",
+    "finalPosition": "Son sıralama",
+    "wins": "Galibiyet",
+    "draws": "Beraberlik",
+    "losses": "Mağlubiyet",
+    "achievementsDuringTenure": "Görev süresindeki başarılar",
+    "returnToMenu": "Ana menüye dön",
+    "findNewClub": "Yeni kulüp bul"
+  },
+  "comingSoon": {
+    "comingSoonTitle": "Yakında",
+    "comingSoon": "Yakında",
+    "underDevelopment": "Bu özellik hâlâ geliştiriliyor. Daha sonra tekrar kontrol et.",
+    "stillBeingBuilt": "Bu özellik hâlâ geliştiriliyor. Daha sonra tekrar kontrol et.",
+    "tactics": "Taktikler",
+    "tacticsDesc": "Oyun planını, pres tetikleyicilerini ve hücum talimatlarını belirle.",
+    "formation": "Diziliş",
+    "formationDesc": "Oyuncuları sahada konumlandır ve özel dizilişler oluştur.",
+    "finances": "Finans",
+    "financesDesc": "Kulüp bütçeni, sponsorlukları ve gelir kaynaklarını yönet.",
+    "staff": "Personel",
+    "staffDesc": "Kulübünü geliştirmek için antrenör, fizyoterapist ve scout işe al.",
+    "stats": "İstatistikler",
+    "statsDesc": "Oyuncu ve takım performansını ayrıntılı incele."
+  },
+  "playerScreen": {
+    "loadingPlayer": "Oyuncu yükleniyor...",
+    "playerNotFound": "Oyuncu bulunamadı.",
+    "currentTeam": "Mevcut takım",
+    "openSquadPage": "Kadro sayfasını aç →",
+    "makeOffer": "Teklif yap",
+    "backToSquad": "Kadroya dön"
+  },
+  "tactics": {
+    "tacticalStyle": "Taktik anlayışı",
+    "selectStyle": "Taktik anlayışı seç",
+    "buildUp": "Oyun kurma",
+    "pressing": "Pres",
+    "defensiveLine": "Defans çizgisi",
+    "width": "Genişlik",
+    "offsideTrap": "Ofsayt taktiği",
+    "strengths": "Güçlü yönler",
+    "weaknesses": "Zayıf yönler",
+    "styles": {
+      "counter_attack": {
+        "label": "Kontra atak",
+        "description": "Geride bekle, baskıyı karşıla ve topu kazandığın anda hızla hücuma çık.",
+        "strengths": [
+          "Savunma güvenliği",
+          "Kontra ataklarda tehlikeli",
+          "Düşük hata riski"
+        ],
+        "weaknesses": [
+          "Düşük topa sahip olma",
+          "Rakibe alan bırakır",
+          "Hücumda hız gerektirir"
+        ]
+      },
+      "high_press": {
+        "label": "Önde pres",
+        "description": "Rakip yarı sahada topa baskı yap ve rakip kaleye yakın bölgede topu kazan.",
+        "strengths": [
+          "Tehlikeli bölgelerde top kazanır",
+          "Rakibin oyun kurmasını bozar"
+        ],
+        "weaknesses": [
+          "Uzun toplara karşı açık verir",
+          "Yüksek kondisyon gerektirir",
+          "Savunma çizgisi risklidir"
+        ]
+      },
+      "possession": {
+        "label": "Topa sahip olma",
+        "description": "Topu koru, sabırlı pas yap ve boşlukları ara. Dar ve kontrollü yerleşim kullan.",
+        "strengths": [
+          "Top kontrolü",
+          "Oyunun temposunu belirler",
+          "Düşük riskli paslaşma"
+        ],
+        "weaknesses": [
+          "Pozisyon üretimi yavaş olabilir",
+          "Kontra ataklara açık"
+        ]
+      },
+      "direct_play": {
+        "label": "Direkt oyun",
+        "description": "Uzun paslar ve kanat hücumlarıyla topu hızla ileri taşı.",
+        "strengths": [
+          "Hızlı geçişler",
+          "Kanatları etkili kullanır",
+          "Presle durdurulması zordur"
+        ],
+        "weaknesses": [
+          "Pas isabeti düşebilir",
+          "Santrfor yalnız kalabilir",
+          "Orta saha kontrolü azalır"
+        ]
+      },
+      "balanced": {
+        "label": "Dengeli",
+        "description": "Aşırıya kaçma. Sağlam savunma, ölçülü oyun kurma ve dengeli hücum genişliği.",
+        "strengths": [
+          "Belirgin bir zayıflığı yok",
+          "Her rakibe uyum sağlayabilir"
+        ],
+        "weaknesses": [
+          "Tek bir alanda öne çıkmaz",
+          "Oyunun hiçbir bölümüne tam hâkim olmayabilir"
+        ]
+      }
+    },
+    "buildUpStyles": {
+      "possession": "Pas oyunu",
+      "balanced": "Dengeli",
+      "direct": "Direkt"
+    },
+    "pressingStyles": {
+      "low_block": "Derin savunma",
+      "mid_block": "Orta blok",
+      "high_press": "Önde pres"
+    },
+    "defensiveLines": {
+      "deep": "Geride",
+      "normal": "Normal",
+      "high": "Önde"
+    },
+    "widths": {
+      "narrow": "Dar",
+      "normal": "Normal",
+      "wide": "Geniş"
+    }
+  },
+  "formations": {
+    "title": "Diziliş",
+    "subtitle": "Diziliş ve taktikler",
+    "subtitleTactics": "ve taktikler",
+    "subtitleHelp": "Diziliş oyuncuların nerede oynayacağını, taktik ise nasıl davranacağını belirler. Değişiklikleri kariyerine kaydet.",
+    "selectFormation": "Diziliş seç",
+    "formationInfo": "Diziliş bilgisi",
+    "formationPicker": "Diziliş seçimi",
+    "autoFill": "Otomatik doldur",
+    "autoPosition": "Otomatik yerleştir",
+    "playerSwap": "Oyuncu değiştir",
+    "backToSquad": "Kadroya dön",
+    "noFormations": "Yüklü diziliş yok.",
+    "saving": "Kaydediliyor…",
+    "saved": "Kaydedildi!",
+    "starting11": "İlk 11",
+    "bench": "Yedekler",
+    "selectPlayerForSlot": "Bu pozisyon için oyuncu seç",
+    "currentStartingLineup": "Mevcut ilk 11",
+    "clickSlotHint": "Sahada bir pozisyona tıkla, ardından oyuncu seç.",
+    "emptySlotTapToFill": "Boş pozisyon, doldurmak için dokun.",
+    "noBenchPlayers": "Yedek oyuncu yok.",
+    "playersInStartingLineup": "İlk 11'de {{count}} oyuncu",
+    "playersOnBench": "Yedek kulübesinde {{count}} oyuncu",
+    "preview": "Ön izleme",
+    "clickPositionHint": "Oyuncuları değiştirmek için pozisyona tıkla.",
+    "outOfPosition": "Pozisyonu dışında",
+    "outOfPositionPrimary": "Pozisyonu dışında. Asıl pozisyon: {{position}} ({{role}})",
+    "rating": "Puan",
+    "energy": "Enerji",
+    "blurbs": {
+      "4-3-3": "Üç hücum oyuncusu, orta saha kontrolü ve savunma dengesi.",
+      "4-4-2": "Orta sahada dengeli dörtlü ve çift santrfor.",
+      "3-5-2": "Beş orta saha oyuncusu top kontrolü sağlar, kanat bekleri genişlik verir."
+    }
+  },
+  "attributes": {
+    "title": "Oyuncu özellikleri",
+    "groups": {
+      "technical": "Teknik",
+      "mental": "Zihinsel",
+      "physical": "Fiziksel",
+      "gk": "Kaleci"
+    },
+    "passing": {
+      "label": "Pas",
+      "description": "Kısa ve orta mesafeli pasları ne kadar isabetli kullandığı."
+    },
+    "dribbling": {
+      "label": "Dripling",
+      "description": "Topla rakiplerini geçme ve bire bir mücadele becerisi."
+    },
+    "finishing": {
+      "label": "Bitiricilik",
+      "description": "Gol fırsatlarını gole çevirme becerisi."
+    },
+    "vision": {
+      "label": "Vizyon",
+      "description": "Hücum fırsatlarını görme ve doğru pası seçme becerisi."
+    },
+    "pressing": {
+      "label": "Pres",
+      "description": "Topu kazanmak için doğru anı sezme ve baskı yapma becerisi."
+    },
+    "speed": {
+      "label": "Hız",
+      "description": "Sahadaki en yüksek koşu hızı."
+    },
+    "acceleration": {
+      "label": "Hızlanma",
+      "description": "En yüksek hıza ne kadar çabuk ulaştığı."
+    },
+    "stamina": {
+      "label": "Dayanıklılık",
+      "description": "Maç boyunca enerjisini koruyabilme kapasitesi."
+    },
+    "strength": {
+      "label": "Güç",
+      "description": "İkili mücadelelerdeki fiziksel kuvvet."
+    },
+    "tackling": {
+      "label": "Müdahale",
+      "description": "Top kapma ve müdahale başarısı."
+    },
+    "reflex": {
+      "label": "Refleks",
+      "description": "Yakın mesafeli şutlarda kalecinin tepki hızı."
+    },
+    "jump": {
+      "label": "Sıçrama",
+      "description": "Kalecinin uzanma ve yüksek toplara çıkma kapasitesi."
+    },
+    "heading": {
+      "label": "Kafa vuruşu",
+      "description": "Hava topları ve kafa vuruşlarındaki başarı."
+    }
+  },
+  "roles": {
+    "main": {
+      "GK": "Kaleci",
+      "Defender": "Defans",
+      "Midfielder": "Orta saha",
+      "Forward": "Forvet"
+    },
+    "abbr": {
+      "GK": "KL",
+      "Defender": "DEF",
+      "Midfielder": "OS",
+      "Forward": "F"
+    },
+    "groups": {
+      "GK": "Kaleciler",
+      "Defender": "Defans oyuncuları",
+      "Midfielder": "Orta saha oyuncuları",
+      "Forward": "Forvetler"
+    }
+  },
+  "stats": {
+    "matchStatistics": "Maç istatistikleri",
+    "team": "Takım {{team}}",
+    "headers": {
+      "G": "Gol",
+      "SH": "Şut",
+      "PA": "Deneme pası",
+      "PC": "İsabetli pas",
+      "ACC": "Pas isabeti",
+      "TB": "Ara pas denemesi",
+      "TBC": "Başarılı ara pas",
+      "TBPCT": "Ara pas isabeti %",
+      "TK": "Kazanılan top",
+      "IN": "Araya girme",
+      "POS": "Poz.",
+      "NAME": "İsim",
+      "AGE": "Yaş",
+      "AVG": "Ort.",
+      "SALARY": "Maaş",
+      "VALUE": "Değer",
+      "RATING": "Puan"
+    },
+    "lab": {
+      "avgGoals": "Ort. gol",
+      "avgXG": "Ort. xG",
+      "avgShots": "Ort. şut",
+      "avgAssists": "Ort. asist",
+      "avgTackles": "Ort. müdahale",
+      "avgIntercept": "Ort. araya girme",
+      "dribblesWon": "Başarılı dripling",
+      "dribblesLost": "Kaybedilen dripling",
+      "looseBallsWon": "Kazanılan sahipsiz top",
+      "throughBalls": "Ara pas",
+      "throughBallCompletion": "Ara pas isabeti %"
+    },
+    "subbedOff": "{{minute}}. dakikada oyundan çıktı"
+  },
+  "inbox": {
+    "title": "Gelen kutusu",
+    "noMessages": "Henüz mesaj yok.",
+    "noMessagesInView": "Bu görünümde mesaj yok.",
+    "selectMessage": "Okumak için bir mesaj seç.",
+    "loadingMessages": "Mesajlar yükleniyor…",
+    "emptyState": "Henüz mesaj yok. Günleri ilerlettikten sonra tekrar kontrol et.",
+    "unread": "Okunmamış",
+    "markAllRead": "Tümünü okundu işaretle",
+    "signedFrom": "Gönderen",
+    "soldTo": "Satıldığı kulüp",
+    "transferInBody": "{{player}}, {{date}} tarihinde kulübe katıldı.",
+    "transferOutBody": "{{player}}, {{date}} tarihinde kulüpten ayrıldı.",
+    "categories": {
+      "development": "Gelişim",
+      "transfer_in": "Gelen transfer",
+      "transfer_out": "Giden transfer"
+    },
+    "developmentLevelUpOne": "{{player}} bugün bir özelliğini geliştirdi.",
+    "developmentLevelUpMany": "{{player}} bugün {{count}} özelliğini geliştirdi."
+  },
+  "finances": {
+    "alerts": "Finansal uyarılar",
+    "warnings": {
+      "negativeBudgetTitle": "Eksi bütçe",
+      "negativeBudget": "Kulübün borçta. Oyuncu satmayı veya giderleri azaltmayı değerlendir.",
+      "heavyLossesTitle": "Yüksek tahmini zarar",
+      "heavyLosses": "Tahmini haftalık zarar yüksek. Takımın maaş yükünü gözden geçir.",
+      "weeklyLossTitle": "Tahmini haftalık zarar",
+      "weeklyLoss": "Giderler beklenen gelirleri aşıyor. Yakından takip et.",
+      "highWagesTitle": "Yüksek maaş gideri",
+      "highWages": "Oyuncu maaşları yıllık gelirin %{{ratio}} kadarını oluşturuyor. Yüksek maliyetli oyuncuları değerlendirebilirsin."
+    }
+  },
+  "warnings": {
+    "finances": {
+      "inDebt": "Kulübün borçta. Oyuncu satmayı veya giderleri azaltmayı değerlendir.",
+      "weeklyLosses": "Tahmini haftalık zarar yüksek. Takımın maaş yükünü gözden geçir.",
+      "expensesExceed": "Giderler beklenen gelirleri aşıyor. Yakından takip et."
+    },
+    "development": {
+      "ageDecline": "Yaş nedeniyle fiziksel özellikler geriliyor",
+      "reduceLoad": "Maç yükünü azaltmayı değerlendir",
+      "lowMorale": "Düşük moral gelişimi olumsuz etkiliyor",
+      "poorFitness": "Düşük kondisyon sakatlık riskini artırır ve gelişimi yavaşlatır",
+      "noMatchTime": "Maç süresi yok, gelişim durmuş durumda"
+    },
+    "errors": {
+      "loadFailed": "Yükleme başarısız",
+      "saveFailed": "Kaydetme başarısız"
+    }
+  },
+  "development": {
+    "title": "Gelişim",
+    "subtitle": "Oyuncularının ilerlemesini takip et",
+    "trainingIntensity": "Antrenman yoğunluğu",
+    "minEnergyToTrain": "Antrenman için gereken minimum enerji",
+    "statusTitle": "Durum",
+    "noConcerns": "Şu an bir sorun görünmüyor",
+    "progressingExpected": "Gelişim beklendiği gibi ilerliyor",
+    "warningsTitle": "Uyarılar",
+    "intensities": {
+      "low": "Düşük",
+      "normal": "Normal",
+      "high": "Yüksek"
+    },
+    "attributesTitle": "Özellikler",
+    "attributesPrimary": "Birincil",
+    "attributesSecondary": "İkincil",
+    "developmentProgress": "Gelişim",
+    "profileAge": "Yaş",
+    "profilePhase": "Aşama",
+    "profileStatus": "Gelişim durumu",
+    "phaseLabels": {
+      "developing": "Gelişiyor",
+      "approachingPeak": "Zirveye yaklaşıyor",
+      "atPeak": "Zirvede",
+      "declining": "Geriliyor"
+    },
+    "statusLabels": {
+      "improving": "İyileşiyor",
+      "stable": "Sabit",
+      "declining": "Geriliyor"
+    },
+    "summaryTitle": "Gelişim özeti",
+    "roleFocusTitle": "Rol odağı",
+    "roleFocusPrimary": "Birincil",
+    "roleFocusSecondary": "İkincil",
+    "roleFocusLimited": "Sınırlı",
+    "recentFormTitle": "Son form",
+    "trendingUpward": "Yükselişte",
+    "holdingSteady": "İstikrarlı",
+    "trendingDownward": "Düşüşte",
+    "trainingSetupTitle": "Antrenman ayarları",
+    "trainingSetupDescription": "Dinlenme günlerinde kulübüne uygulanır. Yalnızca enerji sınırını karşılayan oyuncular çalışır; yoğunluk gelişimi ve yorgunluğu etkiler.",
+    "minEnergyLabel": "Antrenman için minimum enerji",
+    "minEnergyHint": "0–100 kondisyon. Altında kalan oyuncular antrenmana katılmaz.",
+    "intensityLabel": "Yoğunluk",
+    "intensityLight": "Hafif",
+    "intensityLightHint": "Daha düşük yük, daha yavaş gelişim",
+    "intensityNormal": "Normal",
+    "intensityNormalHint": "Dengeli",
+    "intensityHeavy": "Ağır",
+    "intensityHeavyHint": "Daha fazla gelişim, daha çok yorgunluk",
+    "trainingDpHint": "21 yaş altı oyuncular antrenmandan tam gelişim alır; 21–30 yaş arası yarım, 30 yaş üstü gelişim almaz. Ağır yoğunluk en yüksek katkıyı sağlar.",
+    "unsavedChanges": "Kaydedilmemiş değişiklikler var.",
+    "savedToFile": "Kariyer dosyana kaydedildi.",
+    "savingButton": "Kaydediliyor…",
+    "saveButton": "Kaydet"
+  },
+  "dashboard": {
+    "playerCard": {
+      "value": "Değer",
+      "salary": "Maaş",
+      "energy": "Enerji",
+      "attributes": "Özellikler",
+      "attack": "Hücum",
+      "speed": "Hız",
+      "passing": "Pas",
+      "defense": "Savunma",
+      "goalkeeping": "Kalecilik",
+      "rightFoot": "Sağ",
+      "leftFoot": "Sol",
+      "yearsOld": "yaşında"
+    },
+    "squadTable": {
+      "noSquadData": "Kadro verisi yok.",
+      "pos": "Poz.",
+      "name": "İsim",
+      "age": "Yaş",
+      "avg": "Ort.",
+      "energy": "Enerji",
+      "phase": "Aşama",
+      "train": "Antrenman",
+      "moral": "Moral",
+      "salary": "Maaş",
+      "value": "Değer",
+      "goals": "G",
+      "assists": "A",
+      "rating": "Puan",
+      "bad": "Kötü",
+      "poor": "Zayıf",
+      "ok": "Orta",
+      "good": "İyi",
+      "top": "Çok iyi",
+      "fit": "Hazır",
+      "injured": "Sakat",
+      "suspended": "Cezalı"
+    },
+    "assistsLabel": "asist",
+    "clubSidebar": {
+      "manager": "Teknik direktör",
+      "board": "Yönetim",
+      "fans": "Taraftar",
+      "removeFromSale": "Satış listesinden çıkar",
+      "listForSale": "Satış listesine koy",
+      "budget": "Bütçe",
+      "squad": "Kadro",
+      "nextMatch": "Sonraki maç",
+      "noMatchScheduled": "Henüz maç planlanmadı",
+      "viewFullSquad": "Tüm kadroyu gör",
+      "players": "oyuncu",
+      "home": "İç saha",
+      "away": "Deplasman"
+    },
+    "squadRosterTable": {
+      "noPlayers": "Bu kadroda oyuncu yok.",
+      "pos": "Poz.",
+      "name": "İsim",
+      "age": "Yaş",
+      "avg": "Ort.",
+      "salary": "Maaş",
+      "value": "Değer",
+      "goals": "G",
+      "rating": "Puan",
+      "action": "İşlem",
+      "offer": "Teklif",
+      "yourPlayer": "Oyuncun",
+      "makeOffer": "Teklif yap",
+      "players": "oyuncu",
+      "fit": "Hazır",
+      "injured": "Sakat",
+      "suspended": "Cezalı"
+    }
+  },
+  "squadScreen": {
+    "loadingSquad": "Kadro yükleniyor...",
+    "squadNotFound": "Kadro bulunamadı.",
+    "players": "oyuncu"
+  },
+  "matchPreview": {
+    "title": "Maç ön izlemesi",
+    "venue": "Stadyum",
+    "weather": "Hava durumu",
+    "kickoff": "Başlama",
+    "kickoffTime": "20:00",
+    "officials": "Görevliler",
+    "referee": "Hakem",
+    "startingXI": "İlk 11",
+    "bench": "Yedekler",
+    "substitutes": "Yedek",
+    "noLineupSet": "Diziliş belirlenmedi",
+    "noBenchPlayers": "Yedek oyuncu bulunamadı.",
+    "style": "Oyun tarzı",
+    "lastMinuteSubs": "Son dakika değişiklikleri",
+    "loadingMatchPreview": "Maç ön izlemesi yükleniyor…",
+    "cannotLoadMatchSetup": "Maç hazırlığı yüklenemedi",
+    "noMatchToday": "Bugün maç yok",
+    "redirectingToDashboard": "Ana ekrana yönlendiriliyor…",
+    "noTacticsTitle": "Henüz taktik belirlenmedi",
+    "noTacticsSubtitle": "Diziliş ve taktik ekranına yönlendiriliyorsun…",
+    "goToTacticsNow": "Şimdi ayarla",
+    "editTactics": "Taktikleri düzenle",
+    "sendAssistant": "Yardımcıyı gönder",
+    "startGame": "Maçı başlat",
+    "simulating": "Simüle ediliyor…",
+    "changes": "değişiklik",
+    "changesThisSession": "Bu oturumdaki değişiklikler",
+    "chooseABench": "Sağdan bir yedek oyuncu seç.",
+    "chooseStarter": "Önce soldan ilk 11 oyuncusuna, sonra sağdan yedeğe dokun.",
+    "out": "Çıkan",
+    "in": "Giren",
+    "tapAPlayer": "Yedek oyuncuya dokun →",
+    "fitness": "Kondisyon",
+    "rating": "puan",
+    "cancelSelection": "Seçimi iptal et",
+    "change": "değiştir"
+  },
+  "matchResult": {
+    "title": "Maç sonucu",
+    "matchdayRound": "{{competition}} • {{round}}. hafta",
+    "matchRatings": "Maç puanları",
+    "squadPerformance": "Takım performansı",
+    "noPlayerData": "Oyuncu verisi yok",
+    "goal": "gol",
+    "goals": "gol",
+    "assist": "asist",
+    "assists": "asist",
+    "matchStatistics": "Maç istatistikleri",
+    "passesCompleted": "Başarılı pas",
+    "venue": "Stadyum",
+    "weather": "Hava durumu",
+    "date": "Tarih",
+    "officials": "Görevliler",
+    "back": "Ana ekrana dön"
+  },
+  "substitutionPanel": {
+    "title": "Oyuncu değişiklikleri",
+    "xiAvg": "İlk 11 ort.",
+    "benchAvg": "Yedek ort.",
+    "remaining": "{{remaining}}/5 değişiklik hakkı",
+    "pending": "{{count}} bekleyen",
+    "playerSwap": "Oyuncu değiştir",
+    "formation": "Diziliş",
+    "pendingSubstitutions": "Bekleyen (oyun durduğunda)",
+    "chooseBench": "Sağdan yedek oyuncu seç.",
+    "chooseStarter": "Önce soldan ilk 11 oyuncusuna, sonra sağdan yedeğe dokun.",
+    "noSubsRemaining": "Değişiklik hakkı kalmadı.",
+    "out": "Çıkan",
+    "in": "Giren",
+    "off": "Dışarı",
+    "rating": "puan",
+    "energy": "Enerji",
+    "startingXi": "İlk 11",
+    "bench": "Yedekler",
+    "noAvailable": "Kullanılabilir yedek yok.",
+    "selectBench": "Yedek oyuncuya dokun →",
+    "cancelSelection": "Seçimi iptal et",
+    "changeFormationHint": "Maç sırasında dizilişi değiştir. Oyuncular pozisyonlarını korur ve yeni düzene uyum sağlar."
+  },
+  "matchOverlay": {
+    "halfTime": "İlk yarı sona erdi",
+    "fullTime": "Maç sona erdi",
+    "secondHalfStarting": "İkinci yarı başlamak üzere…",
+    "matchOver": "Maç bitti"
+  },
+  "goalOverlay": {
+    "goal": "GOL!",
+    "scores": "{{team}} gol attı"
+  },
+  "daySummary": {
+    "title": "Gün özeti",
+    "matches": "Maçlar ({{count}})",
+    "matchRound": "{{competition}} • {{round}}. hafta",
+    "playerDevelopment": "Oyuncu gelişimi",
+    "shots": "Şutlar",
+    "passes": "Paslar",
+    "tackles": "Müdahaleler",
+    "restDay": "Dinlenme günü",
+    "trainingDay": "Antrenman günü",
+    "fitness": "Kondisyon",
+    "training": "Antrenman",
+    "noPlayersInSession": "Bu antrenmanda oyuncu yok.",
+    "fullMatchReport": "Maç raporunun tamamı",
+    "yourSquad": "KADRON",
+    "goalkeeper": "Kaleci",
+    "striker": "Santrfor",
+    "defender": "Defans",
+    "midfielder": "Orta saha",
+    "forward": "Forvet",
+    "noChange": "Değişiklik yok",
+    "lightFatigue": "Hafif yorgunluk",
+    "fatigued": "Yorgun",
+    "drained": "Bitkin",
+    "flat": "Düşük enerji",
+    "smallImprovement": "Küçük gelişim",
+    "goodProgress": "İyi ilerleme",
+    "greatProgress": "Çok iyi ilerleme",
+    "hugeImprovement": "Büyük gelişim",
+    "refreshed": "Dinlenmiş",
+    "recovery": "Toparlanma",
+    "strongRecovery": "İyi toparlanma",
+    "sharpnessHeld": "Maç keskinliği korundu",
+    "minorRust": "Hafif maç eksiği",
+    "sharpnessFaded": "Maç keskinliği azaldı"
+  },
+  "weekCalendar": {
+    "weekSchedule": "Haftalık program",
+    "restDay": "Dinlenme günü",
+    "training": "Antrenman",
+    "match": "Maç",
+    "today": "Bugün",
+    "switchToTraining": "Antrenmana geç",
+    "switchToRest": "Dinlenmeye geç",
+    "tapToSwitch": "değiştirmek için dokun",
+    "collapse": "Daralt",
+    "expand": "Genişlet"
+  },
+  "financesScreen": {
+    "budget": "Bütçe",
+    "weeklyProfitLoss": "Tahmini haftalık kâr/zarar",
+    "seasonRevenue": "Sezon geliri",
+    "followers": "Takipçiler",
+    "revenueBreakdown": "Sezon gelirleri",
+    "annualBasis": "Yıllık",
+    "broadcasting": "Yayın gelirleri",
+    "seasonPayment": "sezon ödemesi",
+    "commercial": "Ticari gelir",
+    "stadium": "Stadyum",
+    "homeGames": "~{{count}} iç saha maçı",
+    "transfersIn": "Gelen transferler",
+    "playerSales": "oyuncu satışları",
+    "noSales": "satış yok",
+    "seasonTotal": "Sezon toplamı",
+    "expenses": "Giderler",
+    "playerSalaries": "Oyuncu maaşları",
+    "weekly": "/hafta",
+    "operational": "Operasyonel (%10)",
+    "transfersOut": "Giden transferler",
+    "playerPurchases": "oyuncu alımları",
+    "noPurchases": "transfer yok",
+    "weeklyOutgoing": "Haftalık gider",
+    "estWeeklyRevenue": "Tahmini haftalık gelir",
+    "revenue": "Gelir",
+    "profit": "Kâr",
+    "stadiumHeader": "Stadyum",
+    "capacity": "Kapasite",
+    "ticket": "Bilet",
+    "estAttendanceNextGame": "Sonraki maç tahmini seyirci",
+    "homeAway": "İç saha ~{{home}} Deplasman ~{{away}}",
+    "formLastFive": "Form (son 5)",
+    "leaguePosition": "Lig sıralaması",
+    "fanBase": "Taraftar kitlesi",
+    "matchRevenueEst": "Tahmini maç geliri",
+    "noStadiumData": "Stadyum verisi yok",
+    "playMatchesToSeeAttendance": "Seyirci tahminini görmek için maç oyna.",
+    "expand": "Genişlet",
+    "comingSoon": "Yakında",
+    "loading": "Yükleniyor..."
+  },
+  "developmentScreen": {
+    "playerDevelopment": "Oyuncu gelişimi",
+    "squad": "Kadro",
+    "searchPlayers": "Oyuncu ara…",
+    "noPlayersMatch": "\"{{query}}\" ile eşleşen oyuncu yok",
+    "loading": "Yükleniyor...",
+    "noSquadData": "Kadro verisi bulunamadı.",
+    "agePhases": {
+      "developing": "Gelişiyor",
+      "approachingPeak": "Zirveye yaklaşıyor",
+      "atPeak": "Zirvede",
+      "declining": "Geriliyor"
+    },
+    "devStatuses": {
+      "improving": "gelişiyor",
+      "stable": "sabit",
+      "declining": "geriliyor"
+    }
+  },
+  "scout": {
+    "title": "Scout",
+    "database": "Veri tabanı",
+    "allLeagues": "Tüm ligler",
+    "allNationalities": "Tüm milliyetler",
+    "filters": {
+      "searchFilters": "Arama filtreleri",
+      "reset": "Sıfırla",
+      "playerName": "Oyuncu adı",
+      "searchByName": "İsme göre ara...",
+      "position": "Pozisyon",
+      "ageRange": "Yaş aralığı",
+      "minMaxPlaceholder": "Min",
+      "maxPlaceholder": "Maks",
+      "league": "Lig",
+      "nationality": "Milliyet",
+      "allLeagues": "Tüm ligler",
+      "allNationalities": "Tüm milliyetler",
+      "forSaleOnly": "Yalnızca satılık"
+    },
+    "attributeFilters": {
+      "attributes": "Özellik filtreleri",
+      "description": "Minimum ve maksimum değer için çubuğa dokun (0–10)",
+      "clearAll": "Tüm filtreleri temizle",
+      "any": "farketmez"
+    },
+    "table": {
+      "forSale": "Satılık",
+      "yourPlayer": "Oyuncun",
+      "makeAnOffer": "Teklif yap",
+      "foundPlayers": "{{count}} oyuncu bulundu",
+      "loadingPlayers": "Oyuncular yükleniyor...",
+      "applyingFilters": "Filtreler uygulanıyor…",
+      "noPlayersFound": "Kriterlerine uygun oyuncu bulunamadı",
+      "action": "İşlem",
+      "offer": "Teklif"
+    },
+    "statusBadges": {
+      "bad": "Kötü",
+      "poor": "Zayıf",
+      "ok": "Orta",
+      "good": "İyi",
+      "top": "Çok iyi"
+    },
+    "screen": {
+      "database": "Veri tabanı"
+    }
+  },
+  "newGame": {
+    "phase01": "Aşama 01: Başlangıç",
+    "matchPrep": "Maç hazırlığı",
+    "step": "{{total}} adımın {{current}}. adımı",
+    "selectDatabase": "Veri tabanı seç",
+    "createManager": "Teknik direktör oluştur",
+    "selectTerritory": "Ülke seç",
+    "chooseClub": "Kulüp seç",
+    "confirmStart": "Onayla ve başla",
+    "confirmSelection": "Seçimi onayla",
+    "startCareer": "Kariyere başla",
+    "creatingSeave": "Kayıt oluşturuluyor...",
+    "preparingTitle": "Futbol dünyası hazırlanıyor",
+    "preparingSubtitle": "Sezonun başlamasından önce oynanan lig maçları simüle ediliyor. Böylece kariyere başladığında puan durumları güncel olacak.",
+    "startDate": "Başlangıç tarihi",
+    "creator": "Oluşturan",
+    "lastUpdated": "Son güncelleme",
+    "official": "Resmî",
+    "territoryProfile": "Ülke profili",
+    "established": "Kuruluş {{year}}",
+    "establishedUnknown": "Kuruluş yılı bilinmiyor",
+    "yourName": "Adın",
+    "databases": {
+      "official-2024": {
+        "name": "Resmî 2024/25",
+        "description": "Doğrulanmış oyuncu verileri ve kadrolarla hazırlanmış resmî veri tabanı.",
+        "creator": "TOUCHLINES Ekibi"
+      },
+      "official-2023": {
+        "name": "Resmî 2023/24",
+        "description": "Geçmiş sezonu yeniden yazmak isteyenler için önceki sezon veri tabanı.",
+        "creator": "TOUCHLINES Ekibi"
+      },
+      "community-legends": {
+        "name": "Efsaneler veri tabanı",
+        "description": "Futbolun altın dönemlerinden klasik oyuncular ve tarihî kadrolar.",
+        "creator": "Futbol Efsaneleri"
+      },
+      "community-realistic": {
+        "name": "Gerçekçi düzenleme",
+        "description": "Gerçekçi oyuncu puanları ve ayrıntılı özelliklerle topluluk tarafından düzenlenmiş veri tabanı.",
+        "creator": "RealisticFC"
+      }
+    },
+    "countries": {
+      "england": {
+        "name": "İngiltere",
+        "headline": "İngiltere'de futbol bir gelenektir.</br>Disiplin, düzen ve oyuna saygı üzerine kuruludur.<br>Her pasın bir amacı, her rolün bir görevi vardır.<br>Çamurlu sahalardan büyük stadyumlara uzanan bu ruh yaşamaya devam eder.<br>Oyunun köklerine saygı duyanlara aittir."
+      },
+      "france": {
+        "name": "Fransa",
+        "headline": "Fransa'da futbol dengedir.</br>Teknik, fiziksel güçle; yetenek, kontrolle buluşur.<br>Oyuncular hassasiyet ve zekâyla yetişir.<br>Güç ve zarafet birlikte hareket eder.<br>Oyun, bedenine ve aklına hükmedenlere aittir."
+      },
+      "germany": {
+        "name": "Almanya",
+        "headline": "Almanya'da futbol verimliliktir.</br>Her hareket hesaplı, her koşu planlıdır.<br>Disiplin takımı birlikte ileri taşır.<br>Boşa çaba yok, dikkatsizliğe yer yok.<br>Oyun, hatasız uygulayanlara aittir."
+      },
+      "italy": {
+        "name": "İtalya",
+        "headline": "İtalya'da futbol stratejidir.</br>Oyun okunur, incelenir ve kontrol edilir.<br>Savunma bir sanattır, sabır bir silahtır.<br>Anlar zorlanmaz, doğru zamanda seçilir.<br>Oyun, harekete geçmeden önce düşünenlere aittir."
+      },
+      "spain": {
+        "name": "İspanya",
+        "headline": "İspanya'da futbol ritimdir.</br>Top hareket eder, takım akar, boşluklar yaratılır.<br>Kısa paslar, sürekli hareket ve sakin kontrol.<br>Oyunun peşinden koşulmaz, oyuna yön verilir.<br>Oyun, ritmi hiç bozmayanlara aittir."
+      },
+      "brazil": {
+        "name": "Brezilya",
+        "headline": "Brezilya'da futbol öğrenilmez, hissedilir.</br>Sokaklarda, kalabalıkta ve hayatın ritminde yaşar.<br>Yaratıcılık ve özgürlük üzerine kurulu bir oyun kültürüdür.<br>Sadece kazanmak için değil, güzel oynamak için.<br>Oyun, neşeyle oynamaya cesaret edenlere aittir."
+      }
+    },
+    "backgrounds": {
+      "former-player": {
+        "name": "Eski futbolcu",
+        "description": "Sahadaki başarılı kariyerin sana taktik bilgisi ve oyuncuların saygısını kazandırdı. Oyunu içeriden tanıyorsun.",
+        "bonuses": [
+          "Yüksek başlangıç itibarı",
+          "Oyuncularla daha iyi ilişkiler",
+          "Taktik bilgisi"
+        ]
+      },
+      "young-prodigy": {
+        "name": "Genç yetenek",
+        "description": "Modern fikirler ve yenilikçi taktiklerle antrenörlük eğitimini yeni tamamladın. Kendini kanıtlaman gerekiyor.",
+        "bonuses": [
+          "Modern antrenman yöntemleri",
+          "Genç oyuncu gelişim bonusu",
+          "Daha hızlı öğrenme"
+        ]
+      },
+      "journeyman": {
+        "name": "Gezgin teknik direktör",
+        "description": "Farklı kulüplerde ve liglerde yıllarca çalıştın. Zorluklara uyum sağlamayı öğrendin.",
+        "bonuses": [
+          "Çok yönlü taktikler",
+          "Zorluklarla mücadele deneyimi",
+          "Finansal yönetim"
+        ]
+      },
+      "club-legend": {
+        "name": "Kulüp efsanesi",
+        "description": "Sevdiğin kulübün altyapısından A takıma kadar yükseldin. Bu kulübün hikâyesinde yerin var.",
+        "bonuses": [
+          "Yönetimin yüksek güveni",
+          "Taraftar desteği",
+          "Kulübü iyi tanıma"
+        ]
+      },
+      "analyst": {
+        "name": "Veri analisti",
+        "description": "Sayılar yalan söylemez. Analitik yaklaşımın takım kurma biçimini değiştiriyor.",
+        "bonuses": [
+          "Gelişmiş oyuncu gözlemi",
+          "İstatistiksel içgörü",
+          "Transfer piyasası avantajı"
+        ]
+      }
+    },
+    "nationalities": {
+      "br": "Brezilyalı",
+      "pt": "Portekizli",
+      "es": "İspanyol",
+      "it": "İtalyan",
+      "de": "Alman",
+      "fr": "Fransız",
+      "gb": "İngiliz",
+      "ar": "Arjantinli",
+      "nl": "Hollandalı",
+      "us": "Amerikalı"
+    },
+    "dataSourceTerminal": "Veri kaynağı ekranı",
+    "selectDatabaseTitle": "Veri tabanı seç",
+    "databaseDescription": "Oyuncu kadroları, puanlar ve turnuva yapıları farklı olan veri kaynaklarından birini seç.",
+    "recommended": "Önerilen",
+    "soon": "Yakında",
+    "countriesStat": "Ülkeler",
+    "moreDatabasesSoon": "Yeni veri tabanları yakında",
+    "createDatabase": "Yeni veri tabanı oluştur",
+    "databaseContents": "Veri tabanı içeriği",
+    "totalCountries": "Toplam ülke",
+    "playableCountries": "Oynanabilir ülke",
+    "totalLeagues": "Toplam lig",
+    "playableLeagues": "Oynanabilir lig",
+    "totalPlayers": "Toplam oyuncu",
+    "selectDatabaseDetail": "Ayrıntıları görmek için veri tabanı seç.",
+    "identityConfiguration": "Kimlik ayarları",
+    "createManagerTitle": "Teknik direktörünü oluştur",
+    "managerDescription": "Teknik direktör kimliğini belirle. Geçmişin başlangıç özelliklerini ve oyuncuların/yönetimin sana bakışını etkiler.",
+    "managerName": "Teknik direktör adı",
+    "enterName": "Adını gir...",
+    "nationality": "Milliyet",
+    "careerBackground": "Kariyer geçmişi",
+    "background": "Geçmiş",
+    "startingBonuses": "Başlangıç avantajları",
+    "selectBackgroundDetail": "Avantajları görmek için geçmiş seç.",
+    "regionalSelection": "Bölge seçimi",
+    "chooseTerritory": "Ülkeni seç",
+    "territoryDescription": "Kariyerinin temelini belirle. Yerel profesyonel ligleri açmak için bir ülke seç.",
+    "searchTerritory": "Ülke ara...",
+    "teams": "Takımlar",
+    "divisions": "Lig seviyeleri",
+    "theSpirit": "Futbol kültürü",
+    "selectTerritoryDetail": "Ayrıntıları görmek için ülke seç.",
+    "selectionPhase": "Seçim aşaması",
+    "clubProfile": "Kulüp profili",
+    "city": "Şehir",
+    "stadium": "Stadyum",
+    "founded": "Kuruluş",
+    "league": "Lig",
+    "noProfileData": "Kulüp profili verisi yok.",
+    "squadRating": "Kadro puanı",
+    "reputation": "İtibar",
+    "selectClubDetail": "Ayrıntıları görmek için kulüp seç.",
+    "top": "En iyi",
+    "squadStrength": "Kadro gücü",
+    "keyPlayers": "Önemli oyuncular",
+    "noData": "Veri yok.",
+    "attack": "Hücum",
+    "midfield": "Orta saha",
+    "defense": "Savunma",
+    "position": "Pozisyon",
+    "age": "Yaş",
+    "ovr": "GEN",
+    "finalConfirmation": "Son onay",
+    "readyBegin": "Başlamaya hazır mısın?",
+    "reviewSelection": "Teknik direktörlük kariyerine başlamadan önce seçimlerini gözden geçir.",
+    "database": "Veri tabanı",
+    "manager": "Teknik direktör",
+    "leagueSeason": "Lig sezonu",
+    "currently": "Şu an seçilen",
+    "readyToBegin": "Hazır mısın?",
+    "begin": "Başla",
+    "reviewSelectionsBeforeStart": "Kariyerine başlamadan önce seçimlerini kontrol et.",
+    "userRank": "Kullanıcı seviyesi",
+    "eliteTactician": "Elit taktisyen",
+    "back": "Geri",
+    "est": "Kur.",
+    "userRankTitle": "Kullanıcı seviyesi",
+    "noSelection": "Devam etmeden önce seçim yap.",
+    "leagues": "Ligler",
+    "players": "Oyuncular"
+  },
+  "broadcast": {
+    "teamLabel": "Takım {{team}}",
+    "kickoff": {
+      "firstHalf": [
+        "Maç başladı, ilk yarıda santra {{team}} takımında.",
+        "Hakemin düdüğüyle oyun başladı. Santra {{team}} takımında.",
+        "Karşılaşma başladı, ilk top {{team}} takımında.",
+        "İlk düdük geldi, maça {{team}} başladı."
+      ],
+      "secondHalf": [
+        "İkinci yarı başladı, santra {{team}} takımında.",
+        "Takımlar sahada, oyun yeniden başladı. Top {{team}} takımında.",
+        "İkinci devre başlıyor, santra {{team}} takımında.",
+        "İkinci yarının ilk düdüğü geldi, top {{team}} takımında."
+      ],
+      "afterGoal": [
+        "Santra için top {{team}} takımında.",
+        "{{team}} orta noktadan oyunu başlatacak.",
+        "Oyun yeniden başladı, top {{team}} takımında.",
+        "Golün ardından santra {{team}} takımında."
+      ]
+    },
+    "passAttempted": {
+      "long": [
+        "{{passer}} uzun oynadı, hedef {{receiver}}.",
+        "{{passer}}, {{receiver}} için uzun top gönderdi.",
+        "{{passer}} havadan gönderdi, hedefte {{receiver}} var.",
+        "{{passer}} oyunun yönünü {{receiver}} tarafına çevirdi."
+      ],
+      "short": [
+        "{{passer}}'den {{receiver}}'e güzel pas.",
+        "{{passer}} topu {{receiver}}'e aktardı.",
+        "{{passer}}, {{receiver}}'i isabetli pasla buldu.",
+        "{{passer}}'den {{receiver}}'e temiz pas.",
+        "{{passer}} ve {{receiver}} arasında iyi paslaşma."
+      ]
+    },
+    "passCompleted": [
+      "Top {{name}}'de.",
+      "{{name}} topu kontrol etti.",
+      "{{name}} topu aldı.",
+      "Top şimdi {{name}}'in ayağında.",
+      "{{name}} oyunda."
+    ],
+    "passFailed": [
+      "{{name}}'in pası araya girilerek kesildi.",
+      "Pas kesildi, top {{name}}'den çıktı.",
+      "{{name}}'in pası rakipte kaldı.",
+      "{{name}}'in ara pası hedefine ulaşmadı."
+    ],
+    "possessionStale": [
+      "Top hâlâ {{name}}'de.",
+      "{{name}} topu kontrolünde tutuyor.",
+      "{{name}} oyunu sakinleştiriyor, top hâlâ onda.",
+      "Top {{name}}'de, sabırlı oynuyor."
+    ],
+    "shot": {
+      "closeIn": {
+        "dangerous": [
+          "{{name}} yakından vurdu, kaleci zor anlar yaşıyor!",
+          "{{name}} ceza alanında şutunu çıkardı!",
+          "{{name}} çok yakın mesafeden kaleyi yokladı."
+        ],
+        "speculative": [
+          "{{name}} yakın mesafeden vurdu.",
+          "{{name}} hızlıca şutunu çıkardı.",
+          "{{name}} dar açıdan kaleyi denedi."
+        ]
+      },
+      "edge": {
+        "golden": [
+          "{{name}} ceza sahası dışından çok tehlikeli vurdu.",
+          "{{name}}'in şutu, önemli bir fırsat!",
+          "{{name}} ceza alanı çizgisinden kaleyi yokladı."
+        ],
+        "speculative": [
+          "{{name}} ceza sahası dışından vurdu.",
+          "{{name}} şansını uzaktan denedi.",
+          "{{name}} ceza alanı dışından kaleyi yokladı."
+        ],
+        "default": [
+          "{{name}} ceza sahası dışından vurdu.",
+          "{{name}}'in şutu kaleciyi dikkatli olmaya zorluyor.",
+          "{{name}} ceza alanı dışından kaleyi denedi."
+        ]
+      },
+      "distance": {
+        "dangerous": [
+          "{{name}} uzaktan vurdu, tehlike büyüyor.",
+          "{{name}}'in şutu kaleci için sorun yaratabilir.",
+          "{{name}} uzak mesafeden kaleyi yokladı."
+        ],
+        "golden": [
+          "{{name}} uzaktan çok etkili vurdu.",
+          "{{name}}'in şutu kaleciyi zorladı.",
+          "{{name}} uzak mesafeden sert vurdu."
+        ],
+        "speculative": [
+          "{{name}} uzak mesafeden şansını denedi.",
+          "{{name}}'in şutu kaleci için kolay oldu.",
+          "{{name}} uzaktan kaleyi yokladı."
+        ]
+      }
+    },
+    "shotWide": [
+      "{{name}} topu auta gönderdi.",
+      "{{name}} direğin yanından dışarı vurdu.",
+      "{{name}} şutu kaleyi bulmadı.",
+      "Bu şut kaleciyi zorlamadı, {{name}} hedefi tutturamadı."
+    ],
+    "shotSaved": [
+      "Harika kurtarış! Kaleci {{name}}'e geçit vermedi.",
+      "Kaleci gole izin vermedi, {{name}} sonuç alamadı.",
+      "Mükemmel kurtarış, {{name}}'in şutu çıkarıldı.",
+      "Kaleci kazandı, {{name}} golü bulamadı."
+    ],
+    "goal": [
+      "GOL! {{team}} adına {{name}}. Skor {{scoreA}}–{{scoreB}}.",
+      "{{name}} ağları buldu! {{team}} {{scoreA}}–{{scoreB}} önde.",
+      "Gol geldi! {{name}} skoru {{scoreA}}–{{scoreB}} yaptı.",
+      "GOOOL! {{name}} farkı değiştirdi: {{scoreA}}–{{scoreB}}."
+    ],
+    "tackle": {
+      "won": [
+        "{{tackler}}, {{target}}'den topu aldı.",
+        "{{tackler}}, {{target}} karşısında ikili mücadeleyi kazandı.",
+        "Güçlü müdahale! {{tackler}}, {{target}}'i durdurdu.",
+        "{{tackler}}, {{target}}'den topu söktü aldı."
+      ],
+      "lost": [
+        "{{tackler}} müdahale etti ancak {{target}} topu korudu.",
+        "{{target}}, {{tackler}}'in müdahalesini atlattı.",
+        "{{tackler}} topa yetişemedi, {{target}} devam ediyor.",
+        "{{target}}, {{tackler}}'e karşı topu iyi sakladı."
+      ]
+    },
+    "interception": {
+      "won": [
+        "{{name}} pası önceden sezdi ve araya girdi.",
+        "{{name}} topu kaptı.",
+        "Pas kesildi, {{name}} doğru yerdeydi.",
+        "{{name}} rakibin pas yolunu kapattı."
+      ],
+      "lost": [
+        "{{name}} pasa yetişemedi.",
+        "Top {{name}}'in biraz uzağından geçti.",
+        "{{name}} araya girmeyi denedi ancak topu alamadı."
+      ]
+    },
+    "dribble": {
+      "won": [
+        "{{attacker}}, {{defender}}'i geçti.",
+        "{{attacker}}, {{defender}}'i çalımla ekarte etti.",
+        "Harika ayaklar! {{attacker}}, {{defender}}'i geçti.",
+        "{{attacker}}, {{defender}} karşısında bire bir mücadeleyi kazandı."
+      ],
+      "lost": [
+        "{{defender}}, {{attacker}}'e geçit vermedi.",
+        "{{defender}}, {{attacker}} karşısında mücadeleyi kazandı.",
+        "{{attacker}}, {{defender}}'i geçemedi.",
+        "{{defender}} {{attacker}}'i durdurdu."
+      ]
+    },
+    "offside": [
+      "Ofsayt bayrağı kalktı! {{team}} oyuncusu {{name}} ileride yakalandı.",
+      "{{name}}, {{team}} adına erken hareketlendi, ofsayt.",
+      "Yardımcı hakemin bayrağı havada, {{name}} ofsaytta.",
+      "{{team}} hücumunda {{name}} ofsayta düştü."
+    ]
+  },
+  "scoreBar": {},
+  "worlds": {
+    "title": "Ortak Çevrim İçi Dünyalar",
+    "subtitle": "Ortak kariyer oluştur, diğer teknik direktörleri davet et ve kulübünü seç.",
+    "refresh": "Yenile",
+    "phaseNotice": "Seçilen kariyer kaydındaki ligler için günlük ortak simülasyon bağlandı. Dünya çapında lig kapsamı, canlı güncellemeler ve çok oyunculu yönetim ekranlarının tamamı geliştirilmeye devam ediyor.",
+    "accountRequired": "Çevrim içi hesap gerekli",
+    "accountRequiredDescription": "Yerel çevrim dışı kariyerler kullanılmaya devam eder. Ortak dünya oluşturmak veya katılmak için çevrim içi hesabınla giriş yap.",
+    "createTitle": "Dünya oluştur",
+    "worldName": "Dünya adı",
+    "worldNamePlaceholder": "Benim futbol dünyam",
+    "startDate": "Başlangıç tarihi",
+    "createWorld": "Dünya oluştur",
+    "joinTitle": "Dünyaya katıl",
+    "inviteToken": "Davet kodu",
+    "invitePlaceholder": "Sana gönderilen davet kodunu yapıştır",
+    "joinWorld": "Dünyaya katıl",
+    "yourWorlds": "Dünyaların",
+    "loading": "Dünyalar yükleniyor…",
+    "loadFailed": "Dünyalar yüklenemedi.",
+    "requestFailed": "İşlem tamamlanamadı.",
+    "created": "Dünya oluşturuldu.",
+    "joined": "Dünyaya katıldın.",
+    "inviteCreated": "Teknik direktör daveti oluşturuldu.",
+    "clubSelected": "Kulüp seçimi kaydedildi.",
+    "inviteCopied": "Davet kodu kopyalandı.",
+    "copyFailed": "Kod kopyalanamadı. Elle seçip kopyala.",
+    "back": "Başlangıca dön",
+    "empty": "Henüz ortak bir dünyaya katılmadın.",
+    "date": "Dünya tarihi",
+    "members": "Üye",
+    "chooseClub": "Kulübün",
+    "chooseClubPlaceholder": "Kulüp seç",
+    "inviteManager": "Teknik direktör davet et",
+    "inviteTokenCreated": "Bu tek kullanımlık davet kodunu paylaş",
+    "copyInvite": "Davet kodunu kopyala",
+    "roles": {
+      "owner": "Dünya sahibi",
+      "manager": "Teknik direktör",
+      "observer": "Gözlemci"
+    },
+    "status": {
+      "lobby": "Lobi",
+      "active": "Aktif",
+      "paused": "Duraklatıldı",
+      "archived": "Arşivlendi"
+    },
+    "selectCareer": "Kariyer kaydı",
+    "selectCareerPlaceholder": "Kayıtlı bir kariyer seç",
+    "noCareer": "Önce tek oyunculu bir kariyer oluştur. Ardından bu kaydı ortak dünyaya dönüştürebilirsin.",
+    "startWorld": "Dünyayı başlat",
+    "advanceDay": "Sonraki günü simüle et",
+    "pauseWorld": "Dünyayı duraklat",
+    "resumeWorld": "Dünyayı sürdür",
+    "worldStarted": "Ortak dünya başlatıldı.",
+    "worldPaused": "Ortak dünya duraklatıldı.",
+    "dayAdvanced": "Dünya {{date}} tarihine ilerledi. Simüle edilen maç: {{matches}}.",
+    "openDashboard": "Kulüp ekranını aç",
+    "closeDashboard": "Ekranı kapat",
+    "squad": "Kadro",
+    "player": "Oyuncu",
+    "position": "Mevki",
+    "age": "Yaş",
+    "standings": "Lig puan durumu",
+    "club": "Kulüp",
+    "fixtures": "Fikstür",
+    "formation": "Diziliş",
+    "tacticalStyle": "Oyun anlayışı",
+    "saveTactics": "Taktikleri kaydet",
+    "tacticsSaved": "Taktikler kaydedildi.",
+    "trainingIntensity": "Antrenman yoğunluğu",
+    "minFitness": "Antrenman için minimum kondisyon",
+    "trainingLight": "Hafif",
+    "trainingNormal": "Normal",
+    "trainingHeavy": "Ağır",
+    "saveTraining": "Antrenman ayarlarını kaydet",
+    "trainingSaved": "Antrenman ayarları kaydedildi.",
+    "cash": "Kasa",
+    "budget": "Transfer bütçesi",
+    "broadcasting": "Yayın geliri",
+    "commercial": "Ticari gelir",
+    "followers": "Takipçi",
+    "totalRevenue": "Toplam gelir",
+    "startingXI": "İlk 11",
+    "startingXIHelp": "En fazla 11 oyuncu seç. Boş kalan yerleri maç motoru otomatik doldurur.",
+    "inboxTitle": "Gelen kutusu",
+    "inboxEmpty": "Henüz mesaj yok.",
+    "unreadCount": "Okunmamış: {{count}}",
+    "markRead": "Okundu işaretle",
+    "inbox": "Dünya gelen kutusu",
+    "unread": "okunmamış"
+  }
+}

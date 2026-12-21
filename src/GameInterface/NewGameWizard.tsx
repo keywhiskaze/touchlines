@@ -25,13 +25,13 @@ import { createGameSave } from "@/GameInterface/gameSession";
 import { capture } from "@/analytics";
 import { PreSeasonLoadingScreen } from "@/GameInterface/PreSeasonLoadingScreen";
 import { ClubLogo, squadLogoUrl } from "@/GameInterface/Components/ClubLogo";
-import countriesRaw from "@/Data/countries.json";
-import databasesRaw from "@/Data/databases.json";
+import countriesRaw from "@/example_data/countries.json";
+import databasesRaw from "@/example_data/databases.json";
 import {
   MANAGER_BACKGROUNDS,
   MANAGER_NATIONALITIES,
   type ManagerBackground,
-} from "@/Data/managerBackgrounds";
+} from "@/example_data/managerBackgrounds";
 
 type CountryEntry = {
   slug:     string;
@@ -91,7 +91,7 @@ type ManagerData = {
 };
 
 const databases = databasesRaw as DatabaseEntry[];
-const countries: CountryEntry[] = Object.values(
+const defaultCountries: CountryEntry[] = Object.values(
   countriesRaw as Record<string, CountryEntry>,
 );
 
@@ -125,6 +125,7 @@ export function NewGameWizard() {
   });
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCountry, setSelectedCountry] = useState<CountryEntry | null>(null);
+  const [countries, setCountries] = useState<CountryEntry[]>(defaultCountries);
   const [leagues, setLeagues] = useState<LeagueData[]>([]);
   const [selectedLeagueSlug, setSelectedLeagueSlug] = useState<string>("");
   const [selectedTeam, setSelectedTeam] = useState<LeagueTeam | null>(null);
@@ -134,13 +135,39 @@ export function NewGameWizard() {
   const [preparing, setPreparing] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
 
-  // Load leagues once on mount.
+  // Load the country and league catalog for the selected database pack.
   useEffect(() => {
-    fetch("/api/leagues")
-      .then((r) => r.json())
-      .then((data: LeagueData[]) => setLeagues(data))
-      .catch(() => {});
-  }, []);
+    if (!selectedDatabase) {
+      setCountries([]);
+      setLeagues([]);
+      return;
+    }
+    let cancelled = false;
+    const query = `?databaseId=${encodeURIComponent(selectedDatabase.id)}`;
+    setSelectedCountry(null);
+    setSelectedLeagueSlug("");
+    setSelectedTeam(null);
+    setClubProfile(null);
+    Promise.all([
+      fetch(`/api/countries${query}`).then((response) => {
+        if (!response.ok) throw new Error("Country catalog unavailable");
+        return response.json() as Promise<CountryEntry[]>;
+      }),
+      fetch(`/api/leagues${query}`).then((response) => {
+        if (!response.ok) throw new Error("League catalog unavailable");
+        return response.json() as Promise<LeagueData[]>;
+      }),
+    ]).then(([countryData, leagueData]) => {
+      if (cancelled) return;
+      setCountries(countryData);
+      setLeagues(leagueData);
+    }).catch(() => {
+      if (cancelled) return;
+      setCountries([]);
+      setLeagues([]);
+    });
+    return () => { cancelled = true; };
+  }, [selectedDatabase?.id]);
 
   // Reset team / profile when country changes.
   useEffect(() => {
@@ -160,7 +187,7 @@ export function NewGameWizard() {
     }
     let cancelled = false;
     setProfileLoading(true);
-    fetch(`/api/club-profile/${selectedLeagueSlug}/${selectedTeam.squadId}`)
+    fetch(`/api/club-profile/${selectedLeagueSlug}/${selectedTeam.squadId}?databaseId=${encodeURIComponent(selectedDatabase?.id ?? "")}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((data: ClubProfile | null) => {
         if (!cancelled) setClubProfile(data);
@@ -171,7 +198,7 @@ export function NewGameWizard() {
     return () => {
       cancelled = true;
     };
-  }, [selectedTeam, selectedLeagueSlug]);
+  }, [selectedTeam, selectedLeagueSlug, selectedDatabase?.id]);
 
   const filteredCountries = searchQuery.trim()
     ? countries.filter((c) =>
