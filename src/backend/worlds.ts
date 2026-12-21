@@ -363,14 +363,14 @@ export const worldRoutes = {
     const auth = onlineAuth(req);
     if (auth instanceof Response) return auth;
     const body = await parseBody<{ status?: unknown; expectedRevision?: unknown }>(req);
-    if (!body || !["active", "paused", "archived"].includes(String(body.status)) || !Number.isInteger(body.expectedRevision)) {
+    if (!body || !["active", "archived"].includes(String(body.status)) || !Number.isInteger(body.expectedRevision)) {
       return Response.json({ error: "status and expectedRevision are required" }, { status: 400 });
     }
     try {
       return Response.json(setWorldStatus({
         worldId: req.params.worldId!,
         actorUserId: auth.userId,
-        status: body.status as "active" | "paused" | "archived",
+        status: body.status as "active" | "archived",
         expectedRevision: body.expectedRevision as number,
       }));
     } catch (error) {
