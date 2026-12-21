@@ -24,6 +24,7 @@ import {
   saveWorldMemberTraining,
   getWorldTrainingByClub,
   listWorldInbox,
+  countUnreadWorldInbox,
   markWorldInboxMessageRead,
 } from "@/backend/WorldService";
 
@@ -341,6 +342,7 @@ describe("shared world service", () => {
     );
 
     expect(listWorldInbox({ worldId: world.id, userId: userIds[0]! })).toHaveLength(1);
+    expect(countUnreadWorldInbox(world.id, userIds[0]!)).toBe(1);
     expect(listWorldInbox({ worldId: world.id, userId: userIds[1]! })).toHaveLength(0);
     expect(() => listWorldInbox({ worldId: world.id, userId: userIds[2]! })).toThrow(WorldError);
     expect(markWorldInboxMessageRead({
@@ -350,6 +352,7 @@ describe("shared world service", () => {
       worldId: world.id, userId: userIds[0]!, messageId: "private-inbox-entry",
     })).toBe(true);
     expect(listWorldInbox({ worldId: world.id, userId: userIds[0]! })[0]?.read).toBe(true);
+    expect(countUnreadWorldInbox(world.id, userIds[0]!)).toBe(0);
     expect(listWorldInbox({ worldId: world.id, userId: userIds[0]!, unreadOnly: true })).toHaveLength(0);
   });
 
