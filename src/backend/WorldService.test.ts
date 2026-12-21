@@ -168,4 +168,67 @@ describe("shared world service", () => {
       expectedRevision: 0,
     })).toThrow(WorldError);
   });
+  test("replays events by sequence and restricts snapshots to the owner", () => {
+    const world = createWorld({
+      name: "Replay Test",
+      ownerUserId: userIds[0]!,
+      startDate: "2026-07-01",
+    });
+    worldIds.push(world.id);
+    const invite = createWorldInvite({
+      worldId: world.id,
+      actorUserId: userIds[0]!,
+      role: "observer",
+    });
+    joinWorldWithInvite(invite.token, userIds[1]!);
+    setWorldStatus({
+      worldId: world.id,
+      actorUserId: userIds[0]!,
+      status: "active",
+      expectedRevision: 0,
+    });
+    advanceWorldDate({
+      worldId: world.id,
+      actorUserId: userIds[0]!,
+      expectedRevision: 1,
+      nextDate: "2026-07-02",
+      idempotencyKey: "replay-advance",
+    });
+
+    const firstPage = listWorldEvents({
+      worldId: world.id,
+      userId: userIds[1]!,
+      afterSequence: 0,
+      limit: 1,
+    });
+    expect(firstPage).toHaveLength(1);
+    expect(firstPage[0]!.sequence).toBe(1);
+    const secondPage = listWorldEvents({
+      worldId: world.id,
+      userId: userIds[1]!,
+      afterSequence: firstPage[0]!.sequence,
+    });
+    expect(secondPage).toHaveLength(1);
+    expect(secondPage[0]!.sequence).toBe(2);
+
+    expect(() => createWorldSnapshot({
+      worldId: world.id,
+      actorUserId: userIds[1]!,
+      sequence: 2,
+      snapshot: { currentDate: "2026-07-02" },
+    })).toThrow(WorldError);
+    createWorldSnapshot({
+      worldId: world.id,
+      actorUserId: userIds[0]!,
+      sequence: 2,
+      snapshot: { currentDate: "2026-07-02", standings: [] },
+    });
+    expect(getLatestWorldSnapshot(world.id, userIds[1]!)).toEqual(
+      expect.objectContaining({
+        sequence: 2,
+        snapshot: { currentDate: "2026-07-02", standings: [] },
+      }),
+    );
+  });
+
 });
