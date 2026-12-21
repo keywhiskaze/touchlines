@@ -151,6 +151,7 @@ export async function advanceOneDay(
       intensity: import("@/types/developmentTypes").TrainingIntensity;
       minEnergyToTrain: number;
     }>;
+    excludeManagedSquadIds?: string[];
   } = {},
 ): Promise<AdvanceDayOutcome> {
     // ── Load core state ──────────────────────────────────────────────────────
@@ -448,6 +449,7 @@ export async function advanceOneDay(
       defaultRng,
       {
         excludePlayerSquadId: resolvedPlayerSquadId,
+        excludeManagedSquadIds: options.excludeManagedSquadIds,
         playerSellList: marketForTick.playerSellList,
         playerSquad: playerSquadForMarket,
       },
