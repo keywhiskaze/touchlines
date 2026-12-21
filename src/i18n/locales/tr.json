@@ -1417,9 +1417,9 @@
     "tackle": {
       "won": [
         "{{tackler}}, {{target}}'den topu aldı.",
-        "{{tackler}} ikili mücadeleyi kazandı, top onda.",
+        "{{tackler}}, {{target}} karşısında ikili mücadeleyi kazandı.",
         "Güçlü müdahale! {{tackler}}, {{target}}'i durdurdu.",
-        "{{tackler}} rakibinden topu söktü aldı."
+        "{{tackler}}, {{target}}'den topu söktü aldı."
       ],
       "lost": [
         "{{tackler}} müdahale etti ancak {{target}} topu korudu.",
