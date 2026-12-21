@@ -14,6 +14,7 @@ import {
   listWorldEvents,
   createWorldSnapshot,
   getLatestWorldSnapshot,
+  getWorldSaveIdForMember,
 } from "@/backend/WorldService";
 
 const userIds = [randomUUID(), randomUUID(), randomUUID()];
@@ -57,6 +58,21 @@ afterAll(() => {
 });
 
 describe("shared world service", () => {
+  test("links the shared world to its career save for members only", () => {
+    const world = createTestWorld("Save Link", userIds[0]!);
+    worldIds.push(world.id);
+    const invite = createWorldInvite({
+      worldId: world.id,
+      actorUserId: userIds[0]!,
+      role: "observer",
+    });
+    joinWorldWithInvite(invite.token, userIds[1]!);
+    expect(getWorldSaveIdForMember(world.id, userIds[0]!)).toBeString();
+    expect(getWorldSaveIdForMember(world.id, userIds[1]!)).toBeString();
+    expect(getWorldSaveIdForMember(world.id, userIds[2]!)).toBeNull();
+  });
+
+
   test("cannot create a world from another user's save", () => {
     const someoneElsesSave = createTestSave(userIds[1]!);
     expect(() => createWorld({
