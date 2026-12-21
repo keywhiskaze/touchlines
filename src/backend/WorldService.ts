@@ -733,3 +733,69 @@ export function getWorldTrainingByClub(worldId: string): Record<string, WorldTra
   }
   return result;
 }
+
+
+export interface WorldInboxMessage {
+  id: string;
+  date: string;
+  category: string;
+  subject: string;
+  preview: string;
+  payload: unknown;
+  read: boolean;
+  createdAt: number;
+}
+
+/** Read only the signed-in member's private world inbox. */
+export function listWorldInbox(input: {
+  worldId: string;
+  userId: string;
+  unreadOnly?: boolean;
+  limit?: number;
+}): WorldInboxMessage[] {
+  const member = db.prepare(
+    "SELECT 1 AS hit FROM world_members WHERE world_id = ? AND user_id = ?",
+  ).get(input.worldId, input.userId);
+  if (!member) throw new WorldError("World not found", "NOT_FOUND");
+
+  const limit = Math.max(1, Math.min(100, Math.floor(input.limit ?? 50)));
+  const rows = db.prepare(
+    `SELECT message_id AS id, date, category, subject, preview,
+            payload_json AS payloadJson, read_at AS readAt, created_at AS createdAt
+     FROM world_member_inbox
+     WHERE world_id = ? AND user_id = ? ${input.unreadOnly ? "AND read_at IS NULL" : ""}
+     ORDER BY created_at DESC, message_id DESC
+     LIMIT ?`,
+  ).all(input.worldId, input.userId, limit) as Array<{
+    id: string; date: string; category: string; subject: string; preview: string;
+    payloadJson: string; readAt: number | null; createdAt: number;
+  }>;
+
+  return rows.map((row) => ({
+    id: row.id,
+    date: row.date,
+    category: row.category,
+    subject: row.subject,
+    preview: row.preview,
+    payload: JSON.parse(row.payloadJson),
+    read: row.readAt !== null,
+    createdAt: row.createdAt,
+  }));
+}
+
+/** Mark one member-owned inbox entry as read; other members cannot address it. */
+export function markWorldInboxMessageRead(input: {
+  worldId: string;
+  userId: string;
+  messageId: string;
+}): boolean {
+  const member = db.prepare(
+    "SELECT 1 AS hit FROM world_members WHERE world_id = ? AND user_id = ?",
+  ).get(input.worldId, input.userId);
+  if (!member) throw new WorldError("World not found", "NOT_FOUND");
+  const result = db.prepare(
+    `UPDATE world_member_inbox SET read_at = ?
+     WHERE world_id = ? AND user_id = ? AND message_id = ? AND read_at IS NULL`,
+  ).run(Date.now(), input.worldId, input.userId, input.messageId);
+  return result.changes === 1;
+}
