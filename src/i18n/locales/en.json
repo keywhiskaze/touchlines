@@ -1536,6 +1536,12 @@
     "trainingNormal": "Normal",
     "trainingHeavy": "Heavy",
     "saveTraining": "Save training settings",
-    "trainingSaved": "Training settings saved."
+    "trainingSaved": "Training settings saved.",
+    "cash": "Cash balance",
+    "budget": "Transfer budget",
+    "annualRevenue": "Annual revenue",
+    "broadcasting": "Broadcasting",
+    "commercial": "Commercial",
+    "followers": "Followers"
   }
 }
