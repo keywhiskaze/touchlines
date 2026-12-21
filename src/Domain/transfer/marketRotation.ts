@@ -251,7 +251,7 @@ export function dailyMarketTick(
       profile,
       latestList,
       rng,
-      excludedSquadIds,
+      [...excludedSquadIds],
       sellerSellLists,
     );
     if (!attempt) continue;
@@ -329,7 +329,7 @@ export function dailyMarketTick(
       playerSquad,
       squads,
       profiles,
-      excludePlayerSquadId,
+      excludedSquadIds,
       rng,
     );
     if (matchResult) {
