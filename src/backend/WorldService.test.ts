@@ -108,12 +108,13 @@ describe("shared world service", () => {
     expect(getWorldForMember(world.id, userIds[1]!)).toBeNull();
   });
 
-  test("rejects impossible calendar dates", () => {
+  test("rejects impossible calendar dates", async () => {
+    const saveId = await createTestSave(userIds[0]!);
     expect(() => createWorld({
       name: "Invalid Date",
       ownerUserId: userIds[0]!,
       startDate: "2026-02-31",
-      saveId: await createTestSave(userIds[0]!),
+      saveId,
     })).toThrow(WorldError);
   });
 
