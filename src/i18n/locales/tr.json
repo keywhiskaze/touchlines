@@ -1463,5 +1463,52 @@
       "{{team}} hücumunda {{name}} ofsayta düştü."
     ]
   },
-  "scoreBar": {}
+  "scoreBar": {},
+  "worlds": {
+    "title": "Ortak Çevrim İçi Dünyalar",
+    "subtitle": "Ortak kariyer oluştur, diğer teknik direktörleri davet et ve kulübünü seç.",
+    "refresh": "Yenile",
+    "phaseNotice": "Çevrim içi lobi temeli hazır: dünya üyeliği ve davetler kullanılabilir. Ortak maç, transfer ve günlük dünya simülasyonu henüz geliştiriliyor.",
+    "accountRequired": "Çevrim içi hesap gerekli",
+    "accountRequiredDescription": "Yerel çevrim dışı kariyerler kullanılmaya devam eder. Ortak dünya oluşturmak veya katılmak için çevrim içi hesabınla giriş yap.",
+    "createTitle": "Dünya oluştur",
+    "worldName": "Dünya adı",
+    "worldNamePlaceholder": "Benim futbol dünyam",
+    "startDate": "Başlangıç tarihi",
+    "createWorld": "Dünya oluştur",
+    "joinTitle": "Dünyaya katıl",
+    "inviteToken": "Davet kodu",
+    "invitePlaceholder": "Sana gönderilen davet kodunu yapıştır",
+    "joinWorld": "Dünyaya katıl",
+    "yourWorlds": "Dünyaların",
+    "loading": "Dünyalar yükleniyor…",
+    "loadFailed": "Dünyalar yüklenemedi.",
+    "requestFailed": "İşlem tamamlanamadı.",
+    "created": "Dünya oluşturuldu.",
+    "joined": "Dünyaya katıldın.",
+    "inviteCreated": "Teknik direktör daveti oluşturuldu.",
+    "clubSelected": "Kulüp seçimi kaydedildi.",
+    "inviteCopied": "Davet kodu kopyalandı.",
+    "copyFailed": "Kod kopyalanamadı. Elle seçip kopyala.",
+    "back": "Başlangıca dön",
+    "empty": "Henüz ortak bir dünyaya katılmadın.",
+    "date": "Dünya tarihi",
+    "members": "Üye",
+    "chooseClub": "Kulübün",
+    "chooseClubPlaceholder": "Kulüp seç",
+    "inviteManager": "Teknik direktör davet et",
+    "inviteTokenCreated": "Bu tek kullanımlık davet kodunu paylaş",
+    "copyInvite": "Davet kodunu kopyala",
+    "roles": {
+      "owner": "Dünya sahibi",
+      "manager": "Teknik direktör",
+      "observer": "Gözlemci"
+    },
+    "status": {
+      "lobby": "Lobi",
+      "active": "Aktif",
+      "paused": "Duraklatıldı",
+      "archived": "Arşivlendi"
+    }
+  }
 }
