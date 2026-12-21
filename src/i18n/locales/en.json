@@ -1506,6 +1506,9 @@
       "active": "Active",
       "paused": "Paused",
       "archived": "Archived"
-    }
+    },
+    "selectCareer": "Career save",
+    "selectCareerPlaceholder": "Choose a saved career",
+    "noCareer": "Create a single-player career first, then turn that save into a shared world."
   }
 }
