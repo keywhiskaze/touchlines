@@ -543,3 +543,19 @@ export function getWorldTacticsByClub(worldId: string): Record<string, TacticsSa
     rows.map((row) => [row.clubId, JSON.parse(row.tacticsJson) as TacticsSave]),
   );
 }
+
+/** Member-scoped club assignment and save reference for world dashboard reads. */
+export function getWorldMemberClub(worldId: string, userId: string): {
+  saveId: string;
+  clubId: string | null;
+  role: WorldRole;
+} | null {
+  const row = db.prepare(
+    `SELECT w.save_id AS saveId, m.club_id AS clubId, m.role AS role
+     FROM worlds w
+     JOIN world_members m ON m.world_id = w.world_id
+     WHERE w.world_id = ? AND m.user_id = ?`,
+  ).get(worldId, userId) as { saveId: string | null; clubId: string | null; role: WorldRole } | null;
+  if (!row?.saveId) return null;
+  return { saveId: row.saveId, clubId: row.clubId, role: row.role };
+}
