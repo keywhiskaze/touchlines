@@ -7,7 +7,7 @@ The online world is a shared server-owned simulation. A player's browser is a cl
 ## Current foundation
 
 The first backend foundation now includes:
-- Persistent world records with owner, status, date, and revision.
+- Persistent world records linked to exactly one career save owned by the world creator, with status, date, and revision.
 - World membership with owner, manager, and observer roles.
 - Single-use or limited-use invitation tokens. Only token hashes are stored.
 - One managed club per manager slot in a world.
@@ -60,7 +60,7 @@ Stores a serialized checkpoint at a specific event sequence. A future event repl
 All endpoints require a signed-in online account. The local anonymous offline identity receives HTTP 403.
 
 - GET /api/worlds — list worlds the current user belongs to.
-- POST /api/worlds — create a lobby with name and start date.
+- POST /api/worlds — create a lobby from one of the current user's existing career saves. The world date is taken from that save. A save cannot be linked to more than one world.
 - GET /api/worlds/:worldId — read membership-scoped world summary.
 - POST /api/worlds/:worldId/invites — owner creates a manager/observer invite.
 - POST /api/worlds/join — join using an invite token.
@@ -109,7 +109,9 @@ Snapshot creation is internal to trusted server jobs; clients cannot submit arbi
 
 - A local offline career can still be created and saved without an account.
 - Offline identity cannot create or join shared worlds.
-- An authenticated user can create a lobby and is recorded as owner.
+- An authenticated user can create a lobby from their own career save and is recorded as owner.
+- A user cannot create a shared world from another user's save.
+- A single career save cannot be attached to multiple shared worlds.
 - An invite can add a manager or observer with the correct role.
 - Expired and exhausted invites are rejected.
 - A repeated join by the same member is safe.
