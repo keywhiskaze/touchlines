@@ -262,27 +262,47 @@
       "former-player": {
         "name": "Former Player",
         "description": "A celebrated career on the pitch has given you tactical insight and respect from players. You know the game from the inside.",
-        "bonuses": ["High initial reputation", "Better player relationships", "Tactical knowledge"]
+        "bonuses": [
+          "High initial reputation",
+          "Better player relationships",
+          "Tactical knowledge"
+        ]
       },
       "young-prodigy": {
         "name": "Young Prodigy",
         "description": "Fresh out of coaching school with modern ideas and innovative tactics. You have everything to prove.",
-        "bonuses": ["Modern training methods", "Youth development bonus", "Faster learning"]
+        "bonuses": [
+          "Modern training methods",
+          "Youth development bonus",
+          "Faster learning"
+        ]
       },
       "journeyman": {
         "name": "Journeyman Manager",
         "description": "Years of experience across multiple clubs and divisions. You've seen it all and adapted to every situation.",
-        "bonuses": ["Versatile tactics", "Experience in adversity", "Financial management"]
+        "bonuses": [
+          "Versatile tactics",
+          "Experience in adversity",
+          "Financial management"
+        ]
       },
       "club-legend": {
         "name": "Club Legend",
         "description": "You rose through the ranks at your beloved club, from youth team to first team coach. This is your destiny.",
-        "bonuses": ["Maximum board trust", "Fan support", "Club knowledge"]
+        "bonuses": [
+          "Maximum board trust",
+          "Fan support",
+          "Club knowledge"
+        ]
       },
       "analyst": {
         "name": "Data Analyst",
         "description": "Numbers don't lie. Your analytical approach to the game has revolutionized how you build and manage teams.",
-        "bonuses": ["Advanced scouting", "Statistical insights", "Transfer market advantage"]
+        "bonuses": [
+          "Advanced scouting",
+          "Statistical insights",
+          "Transfer market advantage"
+        ]
       }
     },
     "nationalities": {
@@ -326,7 +346,6 @@
     "chooseTerritory": "Choose Your Territory",
     "territoryDescription": "Define the foundation of your dynasty. Select a host nation to unlock local professional divisions and begin your tactical ascent.",
     "searchTerritory": "Search territory...",
-    "territoryProfile": "Territory Profile",
     "teams": "Teams",
     "divisions": "Divisions",
     "theSpirit": "The Spirit",
@@ -356,7 +375,6 @@
     "reviewSelection": "Review your selections before starting your managerial journey.",
     "database": "Database",
     "manager": "Manager",
-    "startDate": "Start Date",
     "leagueSeason": "League Season",
     "currently": "Currently Selecting",
     "readyToBegin": "Ready to",
@@ -458,7 +476,8 @@
     "english": "English",
     "portugueseBrazil": "Português (Brasil)",
     "mainMenu": "Main Menu",
-    "mainMenuDescription": "Return to the menu to load a different save."
+    "mainMenuDescription": "Return to the menu to load a different save.",
+    "offlineMode": "Offline mode is active"
   },
   "status": {
     "budget": "Budget",
